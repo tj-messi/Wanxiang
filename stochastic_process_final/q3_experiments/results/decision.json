@@ -1,0 +1,28 @@
+{
+  "gates": {
+    "M3": {
+      "M1_L1": {
+        "dev_delta_pp": 0.06265090368943238,
+        "wins": 2,
+        "replay_delta_pp": -0.13792033155194972,
+        "passed": false
+      }
+    },
+    "M4_hmm_filter": {
+      "M1_L1": {
+        "dev_delta_pp": -0.029737801208295833,
+        "wins": 3,
+        "replay_delta_pp": 0.11627361789660462,
+        "passed": false
+      },
+      "M4_static_prior": {
+        "dev_delta_pp": -0.07416433668841693,
+        "wins": 3,
+        "replay_delta_pp": -0.00014631725901015358,
+        "passed": true
+      }
+    }
+  },
+  "winner": "M1_L1",
+  "best_F": "M1_L1"
+}

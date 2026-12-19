@@ -1,0 +1,14 @@
+{
+  "q1_winner": "AutoRidge",
+  "q1_origin": "2019-05-13 17:30:00",
+  "q2_winner": "AutoRidge",
+  "worst_origin": "2019-06-07 17:30:00",
+  "worst_mae": 0.7259488957101987,
+  "change_threshold": 709.28,
+  "level_threshold": 13985.825,
+  "nmae_train_peak": 5.125781,
+  "max_absolute_cross_run_prediction_difference": {
+    "SeasonalNaive": 0.0,
+    "AutoRidge": 0.0
+  }
+}

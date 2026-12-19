@@ -1,0 +1,28 @@
+{
+  "k": 4,
+  "joint_k_scores": {
+    "2": 3.607987413564839,
+    "3": 3.522611612058787,
+    "4": 3.4778603192195456
+  },
+  "best_F": "M1_L1",
+  "hashes": {
+    "run.py": "707fcc7cef9b00340715a107bdee42982b26ab0ae95f6ff0ac5e788cb762108d",
+    "solution_original_backup.py": "b0d1d43c5f93d89425060781daf8e2bebc9d7556c1c18e1bd5977b2adeff6991",
+    "train.csv": "31688eb558c9122e65b9626cdd1c464d13d767d589b6823dc4428dcb6df8b30a",
+    "candidates.py": "5dc2bf3ea52b77a9ebb0d006203442d052b4c2dd2eec9e86f7b136b37ef33912",
+    "experiment.py": "e6c64f7c46e5ae84ca6c6748523a9fe1d10f4a4c90794fb7b51a342cca6979d9"
+  },
+  "seed": 42,
+  "tree": {
+    "loss": "absolute_error",
+    "max_iter": 100,
+    "max_leaf_nodes": 12,
+    "min_samples_leaf": 45,
+    "learning_rate": 0.07,
+    "l2_regularization": 0.1,
+    "early_stopping": false,
+    "random_state": 42
+  },
+  "tie_break": "eligible history: lower dev mean then name; otherwise best_F"
+}

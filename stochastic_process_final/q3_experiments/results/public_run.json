@@ -1,0 +1,21 @@
+{
+  "start": "2026-12-19T18:29:56.085218+08:00",
+  "seconds": 16.59920759999659,
+  "command": "python experiment.py public",
+  "python": "3.12.4 | packaged by Anaconda, Inc. | (main, Jun 18 2024, 15:03:56) [MSC v.1929 64 bit (AMD64)]",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "cpu_only": true,
+  "hashes": {
+    "run.py": "707fcc7cef9b00340715a107bdee42982b26ab0ae95f6ff0ac5e788cb762108d",
+    "solution_original_backup.py": "b0d1d43c5f93d89425060781daf8e2bebc9d7556c1c18e1bd5977b2adeff6991",
+    "train.csv": "31688eb558c9122e65b9626cdd1c464d13d767d589b6823dc4428dcb6df8b30a",
+    "candidates.py": "5dc2bf3ea52b77a9ebb0d006203442d052b4c2dd2eec9e86f7b136b37ef33912",
+    "experiment.py": "e6c64f7c46e5ae84ca6c6748523a9fe1d10f4a4c90794fb7b51a342cca6979d9"
+  },
+  "versions": {
+    "numpy": "1.26.4",
+    "pandas": "2.1.4",
+    "sklearn": "1.6.1",
+    "scipy": "1.15.3"
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "sha256": {
+    "run.py": "707fcc7cef9b00340715a107bdee42982b26ab0ae95f6ff0ac5e788cb762108d",
+    "solution_original_backup.py": "b0d1d43c5f93d89425060781daf8e2bebc9d7556c1c18e1bd5977b2adeff6991",
+    "train.csv": "31688eb558c9122e65b9626cdd1c464d13d767d589b6823dc4428dcb6df8b30a",
+    "candidates.py": "5dc2bf3ea52b77a9ebb0d006203442d052b4c2dd2eec9e86f7b136b37ef33912",
+    "experiment.py": "e6c64f7c46e5ae84ca6c6748523a9fe1d10f4a4c90794fb7b51a342cca6979d9",
+    "solution.py": "f18fef138dd65d5dccb7ef41f3becfd1b7d35b4e119c48c87ebfb0754d9fb5a0"
+  },
+  "max_absolute_error_mw": {
+    "dev1": 3.552713678800501e-15,
+    "dev2": 1.7763568394002505e-15,
+    "dev3": 3.552713678800501e-15,
+    "dev4": 1.7763568394002505e-15,
+    "replay": 1.7763568394002505e-15,
+    "public": 1.7763568394002505e-15
+  },
+  "cases": 96,
+  "slots": 9216,
+  "order_check": true,
+  "annual_shape_check": true,
+  "offline_driver": [
+    "SeasonalNaive validation nMAE = 2.4727%",
+    "solution validation nMAE = 1.9801%"
+  ],
+  "seconds": 42.91223279997939
+}
