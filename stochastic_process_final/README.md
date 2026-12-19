@@ -1,5 +1,16 @@
 # 随机过程期末作业：次日光伏功率预测
 
+## v3 最终交付口径
+
+本版本正式采用已锁定并独立审计通过的 `C6 = 0.5×C2 + 0.5×C5`，并将其逐字节写入 `Wanxiang_PV_Student/solution.py`。这是“修复已过审契约后的首次有效实现”，不是把 Bugfix 前后的差异表述为自然涨点。
+
+- C6 SHA-256：`3c98ad4052a65a004a672903f1b6ad0cdd48d35ea4a696446a7597cdfb81d323`
+- 表 A（1–11 月内部筛选）：`2.9134%`，7/7 折全胜；该区间未覆盖冬季，不宣称正式盲测必然胜出。
+- F5 B1 / B2：`2.8817%` / `2.4642%`；F6∪F7 同日 50 日冻结漂移 `+0.0127 pp`。
+- 唯一一次 12 月公开复核：总 `1.7658%`，A/B/C 为 `1.7239% / 1.4587% / 2.1148%`。C 站仍高于原版 `1.6672%`，但较旧 `M1_L1` 降 `−0.2578 pp`。
+- 公开复核不参与改选；正式盲测结果未知。首跑 Bugfix 备份保留在 `q3_boost/v3_summary_buggy_backup.json` 与 `q3_boost/v3_decision_buggy_backup.json`。
+- 全年工程验收：单线程 `18.31 s`、默认 `21.21 s`（独立复测 `23.32 s`），36 例接口、边界、夜间置零、输入不变和逆序一致性全部通过。
+
 汇报日期：2026-12-23  
 GitHub 个人账号：[tj-messi](https://github.com/tj-messi)  
 Fork 仓库：[tj-messi/Wanxiang](https://github.com/tj-messi/Wanxiang)  
@@ -8,15 +19,16 @@ Fork 仓库：[tj-messi/Wanxiang](https://github.com/tj-messi/Wanxiang)
 
 [实验报告 PDF](report/随机过程期末作业报告.pdf) · [可编辑 DOCX](report/随机过程期末作业报告.docx) · [课堂汇报 PPTX](slides/随机过程期末汇报.pptx) · [第三题代码](Wanxiang_PV_Student/solution.py)
 
-汇报共 15 页，前 14 页按 420 秒安排，第 15 页供答辩，逐页口播稿在演讲者备注中。报告与演示文稿从 `team.json` 读取团队信息。
+汇报共 15 页，前 14 页按 420 秒安排，第 15 页供答辩，逐页口播稿在演讲者备注中。报告与演示文稿从 `team.json` 读取团队信息；P09 展示 v2 → Step 1 → v3 C6 管线，P12–P15 展示公开边界、Bugfix 留痕与工程验收。
 
 ## 文件与结果
 
 | 目录 | 入口与数据 |
 |---|---|
 | `q1_q2_pvod/` | `setup_env.py`、`run_pvod.py`、`analyze.py`；`outputs/q1`、`outputs/q2` 保存上游输出；`tables/` 为同窗对比表；`logs/` 与 `cpu-wheels.txt` 记录实测环境。 |
-| `Wanxiang_PV_Student/` | 课程原版 `run.py` 与定稿 `solution.py`。从课程原 ZIP 单独取出 `train.csv` 放在此处，**不要覆盖定稿**。 |
-| `q3_experiments/` | `solution_original_backup.py` 为原始岭回归，`candidates.py` 为候选算法，`experiment.py` 为分段评估，`verify.py` 核对接口。`results/` 保存逐点预测、选模与测试记录。 |
+| `Wanxiang_PV_Student/` | 课程原版 `run.py`、未改动的 `train.csv` 与正式 C6 `solution.py`。`run.py` 和 `train.csv` 保持原字节；`solution.py` 为锁定 C6。 |
+| `q3_experiments/` | v2 `M0–M4` 消融、接口核验与冻结结果。 |
+| `q3_boost/` | Step 1 EDA、v3 契约实验、Bugfix 前后备份、C6 锁定与 Stage 2 审计 JSON；发布包排除 `stage2_public_sandbox/`。 |
 | `figures/` | `make_figures_codex.py` 从冻结 CSV 重画 4 组 300 DPI PNG、矢量 PDF 和演示分图，`diagnostics.json` 保存逐日配对、删折、删窗与置零复算。 |
 | `figures/ppt_diagrams/` | P03 任务输入输出 `fig_ppt_task_io_codex`、P04 路线 B `fig_ppt_q12_pipeline_codex`、P09 双支路消融 `fig_ppt_q3_pipeline_codex`，各有 PNG 与矢量 PDF。 |
 | `report/`、`slides/` | 构建脚本、正式文档。重建后可在 `page_previews/` 和 `preview_slides/` 查看 WPS 渲染结果。 |

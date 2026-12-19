@@ -198,7 +198,7 @@ def pvod():
     head("3.6　从个例到可检验的问题")
     para("若关心小变化窗的典型绝对偏差，重复昨日曲线是有竞争力的基准；若更重视较大的误差，两组 RMSE 都支持 AutoRidge。原文件缺少预报发布时间，不能直接把分组当作上线切换规则。第三题明确提供次日预报，因而可以单独检验历史的增量。")
 
-def study():
+def study_legacy():
     page("第四章　第三题：次日光伏功率预测与盲测实现")
     head("4.1　日辐照持续，预报误差也持续吗？")
     para("学生包模拟了 2025 年 A、B、C 三站的功率与气象序列，共 105,120 行，装机容量依次为 8、15、25 MW。每个样本用同站过去七天 672 点和目标日 96 点预报，一次给出 00:00 至 23:45 的 96 个功率值。")
@@ -252,7 +252,7 @@ def study():
     head("4.11　离线接口校验")
     para("fit(train) 仅按传入训练表分站拟合；predict(models, history, forecast) 只读取目标日预报及站点、时间、容量，不更新参数，返回形状 (96,) 的有限 MW 数组。96 例共 9,216 点与冻结预测的最大绝对差约为 3.553 × 10⁻¹⁵ MW。逆序调用各样本，预测结果一致；跨年形状检查通过。原样 run.py 用时 11.87 秒，基线 2.4727% 和 1.8383%，定稿 1.9801%。",11)
 
-def summary():
+def summary_legacy():
     page("第五章　总结与参考文献")
     head("5.1　从滚动评测到次日预测")
     para("PVOD 上，AutoRidge 在验证与测试的总体 MAE 均领先。在预报变化小的八个窗口中，重复昨日曲线的平均 MAE 更低，但 RMSE 更高。若将一次较大的预测偏差视为更高代价，两种指标会带来不同选择。")
@@ -271,6 +271,101 @@ def summary():
         "Rabiner L R. A tutorial on hidden Markov models and selected applications in speech recognition. Proceedings of the IEEE, 1989, 77(2): 257–286. DOI: 10.1109/5.18626."]
     for i,r in enumerate(refs,1):
         para(f"[{i}]  {r}",10.5,align=Align.LEFT,line=1.15)
+
+def study():
+    """Q3 report pages for the locked, post-bugfix C6 delivery."""
+    v3=json.loads((ROOT/"q3_boost/v3_summary.json").read_text(encoding="utf-8"))
+    v3_decision=json.loads((ROOT/"q3_boost/v3_decision.json").read_text(encoding="utf-8"))
+    stage2=json.loads((ROOT/"q3_boost/v3_stage2_result.json").read_text(encoding="utf-8"))
+    page("第四章　第三题：从 M1_L1 到 v3 C6 的防泄漏升级")
+    head("4.1　先保留旧消融，再引入物理与随机结构诊断")
+    para("旧版本在 M0–M4 的同窗对照中保留 M1_L1：它是开发折中无历史模型中的预注册定稿。Step 1 只使用 2025 年 1 月 1 日至 11 月 29 日的数据，未覆盖冬季，也不读取 12 月任何行。实测物理转换的可解释上限约为 0.325%；NWP 辐照斜率约为 0.86–0.88；日晴空指数 k_t 的滞后相关逐级衰减。上述诊断用于固定特征和门禁，不把诊断结果当作盲测证据。")
+    table(["阶段","数据/模型","结论"],[
+        ["v2 受控消融","M0–M4；M1_L1 为旧定稿","M3 回放低 0.2851 pp，但开发仅胜 2/4 折"],
+        ["Step 1 诊断","实测气象、NWP 误差、k_t lag","固定包络、样条节点和物理残差特征"],
+        ["v3 候选池","C1–C6；D1–D6 仅作诊断","C6 固定为 0.5×C2 + 0.5×C5"],
+    ],[3.2,6.0,7.2],9.5)
+    para("五道硬门槛使用冻结的连续 7 日块重采样、B1 原始双精度比较、B2 全期与同日漂移分开报告，以及复杂度和接口审计。C6 的结果必须表述为“修复已过审契约后的首次有效实现”，不能写成自然涨点。",11)
+    head("4.2　v3 表 A、B1、B2 与 Bugfix 留痕")
+    rows=[]
+    for name in ["C1","C2","C3","C4","C5","C6"]:
+        rows.append([name,f"{v3['table_A']['scores'][name]:.4f}",f"{v3['table_B']['B1_12d'][name]:.4f}",
+                     f"{v3['table_B']['B2_all89'][name]:.4f}","过线" if v3_decision["gates"][name]["all_five"] else "未过"])
+    rows.append(["M1_L1",f"{v3['table_A']['scores']['M1_L1']:.4f}",f"{v3['table_B']['B1_12d']['M1_L1']:.4f}",
+                 f"{v3['table_B']['B2_all89']['M1_L1']:.4f}","旧定稿"])
+    table(["候选","表 A / 175 日","B1 / 12 日","B2 / 89 日","门禁"],rows,[2.4,3.2,3.2,3.2,2.4],9.5,"C6")
+    fig(3,"v2 受控消融 → Step 1 诊断后 v3 六候选；橙色为最终冻结 C6。",15.8)
+
+    page("第四章（续）　C6 的固定结构、公开复核与工程边界")
+    head("4.3　固定融合不依赖 12 月结果")
+    para("C6 由分站物理残差 L1 线性模型 C2 与分站物理残差 L1 树模型 C5 等权组成。等权在候选定义时固定，未使用外折或公开段调权。表 A 为 1–11 月内部筛选区间，未覆盖冬季；其 7/7 折全胜和 2.9134% 只能说明冻结契约下的内部结果，不能宣称正式盲测必然胜出。")
+    table(["证据","数值","解释"],[
+        ["表 A","2.9134%","较旧 M1_L1 降 −0.3188 pp；7/7 折全胜"],
+        ["B1","2.8817%","F5 单次冻结 12 日；旧定稿 2.9905%"],
+        ["B2_all89","2.4642%","F5 单次冻结 89 日；旧定稿 2.5749%"],
+        ["F6∪F7 漂移","+0.0127 pp","C6 冻结减重拟合的同日 50 日差"],
+    ],[4.0,3.2,9.6],10,"C6")
+    head("4.4　12 月唯一一次公开复核与站间边界")
+    para(f"仅在锁模后运行一次未修改的 run.py，SeasonalNaive validation nMAE = 2.4727%，solution validation nMAE = 1.7658%。C6 分站为 A 1.7239%、B 1.4587%、C 2.1148%。C 站仍高于原版 M0_Ridge 的 1.6672%，但较旧 M1_L1 的 2.3726% 降低 −0.2578 pp；公开结果不参与改选，正式盲测结果未知。")
+    table(["站点","C6 nMAE %","原版 M0_Ridge %","C6 − M1_L1"],[
+        ["A","1.7239","1.8259","−0.0022 pp"],
+        ["B","1.4587","2.0220","−0.3829 pp"],
+        ["C","2.1148","1.6672","−0.2578 pp"],
+    ],[3.2,4.0,5.0,4.2],10,"C")
+    head("4.5　接口与耗时硬验收")
+    para("全年 365 天 fit 加 36 个互不重叠样本预测：单线程总墙钟 18.31 s，默认环境 21.21 s；独立复测默认环境 23.32 s，均不超过 30 s。36/36 输出为 (96,) 有限 MW 数组，满足容量边界和 nwp_ghi ≤ 0 严格置零；输入副本未改写，逆序调用逐点差为 0.0 MW。")
+
+    page("第四章（续）　合规复现与结论边界")
+    head("4.6　Bugfix 前后必须同时留痕")
+    para("首跑记录保留在 v3_summary_buggy_backup.json 与 v3_decision_buggy_backup.json。首跑曾因夜间置零和 delta 契约实现错误而失真；修正后仅按已批准契约重跑，未改变候选池、五道门槛、超参数、样条节点、求解器、等权规则或 12 月读取边界。因此正文报告的是修复后的首次有效实现，并把首跑备份作为审计证据，而不是把前后差异解释为模型自然改进。")
+    head("4.7　复现与研究边界")
+    para("正式交付的 solution.py 与锁定候选逐字节一致；run.py 和 train.csv 未改动。Fork 仓库中的代码、冻结 JSON、图表、报告和 15 页演示文稿均排除 train.csv、stage2_public_sandbox、压缩包、并行 _agy 图件和任何凭据。1–11 月未覆盖冬季，12 月只有 4 个预测日、12 个样本，公开结果不参与选模；因此最终结论是“在预注册硬门槛和当前工程预算内冻结 C6”，而不是对正式盲测的保证。")
+    table(["交付物","验收摘要"],[
+        ["solution.py","SHA-256 = 3c98ad4052a65a004a672903f1b6ad0cdd48d35ea4a696446a7597cdfb81d323"],
+        ["run.py","原版哈希保留；stdout 精确为 2.4727% / 1.7658%"],
+        ["WPS / PPTX","15 页；P01–P14 备注合计 420 s；P15 不计时"],
+        ["复核包","CRC 通过；不含 train.csv 与 stage2_public_sandbox"],
+    ],[4.0,12.4],10)
+    page("第四章（续）　五道门槛与同日漂移审计")
+    head("4.8　上界方向、近似平局与候选池")
+    para("候选池严格为 C1–C6，D1–D6 只作诊断。每折从合法连续 7 日块重采样 2000 次，单侧 Bonferroni 上界和同时上界均按“真值 − 估计值”方向计算；门槛同时要求表 A 差值不高于 −0.25 pp、两个上界均小于 0。通过者再按 CV_dense、B1 原始全精度值和复杂度规则确定唯一冻结候选，不能用四舍五入后的 2.990453% 代替全精度比较。")
+    table(["候选","表 A 差值 pp","Bonf 上界 pp","同时上界 pp","五门槛"],[
+        ["C1","−0.2009","−0.0462","−0.0144","否"],
+        ["C2","−0.2620","−0.0468","−0.0755","是"],
+        ["C3","−0.2494","−0.0239","−0.0629","否"],
+        ["C4","−0.2831","−0.0680","−0.0966","是"],
+        ["C5","−0.2271","+0.0094","−0.0406","否"],
+        ["C6","−0.3188","−0.0938","−0.1323","是"],
+    ],[2.5,3.3,3.3,3.3,3.0],9.5,"C6")
+    head("4.9　包络与物理单调性")
+    para("天文包络先截断负余弦再取幂，固定 g 折点 0.20/0.45/0.70 和 k_nwp 折点 0.40/0.75；P_phys 仅使用 g、g×(T−25)、g²、g×sin(clock)、g×cos(clock)。每折均在 5 个温度与 96 个时刻的两端点复验偏导非负，回退后违背计数为 0。")
+    head("4.10　学生包接口验收")
+    para("solution.py 只实现 fit(train) 与 predict(model, history, forecast)，不写磁盘、不读取跨样本状态、不修改输入副本。全年 365 天的默认环境和单线程环境均通过 30 s 门槛；36 个样本逐一检查 shape、有限值、容量上下界、夜间置零和逆序一致性。")
+    table(["检查","结果"],[
+        ["候选与锁文件","C6 哈希 3c98ad40…；1–11 月逐点等价最大差 1.599×10⁻¹⁴ MW"],
+        ["默认环境","fit 20.81 s；36×predict 0.40 s；总计 21.21 s"],
+        ["单线程环境","fit 18.10 s；36×predict 0.21 s；总计 18.31 s"],
+        ["独立复测","默认总计 23.32 s；逆序最大差 0.0 MW"],
+        ["输出约束","36/36 shape=(96,)；有限；容量边界内；夜间严格为 0"],
+    ],[4.0,12.4],10)
+
+def summary():
+    page("第五章　总结与参考文献")
+    head("5.1　三题结论闭环")
+    para("Q1/Q2 复现说明纯历史功率模型在固定滚动评测中具有可比基准，场景分层和指标选择会改变模型排序。Q3 先保留 M1_L1 的受控消融记录，再使用 1–11 月物理与随机结构诊断冻结六个候选，最终按五道硬门槛锁定 C6 = 0.5×C2 + 0.5×C5。")
+    para("C6 在表 A、B1、B2 和唯一一次公开复核中均低于旧定稿；公开总 nMAE 为 1.7658%。但 C 站公开误差仍高于原版 M0_Ridge，1–11 月未覆盖冬季，公开段不参与改选，正式盲测结果未知。该边界与 Bugfix 前后备份共同构成最终证据链。")
+    head("5.2　后续检验")
+    para("后续工作应把冬季样本纳入新的预注册评测，并单独分析 C 站的站点偏差；同时保留当前 C6 作为冻结基线，不用正式盲测结果回头调参。")
+    head("参考文献")
+    for i,r in enumerate([
+        "Antonanzas J et al. Review of photovoltaic power forecasting. Solar Energy, 2016, 136: 78–111.",
+        "Hyndman R J, Athanasopoulos G. Forecasting: Principles and Practice. 3rd ed., 2021.",
+        "Koenker R, Bassett G Jr. Regression Quantiles. Econometrica, 1978, 46(1): 33–50.",
+        "Shenzhen Loop Area Institute. Mingyue Wanxiang: Renewable Energy Forecasting Agent. GitHub, commit 065315cc.",
+        "Ke G et al. LightGBM: A Highly Efficient Gradient Boosting Decision Tree. NeurIPS 30, 2017.",
+        "Rabiner L R. A tutorial on hidden Markov models. Proceedings of the IEEE, 1989, 77(2): 257–286.",
+    ],1):
+        para(f"[{i}] {r}",10.5,align=Align.LEFT,line=1.15)
 
 def render():
     import win32com.client

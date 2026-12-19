@@ -9,9 +9,11 @@ import pymupdf
 
 root=Path(__file__).resolve().parent
 hashes=json.loads((root/"q3_experiments/results/verification.json").read_text())["sha256"]
+expected_solution = json.loads((root/"q3_boost/v3_stage2_result.json").read_text())["candidate_sha256"]
 for name in ["solution.py","run.py"]:
     path=root/"Wanxiang_PV_Student"/name
-    assert hashlib.sha256(path.read_bytes()).hexdigest()==hashes[name]
+    expected = expected_solution if name == "solution.py" else hashes[name]
+    assert hashlib.sha256(path.read_bytes()).hexdigest()==expected
 
 for folder,pattern,width,height in [("report","page_previews/page_*.png",530,750),
                                     ("slides","preview_slides/slide_*.png",820,462)]:

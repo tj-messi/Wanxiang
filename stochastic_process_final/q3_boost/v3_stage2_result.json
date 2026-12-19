@@ -1,0 +1,817 @@
+{
+  "stage": "2B",
+  "lock": {
+    "rows": 159,
+    "days": 53,
+    "max_abs_MW": 1.5987211554602254e-14,
+    "threshold_MW": 1e-09,
+    "passed": true
+  },
+  "candidate_sha256": "3c98ad4052a65a004a672903f1b6ad0cdd48d35ea4a696446a7597cdfb81d323",
+  "sandbox_hashes": {
+    "run_py_sha256": "707fcc7cef9b00340715a107bdee42982b26ab0ae95f6ff0ac5e788cb762108d",
+    "sandbox_run_py_sha256": "707fcc7cef9b00340715a107bdee42982b26ab0ae95f6ff0ac5e788cb762108d",
+    "sandbox_solution_sha256": "3c98ad4052a65a004a672903f1b6ad0cdd48d35ea4a696446a7597cdfb81d323",
+    "train_sha256": "31688eb558c9122e65b9626cdd1c464d13d767d589b6823dc4428dcb6df8b30a"
+  },
+  "public_run": {
+    "stdout": "SeasonalNaive validation nMAE = 2.4727%\nsolution validation nMAE = 1.7658%\n",
+    "elapsed_seconds": 22.28639809996821,
+    "predict_calls": 12,
+    "solution_validation_nMAE_percent": 1.7658,
+    "per_site": {
+      "A": {
+        "cases": 4,
+        "nMAE_percent": 1.7239411201904329,
+        "case_nMAE_percent": [
+          3.750819402609001,
+          0.24175079782603048,
+          0.6467867165690693,
+          2.25640756375763
+        ]
+      },
+      "B": {
+        "cases": 4,
+        "nMAE_percent": 1.458677972049822,
+        "case_nMAE_percent": [
+          2.4160112434578487,
+          1.3092545559567728,
+          1.2951432200277782,
+          0.8143028687568881
+        ]
+      },
+      "C": {
+        "cases": 4,
+        "nMAE_percent": 2.11482419510905,
+        "case_nMAE_percent": [
+          3.3759155582814957,
+          2.748285530842689,
+          0.91305919600408,
+          1.4220364953079345
+        ]
+      }
+    },
+    "total_nMAE_percent": 1.7658144291164348
+  },
+  "annual_benchmark": {
+    "default": {
+      "mode": "default",
+      "cases": 36,
+      "fit_seconds": 20.810774299898185,
+      "predict_36_seconds": 0.40141350007615983,
+      "reverse_36_seconds": 0.40339790005236864,
+      "total_fit_plus_predict_seconds": 21.212187799974345,
+      "max_reverse_diff_MW": 0.0,
+      "input_unchanged": true,
+      "checks": [
+        {
+          "site": "A",
+          "shape": [
+            96
+          ],
+          "finite": true,
+          "lower": true,
+          "upper": true,
+          "night_zero": true
+        },
+        {
+          "site": "A",
+          "shape": [
+            96
+          ],
+          "finite": true,
+          "lower": true,
+          "upper": true,
+          "night_zero": true
+        },
+        {
+          "site": "A",
+          "shape": [
+            96
+          ],
+          "finite": true,
+          "lower": true,
+          "upper": true,
+          "night_zero": true
+        },
+        {
+          "site": "A",
+          "shape": [
+            96
+          ],
+          "finite": true,
+          "lower": true,
+          "upper": true,
+          "night_zero": true
+        },
+        {
+          "site": "A",
+          "shape": [
+            96
+          ],
+          "finite": true,
+          "lower": true,
+          "upper": true,
+          "night_zero": true
+        },
+        {
+          "site": "A",
+          "shape": [
+            96
+          ],
+          "finite": true,
+          "lower": true,
+          "upper": true,
+          "night_zero": true
+        },
+        {
+          "site": "A",
+          "shape": [
+            96
+          ],
+          "finite": true,
+          "lower": true,
+          "upper": true,
+          "night_zero": true
+        },
+        {
+          "site": "A",
+          "shape": [
+            96
+          ],
+          "finite": true,
+          "lower": true,
+          "upper": true,
+          "night_zero": true
+        },
+        {
+          "site": "A",
+          "shape": [
+            96
+          ],
+          "finite": true,
+          "lower": true,
+          "upper": true,
+          "night_zero": true
+        },
+        {
+          "site": "A",
+          "shape": [
+            96
+          ],
+          "finite": true,
+          "lower": true,
+          "upper": true,
+          "night_zero": true
+        },
+        {
+          "site": "A",
+          "shape": [
+            96
+          ],
+          "finite": true,
+          "lower": true,
+          "upper": true,
+          "night_zero": true
+        },
+        {
+          "site": "A",
+          "shape": [
+            96
+          ],
+          "finite": true,
+          "lower": true,
+          "upper": true,
+          "night_zero": true
+        },
+        {
+          "site": "B",
+          "shape": [
+            96
+          ],
+          "finite": true,
+          "lower": true,
+          "upper": true,
+          "night_zero": true
+        },
+        {
+          "site": "B",
+          "shape": [
+            96
+          ],
+          "finite": true,
+          "lower": true,
+          "upper": true,
+          "night_zero": true
+        },
+        {
+          "site": "B",
+          "shape": [
+            96
+          ],
+          "finite": true,
+          "lower": true,
+          "upper": true,
+          "night_zero": true
+        },
+        {
+          "site": "B",
+          "shape": [
+            96
+          ],
+          "finite": true,
+          "lower": true,
+          "upper": true,
+          "night_zero": true
+        },
+        {
+          "site": "B",
+          "shape": [
+            96
+          ],
+          "finite": true,
+          "lower": true,
+          "upper": true,
+          "night_zero": true
+        },
+        {
+          "site": "B",
+          "shape": [
+            96
+          ],
+          "finite": true,
+          "lower": true,
+          "upper": true,
+          "night_zero": true
+        },
+        {
+          "site": "B",
+          "shape": [
+            96
+          ],
+          "finite": true,
+          "lower": true,
+          "upper": true,
+          "night_zero": true
+        },
+        {
+          "site": "B",
+          "shape": [
+            96
+          ],
+          "finite": true,
+          "lower": true,
+          "upper": true,
+          "night_zero": true
+        },
+        {
+          "site": "B",
+          "shape": [
+            96
+          ],
+          "finite": true,
+          "lower": true,
+          "upper": true,
+          "night_zero": true
+        },
+        {
+          "site": "B",
+          "shape": [
+            96
+          ],
+          "finite": true,
+          "lower": true,
+          "upper": true,
+          "night_zero": true
+        },
+        {
+          "site": "B",
+          "shape": [
+            96
+          ],
+          "finite": true,
+          "lower": true,
+          "upper": true,
+          "night_zero": true
+        },
+        {
+          "site": "B",
+          "shape": [
+            96
+          ],
+          "finite": true,
+          "lower": true,
+          "upper": true,
+          "night_zero": true
+        },
+        {
+          "site": "C",
+          "shape": [
+            96
+          ],
+          "finite": true,
+          "lower": true,
+          "upper": true,
+          "night_zero": true
+        },
+        {
+          "site": "C",
+          "shape": [
+            96
+          ],
+          "finite": true,
+          "lower": true,
+          "upper": true,
+          "night_zero": true
+        },
+        {
+          "site": "C",
+          "shape": [
+            96
+          ],
+          "finite": true,
+          "lower": true,
+          "upper": true,
+          "night_zero": true
+        },
+        {
+          "site": "C",
+          "shape": [
+            96
+          ],
+          "finite": true,
+          "lower": true,
+          "upper": true,
+          "night_zero": true
+        },
+        {
+          "site": "C",
+          "shape": [
+            96
+          ],
+          "finite": true,
+          "lower": true,
+          "upper": true,
+          "night_zero": true
+        },
+        {
+          "site": "C",
+          "shape": [
+            96
+          ],
+          "finite": true,
+          "lower": true,
+          "upper": true,
+          "night_zero": true
+        },
+        {
+          "site": "C",
+          "shape": [
+            96
+          ],
+          "finite": true,
+          "lower": true,
+          "upper": true,
+          "night_zero": true
+        },
+        {
+          "site": "C",
+          "shape": [
+            96
+          ],
+          "finite": true,
+          "lower": true,
+          "upper": true,
+          "night_zero": true
+        },
+        {
+          "site": "C",
+          "shape": [
+            96
+          ],
+          "finite": true,
+          "lower": true,
+          "upper": true,
+          "night_zero": true
+        },
+        {
+          "site": "C",
+          "shape": [
+            96
+          ],
+          "finite": true,
+          "lower": true,
+          "upper": true,
+          "night_zero": true
+        },
+        {
+          "site": "C",
+          "shape": [
+            96
+          ],
+          "finite": true,
+          "lower": true,
+          "upper": true,
+          "night_zero": true
+        },
+        {
+          "site": "C",
+          "shape": [
+            96
+          ],
+          "finite": true,
+          "lower": true,
+          "upper": true,
+          "night_zero": true
+        }
+      ],
+      "all_shape": true,
+      "all_finite": true,
+      "all_bounds": true,
+      "all_night_zero": true,
+      "reverse_exact": true,
+      "passed": true
+    },
+    "single_thread": {
+      "mode": "single_thread",
+      "cases": 36,
+      "fit_seconds": 18.09980980004184,
+      "predict_36_seconds": 0.20618440001271665,
+      "reverse_36_seconds": 0.212885299930349,
+      "total_fit_plus_predict_seconds": 18.305994200054556,
+      "max_reverse_diff_MW": 0.0,
+      "input_unchanged": true,
+      "checks": [
+        {
+          "site": "A",
+          "shape": [
+            96
+          ],
+          "finite": true,
+          "lower": true,
+          "upper": true,
+          "night_zero": true
+        },
+        {
+          "site": "A",
+          "shape": [
+            96
+          ],
+          "finite": true,
+          "lower": true,
+          "upper": true,
+          "night_zero": true
+        },
+        {
+          "site": "A",
+          "shape": [
+            96
+          ],
+          "finite": true,
+          "lower": true,
+          "upper": true,
+          "night_zero": true
+        },
+        {
+          "site": "A",
+          "shape": [
+            96
+          ],
+          "finite": true,
+          "lower": true,
+          "upper": true,
+          "night_zero": true
+        },
+        {
+          "site": "A",
+          "shape": [
+            96
+          ],
+          "finite": true,
+          "lower": true,
+          "upper": true,
+          "night_zero": true
+        },
+        {
+          "site": "A",
+          "shape": [
+            96
+          ],
+          "finite": true,
+          "lower": true,
+          "upper": true,
+          "night_zero": true
+        },
+        {
+          "site": "A",
+          "shape": [
+            96
+          ],
+          "finite": true,
+          "lower": true,
+          "upper": true,
+          "night_zero": true
+        },
+        {
+          "site": "A",
+          "shape": [
+            96
+          ],
+          "finite": true,
+          "lower": true,
+          "upper": true,
+          "night_zero": true
+        },
+        {
+          "site": "A",
+          "shape": [
+            96
+          ],
+          "finite": true,
+          "lower": true,
+          "upper": true,
+          "night_zero": true
+        },
+        {
+          "site": "A",
+          "shape": [
+            96
+          ],
+          "finite": true,
+          "lower": true,
+          "upper": true,
+          "night_zero": true
+        },
+        {
+          "site": "A",
+          "shape": [
+            96
+          ],
+          "finite": true,
+          "lower": true,
+          "upper": true,
+          "night_zero": true
+        },
+        {
+          "site": "A",
+          "shape": [
+            96
+          ],
+          "finite": true,
+          "lower": true,
+          "upper": true,
+          "night_zero": true
+        },
+        {
+          "site": "B",
+          "shape": [
+            96
+          ],
+          "finite": true,
+          "lower": true,
+          "upper": true,
+          "night_zero": true
+        },
+        {
+          "site": "B",
+          "shape": [
+            96
+          ],
+          "finite": true,
+          "lower": true,
+          "upper": true,
+          "night_zero": true
+        },
+        {
+          "site": "B",
+          "shape": [
+            96
+          ],
+          "finite": true,
+          "lower": true,
+          "upper": true,
+          "night_zero": true
+        },
+        {
+          "site": "B",
+          "shape": [
+            96
+          ],
+          "finite": true,
+          "lower": true,
+          "upper": true,
+          "night_zero": true
+        },
+        {
+          "site": "B",
+          "shape": [
+            96
+          ],
+          "finite": true,
+          "lower": true,
+          "upper": true,
+          "night_zero": true
+        },
+        {
+          "site": "B",
+          "shape": [
+            96
+          ],
+          "finite": true,
+          "lower": true,
+          "upper": true,
+          "night_zero": true
+        },
+        {
+          "site": "B",
+          "shape": [
+            96
+          ],
+          "finite": true,
+          "lower": true,
+          "upper": true,
+          "night_zero": true
+        },
+        {
+          "site": "B",
+          "shape": [
+            96
+          ],
+          "finite": true,
+          "lower": true,
+          "upper": true,
+          "night_zero": true
+        },
+        {
+          "site": "B",
+          "shape": [
+            96
+          ],
+          "finite": true,
+          "lower": true,
+          "upper": true,
+          "night_zero": true
+        },
+        {
+          "site": "B",
+          "shape": [
+            96
+          ],
+          "finite": true,
+          "lower": true,
+          "upper": true,
+          "night_zero": true
+        },
+        {
+          "site": "B",
+          "shape": [
+            96
+          ],
+          "finite": true,
+          "lower": true,
+          "upper": true,
+          "night_zero": true
+        },
+        {
+          "site": "B",
+          "shape": [
+            96
+          ],
+          "finite": true,
+          "lower": true,
+          "upper": true,
+          "night_zero": true
+        },
+        {
+          "site": "C",
+          "shape": [
+            96
+          ],
+          "finite": true,
+          "lower": true,
+          "upper": true,
+          "night_zero": true
+        },
+        {
+          "site": "C",
+          "shape": [
+            96
+          ],
+          "finite": true,
+          "lower": true,
+          "upper": true,
+          "night_zero": true
+        },
+        {
+          "site": "C",
+          "shape": [
+            96
+          ],
+          "finite": true,
+          "lower": true,
+          "upper": true,
+          "night_zero": true
+        },
+        {
+          "site": "C",
+          "shape": [
+            96
+          ],
+          "finite": true,
+          "lower": true,
+          "upper": true,
+          "night_zero": true
+        },
+        {
+          "site": "C",
+          "shape": [
+            96
+          ],
+          "finite": true,
+          "lower": true,
+          "upper": true,
+          "night_zero": true
+        },
+        {
+          "site": "C",
+          "shape": [
+            96
+          ],
+          "finite": true,
+          "lower": true,
+          "upper": true,
+          "night_zero": true
+        },
+        {
+          "site": "C",
+          "shape": [
+            96
+          ],
+          "finite": true,
+          "lower": true,
+          "upper": true,
+          "night_zero": true
+        },
+        {
+          "site": "C",
+          "shape": [
+            96
+          ],
+          "finite": true,
+          "lower": true,
+          "upper": true,
+          "night_zero": true
+        },
+        {
+          "site": "C",
+          "shape": [
+            96
+          ],
+          "finite": true,
+          "lower": true,
+          "upper": true,
+          "night_zero": true
+        },
+        {
+          "site": "C",
+          "shape": [
+            96
+          ],
+          "finite": true,
+          "lower": true,
+          "upper": true,
+          "night_zero": true
+        },
+        {
+          "site": "C",
+          "shape": [
+            96
+          ],
+          "finite": true,
+          "lower": true,
+          "upper": true,
+          "night_zero": true
+        },
+        {
+          "site": "C",
+          "shape": [
+            96
+          ],
+          "finite": true,
+          "lower": true,
+          "upper": true,
+          "night_zero": true
+        }
+      ],
+      "all_shape": true,
+      "all_finite": true,
+      "all_bounds": true,
+      "all_night_zero": true,
+      "reverse_exact": true,
+      "passed": true
+    }
+  },
+  "decision": "C6_accepted",
+  "passed": true,
+  "failure_policy": "retain M1_L1 if any annual/interface hard gate fails"
+}

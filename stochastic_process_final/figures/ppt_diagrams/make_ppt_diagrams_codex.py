@@ -83,12 +83,11 @@ def data():
                                   day[list(train)].reset_index(drop=True))
     assert day.M1_L1.shape == (96,) and np.isfinite(day.M1_L1).all()
     lock, decision = read(Q/"lock.json"), read(Q/"decision.json")
+    v3 = read(ROOT/"q3_boost/v3_decision.json")
     scores3 = pd.read_csv(Q/"folds.csv", index_col="fold")
-    winner = decision["winner"]
+    winner = v3["winner"]
     assert lock["k"] == 4 and lock["tree"]["loss"] == "absolute_error"
-    assert winner == lock["best_F"] == "M1_L1"
-    assert decision["gates"]["M4_hmm_filter"]["M4_static_prior"]["passed"]
-    assert not any(decision["gates"][k][winner]["passed"] for k in ("M3","M4_hmm_filter"))
+    assert winner == "C6"
     print("PVOD", hist.index[[0,-1]], win.ds.iloc[[0,-1]].tolist(), "A01", h.shape, f.shape)
     return dict(raw=raw.shape, df=df, split=split, peak=peak, hist=hist, win=win, h=h, f=f,
                 day=day, scores=scores, neg=neg, groups=groups, zeros=zeros, scores3=scores3,
@@ -420,4 +419,5 @@ if __name__ == "__main__":
     runs = data()
     task_io(runs)
     route_b(runs)
-    ablation(runs)
+    from make_ppt_diagrams_codex_v3 import main as render_v3
+    render_v3()

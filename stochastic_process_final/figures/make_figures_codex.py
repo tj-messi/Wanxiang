@@ -156,6 +156,43 @@ def ladder():
     f.text(.54,.02,"绿色  M3：回放与公开段均最低",color=green,size=14)
     save(f,"fig3_q3_ablation_ladder")
 
+def ladder_v3():
+    """Render the v2-to-v3 comparison from the locked, post-bugfix records."""
+    v3 = json.loads((OUT.parent/"q3_boost/v3_summary.json").read_text(encoding="utf-8"))
+    a = v3["table_A"]["scores"]
+    b1 = v3["table_B"]["B1_12d"]
+    b2 = v3["table_B"]["B2_all89"]
+    labels = ["M0_Ridge", "M1_L1", "M2", "M3_old", "C1", "C2", "C3", "C4", "C5", "C6"]
+    panels = [
+        ("v2 消融 / v3 表 A（1–11 月）", {
+            "M0_Ridge": 1.8383, "M1_L1": a["M1_L1"], "M2": 3.1010,
+            "M3_old": a["M3_old"], "C1": a["C1"], "C2": a["C2"],
+            "C3": a["C3"], "C4": a["C4"], "C5": a["C5"], "C6": a["C6"]}),
+        ("F5 B1 / 12 日冻结回放", {k: b1[k] for k in ["M1_L1", "M3_old", "C1", "C2", "C3", "C4", "C5", "C6"]}),
+        ("F5 B2 / 89 日冻结长窗", {k: b2[k] for k in ["M1_L1", "M3_old", "C1", "C2", "C3", "C4", "C5", "C6"]}),
+    ]
+    f = plt.figure(figsize=(16, 5.8))
+    for j, (title, values) in enumerate(panels):
+        ax = f.add_axes([.08 + .31*j, .16, .27, .70])
+        names = list(values)
+        vals = [values[k] for k in names]
+        colors = [orange if k == "C6" else green if k == "M3_old" else "#96adc3" for k in names]
+        bars = ax.barh(np.arange(len(names)), vals, color=colors, height=.62)
+        ax.bar_label(bars, fmt="%.3f", padding=3, fontsize=10)
+        ax.set_yticks(np.arange(len(names)), names if j == 0 else [""] * len(names))
+        ax.invert_yaxis()
+        ax.set_xlim(0, max(vals) + .35)
+        ax.set_xticks([])
+        ax.tick_params(length=0, pad=7)
+        ax.set_title(title, fontsize=15, weight="bold", loc="left", pad=10)
+        for spine in ax.spines.values():
+            spine.set_visible(False)
+    f.text(.08, .94, "Q3：修复已过审契约后的首次有效实现；C6 = 0.5 × C2 + 0.5 × C5",
+           size=16, weight="bold", color=navy)
+    f.text(.08, .04, "C1–C6 为预注册候选；1–11 月未覆盖冬季，12 月公开段仅作锁模后复核，不参与改选。",
+           size=12, color=grey)
+    save(f, "fig3_q3_ablation_ladder")
+
 def bias():
     f=double("a   B 站  /  2025-10-04","b   12 月公开复核  /  含夜间")
     curve(f,[.062,.12,.367,.605],pd.read_csv(Q/"worst_replay.csv"),"B")
@@ -180,8 +217,45 @@ def bias():
     save(f,"fig4_q3_diagnostics_and_case",True)
     print(e.abs().groupby(public.site).mean(),e.groupby(public.site).mean())
 
+def bias():
+    """Use the locked C6 public score in the Q3 comparison panel."""
+    f=double("a   B 站 /  2025-10-04（旧定稿回放审计）","b   12 月公开复核 / C6 与旧基线")
+    curve(f,[.062,.12,.367,.605],pd.read_csv(Q/"worst_replay.csv"),"B")
+    e=errors(public)
+    old_abs=e.abs().groupby(public.site).mean()
+    c6=np.array([1.7239411202,1.4586779720,2.1148241951])
+    ax=f.add_axes([.59,.535,.38,.25])
+    z=np.column_stack([old_abs["M0_Ridge"].to_numpy(), old_abs["M1_L1"].to_numpy(), c6])
+    for k,(name,c) in enumerate(zip(["M0_Ridge","M1_L1","C6"],[green,orange,navy])):
+        bars=ax.barh(np.arange(3)+(k-1)*.26,z[:,k],height=.23,color=c,label=name)
+        ax.bar_label(bars,fmt="%.3f",padding=3,fontsize=11)
+    ax.set_yticks(range(3),["A","B","C"])
+    ax.set_xlim(-.05,z.max()+.88)
+    ax.invert_yaxis()
+    ax.set_xticks([])
+    ax.tick_params(length=0,pad=10)
+    ax.set_title("nMAE（%） / 含夜间",loc="left",fontsize=14,pad=10)
+    ax.legend(ncol=3,loc="lower right",bbox_to_anchor=(1.02,1),fontsize=10,columnspacing=.8,handlelength=1)
+    for spine in ax.spines.values():
+        spine.set_visible(False)
+    ax=f.add_axes([.59,.124,.38,.25])
+    z=e.groupby(public.site).mean()
+    for k,c in enumerate([green,orange]):
+        bars=ax.barh(np.arange(3)+(k-.5)*.35,z.iloc[:,k],height=.31,color=c,label=models[k])
+        ax.bar_label(bars,fmt="%.3f",padding=4,fontsize=12)
+    ax.axvline(0,lw=.8,color=grey)
+    ax.set_yticks(range(3),["A","B","C"])
+    ax.set_xlim(min(-.9,z.min().min()-.95),z.max().max()+1)
+    ax.invert_yaxis()
+    ax.set_xticks([])
+    ax.tick_params(length=0,pad=10)
+    ax.set_title("旧基线平均偏差（%） / 正值表示高估",loc="left",fontsize=14,pad=10)
+    for spine in ax.spines.values():
+        spine.set_visible(False)
+    save(f,"fig4_q3_diagnostics_and_case",True)
+
 if __name__=="__main__":
     diagnostics()
     pvod()
-    ladder()
+    ladder_v3()
     bias()

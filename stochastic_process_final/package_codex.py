@@ -11,10 +11,16 @@ root=Path(__file__).resolve().parent
 target=root/"WORK-12_review.zip"
 patterns=["README.md","team.json","*_codex.py","figures/*.*","report/build_report.py",
           "figures/ppt_diagrams/make_ppt_diagrams_codex.py",
+          "figures/ppt_diagrams/make_ppt_diagrams_codex_v3.py",
           "figures/ppt_diagrams/fig_ppt_*_codex.png","figures/ppt_diagrams/fig_ppt_*_codex.pdf",
           "report/随机*.docx","report/随机*.pdf","report/page_previews/page_*.png",
           "slides/build_slides.py","slides/随机*.pptx","slides/preview_slides/slide_*.png",
           "slides/preview_slides/*.pdf","Wanxiang_PV_Student/*.py",
+          "q3_boost/eda_physics_hmm.py","q3_boost/eda_summary.json",
+          "q3_boost/v3_experiment.py","q3_boost/v3_summary*.json","q3_boost/v3_decision*.json",
+          "q3_boost/v3_candidate_table.json","q3_boost/v3_gate_table.csv",
+          "q3_boost/v3_table_*.csv","q3_boost/solution_v3_c6.py",
+          "q3_boost/v3_stage2_lock.json","q3_boost/v3_stage2_result.json",
           "q1_q2_pvod/*.py","q1_q2_pvod/README.md","q1_q2_pvod/cpu-wheels.txt",
           "q1_q2_pvod/logs/*.json","q1_q2_pvod/outputs/q[12]/*.*","q1_q2_pvod/tables/**/*.*",
           "q3_experiments/*.py","q3_experiments/README.md","q3_experiments/requirements.txt",
@@ -40,7 +46,7 @@ with ZipFile(target) as archive:
     assert archive.testzip() is None
     assert len([n for n in archive.namelist() if "page_previews/" in n])==11
     assert len([n for n in archive.namelist() if "preview_slides/slide_" in n])==15
-    assert len([n for n in archive.namelist() if "ppt_diagrams/" in n])==7
+    assert len([n for n in archive.namelist() if "ppt_diagrams/" in n])==8
     assert not any(n.endswith("/train.csv") for n in archive.namelist())
     print(target.name,len(archive.namelist()),target.stat().st_size)
     if "--check" in sys.argv:

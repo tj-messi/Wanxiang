@@ -298,6 +298,85 @@ for i,(a,b) in enumerate([
     label(1.44,y,3.85,1.14,a,18,N,True)
     label(5.24,y,7.5,1.14,b,16)
 notes("先说明开发、回放、公开三段的角色。若问显著性，指出胜日和逐窗删除是描述性敏感性检查，不能推出统计显著。若问数据泄漏，定稿只读传入预报，训练仅依赖传入训练集，模型不会跨样本更新。")
+def v3_overrides():
+    """Update the late Q3 slides while preserving the existing drawing layout."""
+    def set_box(slide_no, shape_no, value):
+        shape = deck.slides[slide_no-1].shapes[shape_no]
+        if not hasattr(shape, "text_frame"):
+            return
+        runs = [r for p in shape.text_frame.paragraphs for r in p.runs]
+        if runs:
+            runs[0].text = value
+            for run in runs[1:]:
+                run.text = ""
+
+    def replace(slide_no, mapping):
+        for shape in deck.slides[slide_no-1].shapes:
+            if not hasattr(shape, "text_frame"):
+                continue
+            for p in shape.text_frame.paragraphs:
+                for run in p.runs:
+                    for old, new in mapping.items():
+                        run.text = run.text.replace(old, new)
+
+    def set_note(slide_no, value):
+        frame = deck.slides[slide_no-1].notes_slide.notes_text_frame
+        runs = [r for p in frame.paragraphs for r in p.runs]
+        if runs:
+            runs[0].text = value
+
+    set_box(2, 2, "预测明天的光伏功率：历史观测能给天气预报补充什么？")
+    set_box(9, 2, "双支路受控管线：M0–M4 → Step 1 诊断 → v3 C6 等权融合")
+    set_box(9, 4, "修复已过审契约后的首次有效实现  ·  q3_boost/v3_summary.json")
+    set_box(10, 2, "v3 六候选冻结：五道硬门槛后唯一锁定 C6")
+    set_box(10, 4, "C1–C6 为预注册候选；D1–D6 仅作诊断  ·  q3_boost/v3_decision.json")
+    set_box(12, 2, "敏感性与公开复核：C6 总 nMAE 1.7658%，正式盲测仍未知")
+    set_box(13, 2, "接口与复现：run.py 输出 2.4727% / 1.7658%，C6 通过工程验收")
+    set_box(13, 4, "单线程 18.31 s；默认 21.21 s（独立复测 23.32 s）  ·  逆序差 0.0 MW")
+    set_box(14, 2, "冻结 C6：公开总 nMAE 1.7658%，冬季与正式盲测仍待检验")
+    set_box(14, 4, "公开结果不参与改选；C 站 2.1148% 仍高于原版 1.6672%")
+    set_box(15, 2, "答辩速查：C6、Bugfix、公开复核与盲测边界")
+    set_box(15, 4, "证据：q3_boost/v3_*、Stage 2 结果、results/folds.csv、verification.json")
+    set_box(15, 10, "M3 仍保留为 v2 对照；其开发仅胜 2/4 折。\nC6 候选池和五道门槛在公开复核前已冻结。")
+    set_box(15, 14, "不能。M1 同时改变损失和正则；Bugfix 只修复夜间置零与 delta 契约，\n未改变候选池、门槛或 12 月边界。")
+    set_box(15, 18, "C6 的夜间置零是接口硬约束。AutoLGBM 的负值置零仍只作事后复算，\n不能据此改选候选。")
+    set_box(15, 22, "不是。公开段只有 4 日 12 例，不参与改选；\n正式盲测在训练期之后，结果未知。")
+    set_box(12, 9, "B 站 10-04 高误差日\nC6 按冻结规则输出\nB1/B2 不重训对齐")
+    set_box(12, 11, "公开总 nMAE 1.7658%\nA 1.7239% · B 1.4587%\nC 2.1148%")
+    set_box(12, 13, "C 站高于原版 1.6672%\n但较 M1_L1 降 −0.2578 pp\n正式盲测结果未知")
+
+    replace(9, {"M1_L1": "C6", "八模型": "六候选", "0.2851 pp": "0.3188 pp",
+                "0.0627 pp": "0.0127 pp"})
+    replace(10, {"M1_L1": "C6", "0.0297 pp": "0.0938 pp", "0.1163 pp": "0.1323 pp"})
+    replace(12, {"M1_L1": "C6", "1.9801%": "1.7658%", "2.3726%": "2.1148%",
+                 "1.6672%": "1.6672%", "0.2351 pp": "0.2143 pp"})
+    replace(13, {"11.87": "18.31", "3.553": "1.599", "1.8383%": "1.8383%",
+                 "1.9801%": "1.7658%"})
+    replace(14, {"M1_L1": "C6", "1.9801%": "1.7658%", "0.1417 pp": "0.2143 pp",
+                 "公开段净增": "公开段净降", "后续检验": "后续检验"})
+    replace(15, {
+        "答辩速查：C6、Bugfix、公开复核复核与盲测边界": "答辩速查：C6、Bugfix、公开复核与盲测边界",
+        "证据：q2/power_check.csv、results/folds.csv、decision.json、verification.json、figures/diagnostics.json":
+            "证据：q3_boost/v3_*、Stage 2 结果、results/folds.csv、verification.json",
+        "回放 2.8525%、公开复核 1.7559% 均最低；但对 C6\n开发高 0.0627 pp，且只胜 2/4 折，未达到三折。":
+            "M3 仍保留为 v2 对照；其开发仅胜 2/4 折。C6 的候选池和门槛在公开复核前已冻结。",
+        "不能。M1 共用 12 维特征，但岭回归 α = 1.0，\n中位数回归 α = 0.0；损失与正则同时变化。":
+            "不能。M1 同时改变损失和正则；Bugfix 只修复夜间置零与 delta 契约，未改变候选池、门槛或 12 月边界。",
+        "AutoLGBM 原始 MAE 0.902125，事后置零为 0.841281。\n保留原值，三次搜索和输出约束均未单独检验。":
+            "C6 的夜间置零是接口硬约束。AutoLGBM 的负值置零仍只作事后复算，不能据此改选候选。",
+        "回放参与选拔，公开复核仅有 4 个预测日，不改变定稿。\n正式盲测在训练期之后，每站 12 例，结果未知。":
+            "不是。公开段只有 4 日 12 例，不参与改选；正式盲测在训练期之后，结果未知。",
+    })
+
+    set_note(2, "建议 25 秒。前两题复现纯历史功率基线，第三题加入次日预报与七天历史。1–11 月诊断只用于内部筛选，12 月公开复核不参与改选。")
+    set_note(9, "建议 40 秒。保留 M0–M4 受控消融，Step 1 只读取 1–11 月并固定物理包络、样条节点和单调门禁。v3 候选池为 C1–C6，C6 固定为 C2 与 C5 的等权组合。")
+    set_note(10, "建议 40 秒。表 A 为 2.9134%，七折全胜；B1 为 2.8817%，B2 为 2.4642%。这些数值来自首次有效实现，不能根据公开复核回头改选。")
+    set_note(12, "建议 35 秒。12 月只有 4 日 12 例。C6 总 nMAE 1.7658%，A/B/C 为 1.7239%/1.4587%/2.1148%。C 站仍高于原版，但优于旧 M1_L1；正式盲测未知。")
+    set_note(13, "建议 25 秒。原版 run.py 未修改。C6 全年默认 21.21 秒、单线程 18.31 秒，独立复测 23.32 秒；36 例形状、边界、夜间置零、输入不变和逆序一致性全部通过。")
+    set_note(14, "建议 20 秒。结论是预注册硬门槛内冻结 C6，不是对正式盲测的保证。冬季未覆盖，公开结果不参与改选，后续优先做冬季预注册评测。")
+    set_note(15, "答辩备用，不计时。Bugfix 前后 JSON 备份可追溯；C6 不因 12 月结果改选。C 站公开仍高于原版，正式盲测结果未知。")
+
+v3_overrides()
 deck.core_properties.author="随机过程课程小组"
 deck.core_properties.title="基于随机过程视角的光伏功率预测：任务建模、工作流复现与自主算法验证"
 assert len(deck.slides)==len(times)==15
