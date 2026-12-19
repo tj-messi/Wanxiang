@@ -213,8 +213,8 @@ def task_io(d):
     a.mid(466,289,"forecast)",11.5,N,True)
     a.line(388,304,544,304,"#B4D6C2")
     a.mid(466,322,"无状态，不读当日实测",11,S)
-    a.mid(466,349,"定稿仅使用 forecast",11.5,G,True)
-    for j,(df,truth,model) in enumerate([(d["win"],"y","AutoRidge"),(d["day"],"power_mw","M1_L1")]):
+    a.mid(466,349,"现定稿 C6 融合 history + forecast",11.5,G,True)
+    for j,(df,truth,model) in enumerate([(d["win"],"y","AutoRidge"),(d["day"],"power_mw","M1_L1 示意")]):
         offset = 190*j
         a.line(585,49+offset,604,49+offset,N,2)
         a.text(610,49+offset,"实测",11,N)
@@ -222,7 +222,7 @@ def task_io(d):
         a.text(672,49+offset,model,11,O,True)
         a.text(854,49+offset,"2025-12-07" if j else r"$\hat y_{t+1:t+96}$",11,S,align="right")
         ticks = [(0,"00:00"),(48,"12:00"),(95,"23:45")] if j else [(0,"05/13 17:45"),(48,"05:45"),(95,"05/14 17:30")]
-        a.plot(600,69+offset,253,58,[df[truth],df[model]],[N,O],5 if j else 6,ticks,"5" if j else "6")
+        a.plot(600,69+offset,253,58,[df[truth],df[model.replace(" 示意","")]],[N,O],5 if j else 6,ticks,"5" if j else "6")
     a.text(583,161,"MAE / RMSE  ·  未提供装机容量",11.5,N,True)
     a.text(583,177,f"相对误差分母：训练峰值 {d['peak']:.6f}",10.5,S)
     a.text(583,347,"容量归一 nMAE  ·  含夜间，三站等权",11,N,True)

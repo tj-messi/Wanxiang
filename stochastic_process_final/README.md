@@ -35,7 +35,7 @@ Fork 仓库：[tj-messi/Wanxiang](https://github.com/tj-messi/Wanxiang)
 
 Q1 测试 MAE：AutoRidge 0.350358，SeasonalNaive 0.372719。Q2 的 AutoLGBM 原始 MAE 0.902125，负值置零 0.841281 仅用于事后分析。PVOD 的相对误差分母是训练峰值 5.125781。Q3 的 nMAE 以 A/B/C 站容量 8/15/25 MW 为分母，含夜间，三站等权。不能跨题直接比较归一分数。
 
-Q3 选模顺序为开发四折、96 天模拟回放、锁定 M1_L1、12 月公开复核。回放参与选拔，公开结果没有用于调整模型。公开 nMAE：昨日同刻 2.4727%，原岭回归 1.8383%，定稿 1.9801%。正式盲测结果未知。`results/lock.json`、`decision.json`、`folds.csv`、`paired_days.csv`、`sites.csv` 和 `verification.json` 分别记录参数、选拔、折均值、日配对、各站与接口检查。
+Q3 选模顺序为开发四折、96 天模拟回放、锁定 C6、12 月公开复核。回放参与选拔，公开结果没有用于调整模型。公开 nMAE：昨日同刻 2.4727%，C6 1.7658%。正式盲测结果未知；1–11 月内部筛选区间未覆盖冬季。`q3_boost/v3_summary.json`、`v3_decision.json`、`v3_stage2_lock.json` 和 `v3_stage2_result.json` 记录契约实验、锁定等价性、公开复核与工程检查；旧版 `q3_experiments/results/` 保留 v2 消融证据。
 
 ## 只检查定稿
 

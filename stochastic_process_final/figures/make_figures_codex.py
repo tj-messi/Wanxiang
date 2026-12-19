@@ -162,19 +162,22 @@ def ladder_v3():
     a = v3["table_A"]["scores"]
     b1 = v3["table_B"]["B1_12d"]
     b2 = v3["table_B"]["B2_all89"]
-    labels = ["M0_Ridge", "M1_L1", "M2", "M3_old", "C1", "C2", "C3", "C4", "C5", "C6"]
+    # Keep one shared row order across all panels.  The old version mixed
+    # unrelated public/v2 values into panel A and used shorter lists in B1/B2,
+    # which shifted labels after invert_yaxis().
+    labels = ["M1_L1", "M3_old", "C1", "C2", "C3", "C4", "C5", "C6"]
     panels = [
         ("v2 消融 / v3 表 A（1–11 月）", {
-            "M0_Ridge": 1.8383, "M1_L1": a["M1_L1"], "M2": 3.1010,
-            "M3_old": a["M3_old"], "C1": a["C1"], "C2": a["C2"],
+            "M1_L1": a["M1_L1"], "M3_old": a["M3_old"],
+            "C1": a["C1"], "C2": a["C2"],
             "C3": a["C3"], "C4": a["C4"], "C5": a["C5"], "C6": a["C6"]}),
-        ("F5 B1 / 12 日冻结回放", {k: b1[k] for k in ["M1_L1", "M3_old", "C1", "C2", "C3", "C4", "C5", "C6"]}),
-        ("F5 B2 / 89 日冻结长窗", {k: b2[k] for k in ["M1_L1", "M3_old", "C1", "C2", "C3", "C4", "C5", "C6"]}),
+        ("F5 B1 / 12 日冻结回放", {k: b1[k] for k in labels}),
+        ("F5 B2 / 89 日冻结长窗", {k: b2[k] for k in labels}),
     ]
     f = plt.figure(figsize=(16, 5.8))
     for j, (title, values) in enumerate(panels):
         ax = f.add_axes([.08 + .31*j, .16, .27, .70])
-        names = list(values)
+        names = labels
         vals = [values[k] for k in names]
         colors = [orange if k == "C6" else green if k == "M3_old" else "#96adc3" for k in names]
         bars = ax.barh(np.arange(len(names)), vals, color=colors, height=.62)
