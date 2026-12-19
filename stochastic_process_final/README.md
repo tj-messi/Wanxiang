@@ -8,7 +8,7 @@ Fork 仓库：[tj-messi/Wanxiang](https://github.com/tj-messi/Wanxiang)
 
 [实验报告 PDF](report/随机过程期末作业报告.pdf) · [可编辑 DOCX](report/随机过程期末作业报告.docx) · [课堂汇报 PPTX](slides/随机过程期末汇报.pptx) · [第三题代码](Wanxiang_PV_Student/solution.py)
 
-汇报前 10 页按 420 秒安排，第 11 页供答辩，逐页口播稿在演讲者备注中。报告与演示文稿从 `team.json` 读取团队信息。
+汇报共 15 页，前 14 页按 420 秒安排，第 15 页供答辩，逐页口播稿在演讲者备注中。报告与演示文稿从 `team.json` 读取团队信息。
 
 ## 文件与结果
 
@@ -18,6 +18,7 @@ Fork 仓库：[tj-messi/Wanxiang](https://github.com/tj-messi/Wanxiang)
 | `Wanxiang_PV_Student/` | 课程原版 `run.py` 与定稿 `solution.py`。从课程原 ZIP 单独取出 `train.csv` 放在此处，**不要覆盖定稿**。 |
 | `q3_experiments/` | `solution_original_backup.py` 为原始岭回归，`candidates.py` 为候选算法，`experiment.py` 为分段评估，`verify.py` 核对接口。`results/` 保存逐点预测、选模与测试记录。 |
 | `figures/` | `make_figures_codex.py` 从冻结 CSV 重画 4 组 300 DPI PNG、矢量 PDF 和演示分图，`diagnostics.json` 保存逐日配对、删折、删窗与置零复算。 |
+| `figures/ppt_diagrams/` | P03 任务输入输出 `fig_ppt_task_io_codex`、P04 路线 B `fig_ppt_q12_pipeline_codex`、P09 双支路消融 `fig_ppt_q3_pipeline_codex`，各有 PNG 与矢量 PDF。 |
 | `report/`、`slides/` | 构建脚本、正式文档。重建后可在 `page_previews/` 和 `preview_slides/` 查看 WPS 渲染结果。 |
 
 Q1 测试 MAE：AutoRidge 0.350358，SeasonalNaive 0.372719。Q2 的 AutoLGBM 原始 MAE 0.902125，负值置零 0.841281 仅用于事后分析。PVOD 的相对误差分母是训练峰值 5.125781。Q3 的 nMAE 以 A/B/C 站容量 8/15/25 MW 为分母，含夜间，三站等权。不能跨题直接比较归一分数。
@@ -80,6 +81,8 @@ Pop-Location
 文档环境独立于实验环境。使用 Python 3.12.4、NumPy 1.26.4、pandas 2.2.2、Matplotlib 3.8.4、python-docx 1.2.0、python-pptx 1.0.2、lxml 5.2.1、Pillow 13.0.0、PyMuPDF 2.0、pywin32 305.1。需微软雅黑、宋体、Calibri、Cambria Math 与注册了 Kwps、KWPP COM 的桌面 WPS。无需重跑实验。
 
 `report/` 内含同济报告模板和原生公式工具 `omml_utils.py`。演示导出工具为 `slides/render_pptx_wps.py`。
+
+汇报构建默认使用已归档的三张流程图。要从原始观测重新绘制，先补好学生包 `train.csv`，并保留本 Fork 的 `packages/energy-expert/` 或上文的 `q1_q2_pvod/Wanxiang/`，再执行 `python -X utf8 figures\ppt_diagrams\make_ppt_diagrams_codex.py`。仅重建演示时从下方 `build_slides.py` 一行开始，报告保持不变。
 
 ```powershell
 python -X utf8 figures\make_figures_codex.py

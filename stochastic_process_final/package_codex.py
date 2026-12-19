@@ -10,6 +10,8 @@ from docx import Document
 root=Path(__file__).resolve().parent
 target=root/"WORK-12_review.zip"
 patterns=["README.md","team.json","*_codex.py","figures/*.*","report/build_report.py",
+          "figures/ppt_diagrams/make_ppt_diagrams_codex.py",
+          "figures/ppt_diagrams/fig_ppt_*_codex.png","figures/ppt_diagrams/fig_ppt_*_codex.pdf",
           "report/随机*.docx","report/随机*.pdf","report/page_previews/page_*.png",
           "slides/build_slides.py","slides/随机*.pptx","slides/preview_slides/slide_*.png",
           "slides/preview_slides/*.pdf","Wanxiang_PV_Student/*.py",
@@ -37,7 +39,8 @@ with ZipFile(target,"w",ZIP_DEFLATED) as archive:
 with ZipFile(target) as archive:
     assert archive.testzip() is None
     assert len([n for n in archive.namelist() if "page_previews/" in n])==11
-    assert len([n for n in archive.namelist() if "preview_slides/slide_" in n])==11
+    assert len([n for n in archive.namelist() if "preview_slides/slide_" in n])==15
+    assert len([n for n in archive.namelist() if "ppt_diagrams/" in n])==7
     assert not any(n.endswith("/train.csv") for n in archive.namelist())
     print(target.name,len(archive.namelist()),target.stat().st_size)
     if "--check" in sys.argv:
