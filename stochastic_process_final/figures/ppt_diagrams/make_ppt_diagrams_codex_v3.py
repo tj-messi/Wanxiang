@@ -54,7 +54,7 @@ def main():
     box(ax, .26, .12, .20, .76, MINT)
     text(ax, .28, .82, "Step 1 物理/随机诊断", 12, G, True)
     for i, line in enumerate([
-        "实测物理上限 0.325%",
+        "实测气象→功率模型 0.325%",
         "NWP 斜率 0.86–0.88",
         "k_t lag 逐级衰减",
         "固定包络、节点与单调门禁",
@@ -68,7 +68,8 @@ def main():
     for i, (name, detail, color) in enumerate([
         ("C1", "物理残差线性", N),
         ("C2", "L1 线性 + 历史", G),
-        ("C3/C4", "受控树模型", V),
+        ("C3", "线性误差", V),
+        ("C4", "两阶段 L1", V),
         ("C5", "L1 HGBDT", O),
         ("C6", "0.5×C2 + 0.5×C5", O),
     ]):
