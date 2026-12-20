@@ -1,15 +1,15 @@
 # 随机过程期末作业：次日光伏功率预测
 
-## v3 最终交付口径
+## v4.1 P3 最终交付口径
 
-本版本正式采用已锁定并独立审计通过的 `C6 = 0.5×C2 + 0.5×C5`，并将其逐字节写入 `Wanxiang_PV_Student/solution.py`。这是“修复已过审契约后的首次有效实现”，不是把 Bugfix 前后的差异表述为自然涨点。
+本版本正式采用已锁定并独立审计通过的三元等权融合 `P3 = (G0 + T0 + L0) / 3`，并将其逐字节写入 `Wanxiang_PV_Student/solution.py`。`G0` 是三态 HMM 后验下的 `k_day` 条件中位数物理映射；`L0` 是按预注册等权纳入的第三个异构预测器，不称“方差缓冲”。
 
-- C6 SHA-256：`3c98ad4052a65a004a672903f1b6ad0cdd48d35ea4a696446a7597cdfb81d323`
-- 表 A（1–11 月内部筛选）：`2.9134%`，7/7 折全胜；该区间未覆盖冬季，不宣称正式盲测必然胜出。
-- F5 B1 / B2：`2.8817%` / `2.4642%`；F6∪F7 同日 50 日冻结漂移 `+0.0127 pp`。
-- 唯一一次 12 月公开复核：总 `1.7658%`，A/B/C 为 `1.7239% / 1.4587% / 2.1148%`。C 站仍高于原版 `1.6672%`，但较旧 `M1_L1` 降 `−0.2578 pp`。
-- 公开复核不参与改选；正式盲测结果未知。首跑 Bugfix 备份保留在 `q3_boost/v3_summary_buggy_backup.json` 与 `q3_boost/v3_decision_buggy_backup.json`。
-- 全年工程验收：单线程 `18.31 s`、默认 `21.21 s`（独立复测 `23.32 s`），36 例接口、边界、夜间置零、输入不变和逆序一致性全部通过。
+- `solution.py` / `solution_v41_p3.py` SHA-256：`0c67a703436cd5b358362c9a6e05fa248c2abf4113320f335b904e12e8ba1b71`
+- 表 A / B1 / B2（1–11 月）：`2.8090%` / `2.7554%` / `2.4221%`；相对 C6 表 A 下降 `0.1044 pp`，7/7 折全胜。
+- B2 A 站相对 C6 恶化 `+0.0244 pp`，距 `+0.0300 pp` 护栏余 `0.0056 pp`；`L0_Alone` 在 B2 劣于 C6 `+0.0418 pp`。
+- `run.py` SHA-256：`707fcc7cef9b00340715a107bdee42982b26ab0ae95f6ff0ac5e788cb762108d`；`train.csv` SHA-256：`31688eb558c9122e65b9626cdd1c464d13d767d589b6823dc4428dcb6df8b30a`。
+- 12 月仅作一次工程终检：P3 `1.8139%`，优于原版 `1.8383%`，但高于 C6 `1.7658%`，不参与改选；正式盲测结果未知。
+- 全年工程验收：默认 `14.70 s`、单线程 `14.76 s`，36 例接口、边界、夜间置零、输入不变和逆序一致性全部通过。
 
 汇报日期：2026-12-23  
 GitHub 个人账号：[tj-messi](https://github.com/tj-messi)  
@@ -19,23 +19,24 @@ Fork 仓库：[tj-messi/Wanxiang](https://github.com/tj-messi/Wanxiang)
 
 [实验报告 PDF](report/随机过程期末作业报告.pdf) · [可编辑 DOCX](report/随机过程期末作业报告.docx) · [课堂汇报 PPTX](slides/随机过程期末汇报.pptx) · [第三题代码](Wanxiang_PV_Student/solution.py)
 
-汇报共 15 页，前 14 页按 420 秒安排，第 15 页供答辩，逐页口播稿在演讲者备注中。报告与演示文稿从 `team.json` 读取团队信息；P09 展示 v2 → Step 1 → v3 C6 管线，P12–P15 展示公开边界、Bugfix 留痕与工程验收。
+汇报共 15 页，前 14 页按 420 秒安排，第 15 页供答辩，逐页口播稿在演讲者备注中。报告与演示文稿从 `team.json` 读取团队信息；P09 展示 v2 → v3 C6 → v4 HMM/X5 熔断 → v4.1 P3 管线，P12–P15 展示工程终检、护栏风险与盲测边界。
 
 ## 文件与结果
 
 | 目录 | 入口与数据 |
 |---|---|
 | `q1_q2_pvod/` | `setup_env.py`、`run_pvod.py`、`analyze.py`；`outputs/q1`、`outputs/q2` 保存上游输出；`tables/` 为同窗对比表；`logs/` 与 `cpu-wheels.txt` 记录实测环境。 |
-| `Wanxiang_PV_Student/` | 课程原版 `run.py`、未改动的 `train.csv` 与正式 C6 `solution.py`。`run.py` 和 `train.csv` 保持原字节；`solution.py` 为锁定 C6。 |
+| `Wanxiang_PV_Student/` | 课程原版 `run.py`、未改动的 `train.csv` 与正式 P3 `solution.py`。`run.py` 和 `train.csv` 保持原字节。 |
 | `q3_experiments/` | v2 `M0–M4` 消融、接口核验与冻结结果。 |
-| `q3_boost/` | Step 1 EDA、v3 契约实验、Bugfix 前后备份、C6 锁定与 Stage 2 审计 JSON；发布包排除 `stage2_public_sandbox/`。 |
+| `q3_boost/` | Step 1 EDA、v3 契约实验、Bugfix 前后备份与 C6 审计证据。 |
+| `q3_v4_1/` | v4.1 实验、P3 独立脚本、1–11 月锁模包、审计 JSON/CSV；发布包排除 `stage2_public_sandbox/`。 |
 | `figures/` | `make_figures_codex.py` 从冻结 CSV 重画 4 组 300 DPI PNG、矢量 PDF 和演示分图，`diagnostics.json` 保存逐日配对、删折、删窗与置零复算。 |
 | `figures/ppt_diagrams/` | P03 任务输入输出 `fig_ppt_task_io_codex`、P04 路线 B `fig_ppt_q12_pipeline_codex`、P09 双支路消融 `fig_ppt_q3_pipeline_codex`，各有 PNG 与矢量 PDF。 |
 | `report/`、`slides/` | 构建脚本、正式文档。重建后可在 `page_previews/` 和 `preview_slides/` 查看 WPS 渲染结果。 |
 
 Q1 测试 MAE：AutoRidge 0.350358，SeasonalNaive 0.372719。Q2 的 AutoLGBM 原始 MAE 0.902125，负值置零 0.841281 仅用于事后分析。PVOD 的相对误差分母是训练峰值 5.125781。Q3 的 nMAE 以 A/B/C 站容量 8/15/25 MW 为分母，含夜间，三站等权。不能跨题直接比较归一分数。
 
-Q3 选模顺序为开发四折、96 天模拟回放、锁定 C6、12 月公开复核。回放参与选拔，公开结果没有用于调整模型。公开 nMAE：昨日同刻 2.4727%，C6 1.7658%。正式盲测结果未知；1–11 月内部筛选区间未覆盖冬季。`q3_boost/v3_summary.json`、`v3_decision.json`、`v3_stage2_lock.json` 和 `v3_stage2_result.json` 记录契约实验、锁定等价性、公开复核与工程检查；旧版 `q3_experiments/results/` 保留 v2 消融证据。
+Q3 选模顺序为 v2 消融、v3 C6、v4 HMM/X5 因果审计、v4.1 P3 锁模与唯一一次 12 月工程终检。公开终检没有用于调整模型；正式盲测结果未知，1–11 月内部筛选区间未覆盖冬季。`q3_v4_1/v41_summary.json`、`v41_decision.json`、`v41_stage2_lock.json` 和 `v41_stage2_result.json` 记录实验、锁定等价性、审计与工程检查；`q3_boost/` 与 `q3_experiments/results/` 保留历史证据。
 
 ## 只检查定稿
 

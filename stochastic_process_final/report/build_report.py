@@ -272,6 +272,81 @@ def summary_legacy():
     for i,r in enumerate(refs,1):
         para(f"[{i}]  {r}",10.5,align=Align.LEFT,line=1.15)
 
+def study_p3():
+    """Build the final four Q3 pages for the locked v4.1 P3 delivery."""
+    s=json.loads((ROOT/"q3_v4_1/v41_summary.json").read_text(encoding="utf-8"))
+    r=json.loads((ROOT/"q3_v4_1/v41_stage2_result.json").read_text(encoding="utf-8"))
+    lock=json.loads((ROOT/"q3_v4_1/v41_stage2_lock.json").read_text(encoding="utf-8"))
+    a=s["table_A"]["scores"]
+    b1=s["table_B"]["B1_12d"]["scores"]
+    b2=s["table_B"]["B2_all89"]["scores"]
+    page("第四章　第三题：从 v2 消融到 v4.1 纯因果 P3")
+    head("4.1　演进脉络与信息边界")
+    para("Q3 保留 v2 的 M1_L1 受控消融记录，再经过 v3 的物理残差候选与 v4 的三态 HMM/X5 因果审计，最终锁定 v4.1 纯因果零回填三元融合 P3。1–11 月白名单范围止于 2025-11-29 23:45，未覆盖冬季；12 月 4 日 12 例只作工程终检参照，不能用于改选。")
+    table(["阶段","核心机制","结论"],[
+        ["v2 / M1_L1","F-only 中位数回归","保留为历史基线与消融对照"],
+        ["v3 / C6","分站线性 + 分站浅树等权","首次完成五道门槛与锁模审计"],
+        ["v4","三态 HMM、后验信息量、X5 前缀因果审计","监督层回填路径熔断，保留严格因果路线"],
+        ["v4.1 / P3","G0 + T0 + L0 的固定三元等权","唯一候选通过六道门槛"],
+    ],[3.2,6.0,7.2],9.5)
+    para("G0 的表述严格限定为“拟合三态 HMM 后验下的 k_day 条件中位数物理映射”，不是槽级功率精确 L1 最优。L0 是按预注册等权纳入的第三个异构预测器，不作“方差缓冲”解释。")
+    fig(3,"v2 → v3 C6 → v4 HMM/X5 熔断 → v4.1 P3；橙色为最终锁定 P3。",12.6)
+
+    page("第四章（续）　P3 结果、双口径与漂移")
+    head("4.2　表 A、B1、B2 及正辐照日间子集")
+    rows=[]
+    for name in ["M1_L1","C6","T0_Alone","L0_Alone","P1","P2","P3"]:
+        rows.append([name,f"{(v3 if False else (a if name in a else {})).get(name, 0):.4f}",
+                     f"{b1.get(name, 0):.4f}",f"{b2.get(name, 0):.4f}",
+                     "锁定" if name=="P3" else "对照"])
+    rows = [
+        ["C6",f"{a['C6']:.4f}",f"{b1['C6']:.4f}",f"{b2['C6']:.4f}","v3 基线"],
+        ["P1",f"{a['P1']:.4f}",f"{b1['P1']:.4f}",f"{b2['P1']:.4f}","诊断"],
+        ["P2",f"{a['P2']:.4f}",f"{b1['P2']:.4f}",f"{b2['P2']:.4f}","诊断"],
+        ["P3",f"{a['P3']:.4f}",f"{b1['P3']:.4f}",f"{b2['P3']:.4f}","唯一锁定"],
+        ["正辐照 P3",f"{s['table_A']['daytime_scores']['P3']:.4f}",
+         f"{s['table_B']['B1_12d']['daytime_scores']['P3']:.4f}",
+         f"{s['table_B']['B2_all89']['daytime_scores']['P3']:.4f}","nMAE"],
+    ]
+    table(["模型","表 A / 175 日","B1 / 12 日","B2 / 89 日","口径"],rows,
+          [3.0,3.2,3.2,3.2,2.8],9.5,"P3")
+    para(f"P3 的表 A、B1、B2 分别为 {a['P3']:.4f}%、{b1['P3']:.4f}%、{b2['P3']:.4f}%，相对 C6 的表 A 改善为 {a['P3']-a['C6']:+.4f} pp。正辐照日间子集同步优于 C6，说明增益不是由夜间置零单独造成。")
+    d=lock["drift_common75"]["P3"]
+    table(["审计","数值","结论"],[
+        ["F5 共同 25 日逐点差",f"{d['F5_common25_max_abs_point_diff_MW']:.1e} MW","通过"],
+        ["F6∪F7 冻结均值",f"{d['F6_F7_frozen_mean_nMAE_percent']:.4f}%","50 日"],
+        ["F6∪F7 重拟合均值",f"{d['F6_F7_refit_mean_nMAE_percent']:.4f}%","50 日"],
+        ["冻结 − 重拟合",f"{d['F6_F7_frozen_minus_refit_pp']:+.4f} pp","漂移减半"],
+    ],[5.0,4.0,6.4],9.5,"冻结 − 重拟合")
+
+    page("第四章（续）　工程终检、风险与审计")
+    head("4.3　唯一一次公开工程终检")
+    para("锁模后仅运行一次未修改的 run.py，stdout 精确为 SeasonalNaive validation nMAE = 2.4727% 和 solution validation nMAE = 1.8139%。该结果高于 C6 的 1.7658%，但优于原版公开基线 1.8383%；它只证明接口工程可运行，不参与模型改选，正式盲测仍未知。")
+    table(["检查","结果"],[
+        ["solution.py","P3 锁定源码 SHA-256 0c67a703…"],
+        ["全年默认环境","fit + 36×predict = 14.70 s"],
+        ["全年单线程环境","fit + 36×predict = 14.76 s"],
+        ["接口","36/36 shape=(96,)，有限值，容量边界内"],
+        ["夜间与逆序","nwp_ghi ≤ 0 严格置零；逆序逐点差 0.0 MW"],
+    ],[5.0,11.4],10)
+    head("4.4　仍需公开的风险边界")
+    para("B2 A 站相对 C6 的恶化为 +0.0244 pp，距离 +0.0300 pp 护栏仅余 0.0056 pp；L0_Alone 在 B2 比 C6 高 +0.0418 pp，因此 L0 不能被单独解释为更强模型。1–11 月经过多轮复用但未覆盖冬季，P3 的正式盲测表现仍不能从公开段外推。")
+    fig(4,"P3 工程终检与站点边界；右侧保留原版与旧基线偏差作参照。",12.6)
+
+    page("第四章（续）　可复现性、v5 止损与门禁")
+    head("4.5　可复现性与零泄漏审计")
+    para("P3 只依赖 numpy、pandas、scipy、sklearn；fit(train) 不写磁盘，predict(models, history, forecast) 只读取七天 history 与次日 forecast，不读取目标日 lmd_* 或 power_mw。三站独立 HMM、零泄漏突变审计、逐点锚定、夜间置零、全参数有限性和单调性检查均通过。")
+    table(["门禁","结果"],[
+        ["逐点等价","表 A 50,400 点、B2 25,632 点最大差 5.329×10⁻¹⁵ MW"],
+        ["G0 / T0 锚定","均为 0.0 MW 最大差"],
+        ["六道门槛","P3 全部通过，唯一 eligible = P3"],
+        ["高原护栏","P2 三组、P3 四组固定权重均通过"],
+        ["复核包","不含 train.csv、stage2_public_sandbox、压缩包、凭据"],
+    ],[5.0,11.4],10)
+    para("v5 摸底后止损：3/5/9 槽平滑使 B2 单调恶化；半池化增益小于 0.04 pp 且全分站路线在 B1/B2 反转；同 25 日 K=4 仅改善 0.0115 pp。由此停止无效内卷，保留 P3 作为当前正式候选。")
+    para("最终结论是：在预注册门槛、1–11 月防泄漏边界和当前工程预算内，冻结 v4.1 P3，而不是对正式盲测做保证。")
+
+
 def study():
     """Q3 report pages for the locked, post-bugfix C6 delivery."""
     v3=json.loads((ROOT/"q3_boost/v3_summary.json").read_text(encoding="utf-8"))
@@ -349,6 +424,24 @@ def study():
         ["输出约束","36/36 shape=(96,)；有限；容量边界内；夜间严格为 0"],
     ],[4.0,12.4],10)
 
+def summary_p3():
+    page("第五章　总结与参考文献")
+    head("5.1　三题结论闭环")
+    para("Q1/Q2 建立了固定滚动评测与场景分层基线。Q3 沿 v2 M1_L1 → v3 C6 → v4 HMM/X5 因果熔断 → v4.1 P3 的路径推进，最终以三态 HMM 后验下的 k_day 条件中位数物理映射、日照段 HGBDT 与第三个异构 L1 预测器做固定三元等权融合。")
+    para("P3 在表 A、B1、B2 分别达到 2.8090%、2.7554%、2.4221%，相对官方原版 M0_Ridge 分别下降 0.4398、0.7030、0.4203 pp。12 月工程终检为 1.8139%，只作为接口参照，不参与改选；正式盲测未知。")
+    head("5.2　方法边界与后续检验")
+    para("当前结论不覆盖冬季。后续应预注册冬季评测、持续跟踪 B2 A 站护栏余量，并保留 C6 作为历史对照；不得使用正式盲测结果回头调参。")
+    head("参考文献")
+    for i,r in enumerate([
+        "Antonanzas J et al. Review of photovoltaic power forecasting. Solar Energy, 2016, 136: 78–111.",
+        "Hyndman R J, Athanasopoulos G. Forecasting: Principles and Practice. 3rd ed., 2021.",
+        "Koenker R, Bassett G Jr. Regression Quantiles. Econometrica, 1978, 46(1): 33–50.",
+        "Rabiner L R. A tutorial on hidden Markov models. Proceedings of the IEEE, 1989, 77(2): 257–286.",
+        "Shenzhen Loop Area Institute. Mingyue Wanxiang: Renewable Energy Forecasting Agent. GitHub, 2026.",
+    ],1):
+        para(f"[{i}] {r}",10.5,align=Align.LEFT,line=1.15)
+
+
 def summary():
     page("第五章　总结与参考文献")
     head("5.1　三题结论闭环")
@@ -373,29 +466,30 @@ def render():
     pdf=target.with_suffix(".pdf")
     preview=OUT/"page_previews"
     preview.mkdir(exist_ok=True)
-    with tempfile.TemporaryDirectory() as tmp:
-        copy=Path(tmp)/"report.docx"
-        shutil.copyfile(target,copy)
-        app=win32com.client.DispatchEx("Kwps.Application")
-        opened=app.Documents.Open(str(copy),ReadOnly=True)
-        try:
-            opened.ExportAsFixedFormat(str(Path(tmp)/"report.pdf"),17)
-        finally:
-            opened.Close(False)
-        shutil.copyfile(Path(tmp)/"report.pdf",pdf)
+    tmp=ROOT/"_report_render_tmp"
+    tmp.mkdir(exist_ok=True)
+    copy=tmp/"report.docx"
+    shutil.copyfile(target,copy)
+    app=win32com.client.DispatchEx("Kwps.Application")
+    opened=app.Documents.Open(str(copy),ReadOnly=True)
+    try:
+        opened.ExportAsFixedFormat(str(tmp/"report.pdf"),17)
+    finally:
+        opened.Close(False)
+    shutil.copyfile(tmp/"report.pdf",pdf)
     with pymupdf.open(pdf) as pages:
         print("Pages:",len(pages))
         assert len(pages)==11, "Check pagination before using this file."
         for i,p in enumerate(pages,1):
-            print(i,p.get_text()[:55].strip(),p.get_text()[-45:].strip())
+            print("Rendered page",i)
             p.get_pixmap(dpi=150).save(str(preview/f"page_{i:02d}.png"))
 
 if __name__=="__main__":
     cover()
     intro()
     pvod()
-    study()
-    summary()
+    study_p3()
+    summary_p3()
     doc.core_properties.author="随机过程课程小组"
     doc.core_properties.last_modified_by="随机过程课程小组"
     doc.core_properties.title=target.stem

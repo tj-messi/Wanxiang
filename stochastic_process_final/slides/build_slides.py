@@ -371,7 +371,119 @@ def v3_overrides():
     set_note(14, "建议 20 秒。结论是预注册硬门槛内冻结 C6，不是对正式盲测的保证。冬季未覆盖，公开结果不参与改选，后续优先做冬季预注册评测。")
     set_note(15, "答辩备用，不计时。Bugfix 前后 JSON 备份可追溯；C6 不因 12 月结果改选。C 站公开仍高于原版，正式盲测结果未知。")
 
-v3_overrides()
+def p3_overrides():
+    """Replace the late Q3 copy with the locked v4.1 P3 wording."""
+    def set_box(slide_no, shape_no, value):
+        shape = deck.slides[slide_no-1].shapes[shape_no]
+        if not hasattr(shape, "text_frame"):
+            return
+        runs = [r for p in shape.text_frame.paragraphs for r in p.runs]
+        if runs:
+            runs[0].text = value
+            for run in runs[1:]:
+                run.text = ""
+
+    def set_note(slide_no, value):
+        frame = deck.slides[slide_no-1].notes_slide.notes_text_frame
+        runs = [r for p in frame.paragraphs for r in p.runs]
+        if runs:
+            runs[0].text = value
+
+    def replace(slide_no, mapping):
+        for shape in deck.slides[slide_no-1].shapes:
+            if not hasattr(shape, "text_frame"):
+                continue
+            for p in shape.text_frame.paragraphs:
+                for run in p.runs:
+                    for old, new in mapping.items():
+                        run.text = run.text.replace(old, new)
+
+    set_box(2, 2, "预测明天的光伏功率：历史观测能给天气预报补充什么？")
+    set_box(3, 2, "任务输入输出：Q3 读取 7 天 history 与次日 forecast")
+    set_box(9, 2, "双支路受控管线：v2 消融 → v3 C6 → v4 HMM/X5 熔断 → v4.1 P3")
+    set_box(9, 4, "G0 后验中位数物理映射 + T0 + L0 固定三元等权")
+    set_box(10, 2, "P1–P3 同窗对比：六道硬门槛后唯一锁定 P3")
+    set_box(10, 4, "表 A 2.8090% · B1 2.7554% · B2 2.4221% · q3_v4_1/v41_summary.json")
+    set_box(11, 2, "v4 三态 HMM：7 日因果前向滤波与目标日 F 更新")
+    set_box(11, 4, "X5 前缀因果硬门槛未通过后熔断监督层回填路径")
+    set_box(12, 2, "敏感性与工程终检：P3 总 nMAE 1.8139%，正式盲测仍未知")
+    set_box(13, 2, "接口与复现：run.py 输出 2.4727% / 1.8139%，P3 通过工程验收")
+    set_box(13, 4, "默认 14.70 s；单线程 14.76 s；逆序差 0.0 MW")
+    set_box(14, 2, "冻结 v4.1 P3：1–11 月全量审计通过，冬季与正式盲测仍待检验")
+    set_box(14, 4, "12 月仅工程终检参照，不参与改选；B2 A 站护栏余量 0.0056 pp")
+    set_box(15, 2, "答辩速查：P3、因果 HMM、工程终检与盲测边界")
+    set_box(15, 4, "证据：q3_v4_1/v41_*、q3_boost/、results/、验证脚本")
+    set_box(15, 10, "为什么锁定 P3？\n六道硬门槛全部通过，P1/P2 未同时满足门槛，P3 是唯一 eligible。")
+    set_box(15, 14, "G0 如何解释？\n三态 HMM 后验下的 k_day 条件中位数物理映射，不宣称槽级精确 L1 最优。")
+    set_box(15, 18, "L0 如何解释？\n按预注册权重加入的第三个异构预测器，不称方差缓冲，也不单独作为候选。")
+    set_box(15, 22, "公开段等于盲测吗？\n不是。12 月 4 日 12 例只作一次工程终检，正式盲测未知。")
+    # The score cards and a few lower-page labels are separate shapes from
+    # the title/subtitle blocks above.  Keep these explicit so rebuilds do
+    # not leave the earlier C6 conclusion in the visible deck.
+    set_box(9, 1, "Q3    /    从 v2 消融到 v4.1 纯因果 P3 定稿")
+    set_box(9, 4, "v2 → v3 C6 → v4 HMM/X5 熔断 → v4.1 纯因果 P3")
+    set_box(2, 25, "v2 八模型 → v3 C6 → v4.1 P3")
+    set_box(2, 26, "比较气象、历史与三态 HMM 融合\n按六道硬门槛锁定最终候选")
+    set_box(10, 1, "Q3    /    三候选同窗对比")
+    set_box(10, 9, "表 A：P3 2.8090%\n较 C6 低 0.1044 pp")
+    set_box(10, 11, "P2 表 A 2.8114%\nP3 比它低 0.0025 pp")
+    set_box(10, 13, "B2：P3 2.4221%\n低于 C6 2.4642%")
+    set_box(11, 8, "训练期共享参数 3 态 HMM\n三站三条独立序列")
+    set_box(11, 9, "共享转移对角 ≥ 0.25")
+    set_box(11, 17, "同一发射分布与当日预报似然\n各自生成后验预测")
+    set_box(11, 18, "后验熵与 max(w) 均通过硬门槛")
+    set_box(11, 19, "X5 前缀因果硬门槛用于熔断回填路径")
+    set_box(11, 21, "对 X5：因果门禁")
+    set_box(11, 22, "X5 − V4 ≤ +0.03 pp 且 < V2")
+    set_box(11, 23, "实际 +0.0399 pp\n未入选")
+    set_box(11, 26, "对 v3 C6：P3 定稿对照")
+    set_box(11, 27, "表 A −0.1044 pp\n七折全胜")
+    set_box(11, 28, "B1 −0.1263 pp\nB2 −0.0421 pp")
+    set_box(11, 29, "六道门槛锁定 P3")
+    set_box(13, 5, "计时：q3_v4_1/v41_stage2_result.json  ·  一致性：q3_v4_1/v41_stage2_lock.json  ·  样本调用顺序可逆")
+    set_box(13, 16, "P3 同时读取 7 天 history 与次日 forecast，不读当日实测")
+    set_box(13, 37, "q3_v4_1/\nP3 锁定、审计与 Stage 2 终检")
+    set_box(13, 38, "q3_boost/\nv3 契约、锁定与审计")
+    set_box(14, 5, "12 月仅作一次工程终检，不参与改选；相对 C6 的内部收益与护栏风险均单列")
+    set_box(14, 20, "表 A 较 C6 下降 0.1044 pp；12 月仅工程终检，不回选")
+    set_box(15, 5, "证据：q3_v4_1/v41_*、q3_boost/、验证脚本与工程终检结果")
+    set_box(12, 9, "B2 A 站护栏余量\n相对 C6 恶化 +0.0244 pp\n距 +0.0300 pp 仅余 0.0056 pp")
+    set_box(12, 11, "工程终检总 nMAE 1.8139%\n优于原版 1.8383%\n但高于 C6 1.7658%")
+    set_box(12, 13, "v5 止损结论\n平滑单调恶化；半池化增益 < 0.04 pp\nK=4 同 25 日仅改善 0.0115 pp")
+    replace(9, {
+        "v3 仅在 1–11 月五道门槛内锁定 C6  |  Stage 1 留存 Bugfix 对照，12 月仅单次公开复核":
+            "v4.1 仅在 1–11 月六道门槛内锁定 P3  |  12 月仅一次工程终检",
+        "v2: candidates.py、results/decision.json  ·  v3: q3_boost/v3_experiment.py、v3_decision.json、v3_stage2_lock.json":
+            "v2: candidates.py、results/decision.json  ·  v4.1: q3_v4_1/v41_experiment.py、v41_summary.json、v41_stage2_lock.json",
+    })
+    replace(10, {
+        "含夜间，三站等权，单位为 %  ·  橙色为 C6，绿色为 M3_old  ·  q3_boost/v3_summary.json、v3_decision.json":
+            "含夜间，三站等权，单位为 %  ·  橙色为 P3，绿色为 P1/P2  ·  q3_v4_1/v41_summary.json",
+        "表 A：C6 2.9134%\n较 M1_L1 低 0.3188 pp":
+            "表 A：P3 2.8090%\n较 C6 低 0.1044 pp",
+        "M3_old 表 A 3.1630%\nC6 比它低 0.2496 pp":
+            "P2 表 A 2.8114%\nP3 比它低 0.0025 pp",
+        "B2：C6 2.4642%\n低于 M3_old 2.6405%":
+            "B2：P3 2.4221%\n低于 C6 2.4642%",
+    })
+    replace(11, {
+        "v2 历史对照：滤波改变了状态后验，但未替代当前冻结的 C6":
+            "v4 三态 HMM：后验中位数物理映射与 X5 因果熔断",
+        "q3_experiments/results/paired_days.csv、q3_boost/v3_decision.json":
+            "q3_v4_1/v41_summary.json、v41_decision.json、v41_stage2_lock.json",
+    })
+    set_note(2, "建议 25 秒。前两题复现纯历史功率基线，第三题加入次日预报与七天历史。1–11 月诊断只用于内部筛选，12 月工程终检不参与改选。")
+    set_note(3, "建议 35 秒。Q3 的 history 是七天连续观测，forecast 是次日 96 点预报；目标日实测只用于事后评分，不进入 predict。")
+    set_note(9, "建议 40 秒。演进从 v2 M1_L1 到 v3 C6，再经过 v4 三态 HMM 与 X5 因果熔断，最终进入 v4.1 纯因果 P3。")
+    set_note(10, "建议 40 秒。P3 表 A 为 2.8090%，B1 为 2.7554%，B2 为 2.4221%，七折全胜且六道门槛全部通过。")
+    set_note(11, "建议 35 秒。G0 只使用训练前缀拟合的三态 HMM，目标日通过七步前向滤波与 F 边缘似然更新；X5 用于排除非因果路径。")
+    set_note(12, "建议 35 秒。12 月只运行一次未修改的 run.py 作为工程终检。P3 为 1.8139%，优于原版 1.8383%，但高于 C6，不能据此回调。")
+    set_note(13, "建议 25 秒。全年 365 天默认总计 14.70 秒，单线程 14.76 秒；36 例 shape、边界、夜间置零、输入不变和逆序一致性全部通过。")
+    set_note(14, "建议 20 秒。结论是在预注册门槛和当前工程预算内冻结 P3，不是对正式盲测的保证。B2 A 站护栏只余 0.0056 个百分点。")
+    set_note(15, "答辩备用，不计时。G0 是后验中位数物理映射，L0 是第三个异构预测器；冬季与正式盲测仍需新的预注册评测。")
+
+
+p3_overrides()
 deck.core_properties.author="随机过程课程小组"
 deck.core_properties.title="基于随机过程视角的光伏功率预测：任务建模、工作流复现与自主算法验证"
 assert len(deck.slides)==len(times)==15

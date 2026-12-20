@@ -1,0 +1,64 @@
+{
+  "stage": "v4.1_stage2_2B",
+  "accepted": true,
+  "fallback": null,
+  "lock_sha256": "0ac35921a79d43c98d29664d8dbf35a5bcbec4457f189856a275860ba523a34f",
+  "sandbox": {
+    "returncode": 0,
+    "stdout": "SeasonalNaive validation nMAE = 2.4727%\nsolution validation nMAE = 1.8139%\n",
+    "stdout_sha256": "446dfbeffeca4621eee8b9f8976a8e58c29405666ca2ee4e454ee0f7700db878",
+    "run_py_sha256": "707fcc7cef9b00340715a107bdee42982b26ab0ae95f6ff0ac5e788cb762108d",
+    "solution_sha256": "0c67a703436cd5b358362c9a6e05fa248c2abf4113320f335b904e12e8ba1b71",
+    "train_sha256": "31688eb558c9122e65b9626cdd1c464d13d767d589b6823dc4428dcb6df8b30a",
+    "train_link_mode": "existing",
+    "solution_line": "solution validation nMAE = 1.8139%",
+    "seasonal_naive_verified": true
+  },
+  "yearly_benchmark": {
+    "default_environment": {
+      "fit_seconds": 14.078967899898998,
+      "predict_36_seconds": 0.6221032000612468,
+      "total_wall_seconds": 14.701078999903984,
+      "cases": 36,
+      "output_shape": [
+        96
+      ],
+      "max_bound_violation_MW": 0.0,
+      "night_max_abs_MW": 0.0,
+      "inverse_order_max_abs_diff_MW": 0.0,
+      "passed": true
+    },
+    "single_thread_environment": {
+      "fit_seconds": 14.127860000007786,
+      "predict_36_seconds": 0.6289611000102013,
+      "total_wall_seconds": 14.756823900039308,
+      "cases": 36,
+      "output_shape": [
+        96
+      ],
+      "max_bound_violation_MW": 0.0,
+      "night_max_abs_MW": 0.0,
+      "inverse_order_max_abs_diff_MW": 0.0,
+      "passed": true
+    }
+  },
+  "sample_spec": {
+    "total": 36,
+    "per_site": 12,
+    "history_rows": 672,
+    "forecast_rows": 96
+  },
+  "protected_hashes_before": {
+    "run_py": "707fcc7cef9b00340715a107bdee42982b26ab0ae95f6ff0ac5e788cb762108d",
+    "train_csv": "31688eb558c9122e65b9626cdd1c464d13d767d589b6823dc4428dcb6df8b30a",
+    "solution": "3c98ad4052a65a004a672903f1b6ad0cdd48d35ea4a696446a7597cdfb81d323"
+  },
+  "protected_hashes_after": {
+    "run_py": "707fcc7cef9b00340715a107bdee42982b26ab0ae95f6ff0ac5e788cb762108d",
+    "train_csv": "31688eb558c9122e65b9626cdd1c464d13d767d589b6823dc4428dcb6df8b30a",
+    "solution": "3c98ad4052a65a004a672903f1b6ad0cdd48d35ea4a696446a7597cdfb81d323"
+  },
+  "protected_unchanged": true,
+  "no_candidate_rerun": true,
+  "frames_before_stage2b": false
+}

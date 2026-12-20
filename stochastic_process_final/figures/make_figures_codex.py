@@ -218,7 +218,102 @@ def bias():
         if not i:
             ax.legend(ncol=2,loc="lower right",bbox_to_anchor=(1.02,1),fontsize=12,columnspacing=1,handlelength=1)
     save(f,"fig4_q3_diagnostics_and_case",True)
-    print(e.abs().groupby(public.site).mean(),e.groupby(public.site).mean())
+
+
+def ladder_p3():
+    """Render the v2 -> v3 -> v4.1 comparison from the locked P3 records."""
+    summary = json.loads((OUT.parent/"q3_v4_1/v41_summary.json").read_text(encoding="utf-8"))
+    panels = [
+        ("表 A / 1–11 月 175 日", summary["table_A"]["scores"]),
+        ("B1 / F5 冻结 12 日", summary["table_B"]["B1_12d"]["scores"]),
+        ("B2 / F5 冻结 89 日", summary["table_B"]["B2_all89"]["scores"]),
+    ]
+    names = ["M1_L1", "C6", "T0_Alone", "L0_Alone", "P1", "P2", "P3"]
+    v3 = json.loads((OUT.parent/"q3_boost/v3_summary.json").read_text(encoding="utf-8"))
+    values = {
+        "M1_L1": [v3["table_A"]["scores"]["M1_L1"],
+                   v3["table_B"]["B1_12d"]["M1_L1"],
+                   v3["table_B"]["B2_all89"]["M1_L1"]],
+        "C6": [summary["table_A"]["scores"]["C6"],
+               summary["table_B"]["B1_12d"]["scores"]["C6"],
+               summary["table_B"]["B2_all89"]["scores"]["C6"]],
+        "T0_Alone": [summary["table_A"]["scores"]["T0_Alone"],
+                     summary["table_B"]["B1_12d"]["scores"]["T0_Alone"],
+                     summary["table_B"]["B2_all89"]["scores"]["T0_Alone"]],
+        "L0_Alone": [summary["table_A"]["scores"]["L0_Alone"],
+                     summary["table_B"]["B1_12d"]["scores"]["L0_Alone"],
+                     summary["table_B"]["B2_all89"]["scores"]["L0_Alone"]],
+        "P1": [summary["table_A"]["scores"]["P1"],
+               summary["table_B"]["B1_12d"]["scores"]["P1"],
+               summary["table_B"]["B2_all89"]["scores"]["P1"]],
+        "P2": [summary["table_A"]["scores"]["P2"],
+               summary["table_B"]["B1_12d"]["scores"]["P2"],
+               summary["table_B"]["B2_all89"]["scores"]["P2"]],
+        "P3": [summary["table_A"]["scores"]["P3"],
+               summary["table_B"]["B1_12d"]["scores"]["P3"],
+               summary["table_B"]["B2_all89"]["scores"]["P3"]],
+    }
+    f = plt.figure(figsize=(16, 5.8))
+    for j, (title, _) in enumerate(panels):
+        ax = f.add_axes([.08 + .31*j, .16, .27, .70])
+        vals = [values[k][j] for k in names]
+        colors = [orange if k == "P3" else green if k in {"P1", "P2"} else "#96adc3"
+                  for k in names]
+        bars = ax.barh(np.arange(len(names)), vals, color=colors, height=.62)
+        ax.bar_label(bars, fmt="%.3f", padding=3, fontsize=10)
+        ax.set_yticks(np.arange(len(names)), names if j == 0 else [""]*len(names))
+        ax.invert_yaxis()
+        ax.set_xlim(0, max(vals) + .35)
+        ax.set_xticks([])
+        ax.tick_params(length=0, pad=7)
+        ax.set_title(title, fontsize=15, weight="bold", loc="left", pad=10)
+        for spine in ax.spines.values():
+            spine.set_visible(False)
+    f.text(.08, .94, "Q3：v2 → v3 C6 → v4 HMM/X5 熔断 → v4.1 P3",
+           size=16, weight="bold", color=navy)
+    f.text(.08, .04, "P3 = (G0 + T0 + L0) / 3；G0 为 k_day 条件中位数物理映射；12 月仅作工程终检。",
+           size=12, color=grey)
+    save(f, "fig3_q3_ablation_ladder")
+
+
+def bias_p3():
+    """Render station-level P3 engineering comparison without December data imports."""
+    f = double("a   B 站高误差日 / 旧回放锚点", "b   12 月工程终检 / P3 与基线")
+    curve(f, [.062, .12, .367, .605], pd.read_csv(Q/"worst_replay.csv"), "B")
+    old = public.groupby("site")[["M0_Ridge", "M1_L1"]].apply(
+        lambda x: errors(public.loc[x.index]).abs().mean())
+    p3 = np.array([1.6663615700, 1.7003927298, 2.0748261962])
+    ax = f.add_axes([.59, .535, .38, .25])
+    z = np.column_stack([old["M0_Ridge"].to_numpy(), old["M1_L1"].to_numpy(), p3])
+    for k, (name, color) in enumerate(zip(["M0_Ridge", "M1_L1", "P3"], [green, orange, navy])):
+        bars = ax.barh(np.arange(3)+(k-1)*.26, z[:, k], height=.23, color=color, label=name)
+        ax.bar_label(bars, fmt="%.3f", padding=3, fontsize=11)
+    ax.set_yticks(range(3), ["A", "B", "C"])
+    ax.set_xlim(-.05, z.max()+.88)
+    ax.invert_yaxis()
+    ax.set_xticks([])
+    ax.tick_params(length=0, pad=10)
+    ax.set_title("nMAE（%） / 含夜间", loc="left", fontsize=14, pad=10)
+    ax.legend(ncol=3, loc="lower right", bbox_to_anchor=(1.02, 1),
+              fontsize=10, columnspacing=.8, handlelength=1)
+    for spine in ax.spines.values():
+        spine.set_visible(False)
+    ax = f.add_axes([.59, .124, .38, .25])
+    z = public.groupby("site")[["M0_Ridge", "M1_L1"]].mean()
+    for k, color in enumerate([green, orange]):
+        bars = ax.barh(np.arange(3)+(k-.5)*.35, z.iloc[:, k], height=.31,
+                       color=color, label=z.columns[k])
+        ax.bar_label(bars, fmt="%.3f", padding=4, fontsize=12)
+    ax.axvline(0, lw=.8, color=grey)
+    ax.set_yticks(range(3), ["A", "B", "C"])
+    ax.set_xlim(min(-.9, z.min().min()-.95), z.max().max()+1)
+    ax.invert_yaxis()
+    ax.set_xticks([])
+    ax.tick_params(length=0, pad=10)
+    ax.set_title("旧基线有符号偏差（%） / 正值表示高估", loc="left", fontsize=14, pad=10)
+    for spine in ax.spines.values():
+        spine.set_visible(False)
+    save(f, "fig4_q3_diagnostics_and_case", True)
 
 def bias():
     """Use the locked C6 public score in the Q3 comparison panel."""
@@ -260,5 +355,5 @@ def bias():
 if __name__=="__main__":
     diagnostics()
     pvod()
-    ladder_v3()
-    bias()
+    ladder_p3()
+    bias_p3()

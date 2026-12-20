@@ -8,12 +8,23 @@ from PIL import Image
 import pymupdf
 
 root=Path(__file__).resolve().parent
-hashes=json.loads((root/"q3_experiments/results/verification.json").read_text())["sha256"]
-expected_solution = json.loads((root/"q3_boost/v3_stage2_result.json").read_text())["candidate_sha256"]
-for name in ["solution.py","run.py"]:
-    path=root/"Wanxiang_PV_Student"/name
-    expected = expected_solution if name == "solution.py" else hashes[name]
-    assert hashlib.sha256(path.read_bytes()).hexdigest()==expected
+expected_hashes = {
+    "solution.py": "0c67a703436cd5b358362c9a6e05fa248c2abf4113320f335b904e12e8ba1b71",
+    "run.py": "707fcc7cef9b00340715a107bdee42982b26ab0ae95f6ff0ac5e788cb762108d",
+    "train.csv": "31688eb558c9122e65b9626cdd1c464d13d767d589b6823dc4428dcb6df8b30a",
+}
+for name, expected in expected_hashes.items():
+    path = root/"Wanxiang_PV_Student"/name
+    if path.exists():
+        assert hashlib.sha256(path.read_bytes()).hexdigest() == expected, name
+    elif name != "train.csv":
+        raise FileNotFoundError(path)
+assert hashlib.sha256(
+    (root/"q3_v4_1/solution_v41_p3.py").read_bytes()
+).hexdigest() == expected_hashes["solution.py"]
+stage2 = json.loads((root/"q3_v4_1/v41_stage2_result.json").read_text(encoding="utf-8"))
+assert stage2.get("accepted") is True
+assert stage2.get("sandbox", {}).get("run_py_sha256") in {None, expected_hashes["run.py"]}
 
 for folder,pattern,width,height in [("report","page_previews/page_*.png",530,750),
                                     ("slides","preview_slides/slide_*.png",820,462)]:

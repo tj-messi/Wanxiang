@@ -82,16 +82,14 @@ def data():
     pd.testing.assert_frame_equal(block.iloc[672:].reset_index(drop=True),
                                   day[list(train)].reset_index(drop=True))
     assert day.M1_L1.shape == (96,) and np.isfinite(day.M1_L1).all()
-    lock, decision = read(Q/"lock.json"), read(Q/"decision.json")
-    v3 = read(ROOT/"q3_boost/v3_decision.json")
-    scores3 = pd.read_csv(Q/"folds.csv", index_col="fold")
-    winner = v3["winner"]
-    assert lock["k"] == 4 and lock["tree"]["loss"] == "absolute_error"
-    assert winner == "C6"
+    v41 = read(ROOT/"q3_v4_1/v41_summary.json")
+    decision = v41["decision"]
+    winner = decision["winner"]
+    assert winner == "P3"
     print("PVOD", hist.index[[0,-1]], win.ds.iloc[[0,-1]].tolist(), "A01", h.shape, f.shape)
     return dict(raw=raw.shape, df=df, split=split, peak=peak, hist=hist, win=win, h=h, f=f,
-                day=day, scores=scores, neg=neg, groups=groups, zeros=zeros, scores3=scores3,
-                gates=decision["gates"], winner=winner)
+                day=day, scores=scores, neg=neg, groups=groups, zeros=zeros, scores3=v41["table_A"]["scores"],
+                gates={}, winner=winner)
 
 
 class Sheet:
@@ -213,7 +211,7 @@ def task_io(d):
     a.mid(466,289,"forecast)",11.5,N,True)
     a.line(388,304,544,304,"#B4D6C2")
     a.mid(466,322,"无状态，不读当日实测",11,S)
-    a.mid(466,349,"现定稿 C6 融合 history + forecast",11.5,G,True)
+    a.mid(466,349,"现定稿 P3 融合 history + forecast",11.5,G,True)
     for j,(df,truth,model) in enumerate([(d["win"],"y","AutoRidge"),(d["day"],"power_mw","M1_L1 示意")]):
         offset = 190*j
         a.line(585,49+offset,604,49+offset,N,2)
