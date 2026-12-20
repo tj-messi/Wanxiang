@@ -1,0 +1,147 @@
+{
+  "model_locked": "A2_HMM3_D4_GlobalWiener",
+  "sandbox_dir": "q3_agy/stage2_sandbox",
+  "sandbox_files": [
+    "__pycache__",
+    "run.py",
+    "run_stdout.txt",
+    "solution.py",
+    "train.csv"
+  ],
+  "sandbox_sha256": {
+    "run.py": "707fcc7cef9b00340715a107bdee42982b26ab0ae95f6ff0ac5e788cb762108d",
+    "train.csv": "31688eb558c9122e65b9626cdd1c464d13d767d589b6823dc4428dcb6df8b30a",
+    "solution.py": "8271801b92060ae6ea9983b0f77098abce8527a762e6c4b638776dadf4d6c1da",
+    "run_stdout.txt": "89379a9227b47399ba2244fabbd83062dbc585ad74fe420915287a119372ca07"
+  },
+  "stdout_exact": "SeasonalNaive validation nMAE = 2.4727%\nsolution validation nMAE = 1.9778%\n",
+  "stderr_exact": "",
+  "wall_seconds": 12.384686499950476,
+  "single_run_fit_info": {
+    "fit_s": 9.513036199961789,
+    "alpha_global": 0.75
+  },
+  "december_public_check": {
+    "note": "Single post-lock engineering check on previously contacted December public split; NOT blind test and NOT used for model selection",
+    "naive_mean_nMAE_pct": 2.4726878428819443,
+    "solution_mean_nMAE_pct": 1.9777744328286395,
+    "site_summary": {
+      "A": {
+        "naive_nMAE_pct": 1.9538330078125,
+        "solution_nMAE_pct": 1.4249903817717011
+      },
+      "B": {
+        "naive_nMAE_pct": 2.0780109374999998,
+        "solution_nMAE_pct": 1.9991909733507485
+      },
+      "C": {
+        "naive_nMAE_pct": 3.386219583333333,
+        "solution_nMAE_pct": 2.509141943363469
+      }
+    },
+    "cases": [
+      {
+        "case_id": "A01",
+        "site": "A",
+        "date": "2025-12-07",
+        "naive_nMAE_pct": 4.847015625,
+        "solution_nMAE_pct": 2.6787074003672857,
+        "signed_bias_pct": -2.3924075167463603
+      },
+      {
+        "case_id": "A02",
+        "site": "A",
+        "date": "2025-12-15",
+        "naive_nMAE_pct": 0.32767578124999996,
+        "solution_nMAE_pct": 0.6999697676607795,
+        "signed_bias_pct": -0.6895415687315627
+      },
+      {
+        "case_id": "A03",
+        "site": "A",
+        "date": "2025-12-23",
+        "naive_nMAE_pct": 0.45204687499999985,
+        "solution_nMAE_pct": 0.3516712822758347,
+        "signed_bias_pct": -0.09029059664084219
+      },
+      {
+        "case_id": "A04",
+        "site": "A",
+        "date": "2025-12-31",
+        "naive_nMAE_pct": 2.18859375,
+        "solution_nMAE_pct": 1.9696130767829045,
+        "signed_bias_pct": 1.714934543904988
+      },
+      {
+        "case_id": "B01",
+        "site": "B",
+        "date": "2025-12-07",
+        "naive_nMAE_pct": 1.823575,
+        "solution_nMAE_pct": 4.575320517188365,
+        "signed_bias_pct": 4.575320517188365
+      },
+      {
+        "case_id": "B02",
+        "site": "B",
+        "date": "2025-12-15",
+        "naive_nMAE_pct": 1.325240972222222,
+        "solution_nMAE_pct": 1.2636990208814511,
+        "signed_bias_pct": -1.0293420596943694
+      },
+      {
+        "case_id": "B03",
+        "site": "B",
+        "date": "2025-12-23",
+        "naive_nMAE_pct": 4.620236111111111,
+        "solution_nMAE_pct": 1.2001686848364481,
+        "signed_bias_pct": 1.0391826914497893
+      },
+      {
+        "case_id": "B04",
+        "site": "B",
+        "date": "2025-12-31",
+        "naive_nMAE_pct": 0.5429916666666663,
+        "solution_nMAE_pct": 0.95757567049673,
+        "signed_bias_pct": -0.8643384686162082
+      },
+      {
+        "case_id": "C01",
+        "site": "C",
+        "date": "2025-12-07",
+        "naive_nMAE_pct": 1.9037916666666665,
+        "solution_nMAE_pct": 5.146742849788427,
+        "signed_bias_pct": 5.146742849788427
+      },
+      {
+        "case_id": "C02",
+        "site": "C",
+        "date": "2025-12-15",
+        "naive_nMAE_pct": 1.8509054166666663,
+        "solution_nMAE_pct": 2.7283474714383598,
+        "signed_bias_pct": 2.7283474714383598
+      },
+      {
+        "case_id": "C03",
+        "site": "C",
+        "date": "2025-12-23",
+        "naive_nMAE_pct": 7.883841666666666,
+        "solution_nMAE_pct": 0.9397760834486495,
+        "signed_bias_pct": -0.7619586925144706
+      },
+      {
+        "case_id": "C04",
+        "site": "C",
+        "date": "2025-12-31",
+        "naive_nMAE_pct": 1.9063395833333334,
+        "solution_nMAE_pct": 1.2217013687784406,
+        "signed_bias_pct": 1.2145000642755972
+      }
+    ]
+  },
+  "naive_matches_2_4727": true,
+  "protected_hashes_unchanged": {
+    "Wanxiang_PV_Student/solution.py": "0c67a703436cd5b358362c9a6e05fa248c2abf4113320f335b904e12e8ba1b71",
+    "Wanxiang_PV_Student/run.py": "707fcc7cef9b00340715a107bdee42982b26ab0ae95f6ff0ac5e788cb762108d",
+    "Wanxiang_PV_Student/train.csv": "31688eb558c9122e65b9626cdd1c464d13d767d589b6823dc4428dcb6df8b30a"
+  }
+}

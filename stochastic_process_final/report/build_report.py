@@ -82,7 +82,7 @@ def fig(n,caption,width=16.4):
     fmt(doc.add_paragraph(),center,4,1,1.0).add_run().add_picture(str(path),width=Cm(width))
     para(f"图 {n}   {caption}",10,muted,align=center,after=7,line=1.13)
 
-def table(headers,rows,widths,size=10.5,highlight=None):
+def table(headers,rows,widths,size=10.5,highlight=None,pad=None):
     t=doc.add_table(rows=0,cols=len(headers))
     t.autofit=False
     for col,w in zip(t.columns,widths):
@@ -91,19 +91,19 @@ def table(headers,rows,widths,size=10.5,highlight=None):
     for side in ["top","bottom","insideH","insideV","left","right"]:
         border.append(xml(side,val="single" if side in ["top","bottom"] else "nil",sz=11,color=navy))
     t._tbl.tblPr.append(border)
+    cell_pad=(1.5 if len(headers)==8 else 3) if pad is None else pad
     for i,row in enumerate([headers,*rows]):
         cells=t.add_row().cells
         for j,(c,v,w) in enumerate(zip(cells,row,widths)):
             c.width=Cm(16.4*w/sum(widths))
-            pad=1.5 if len(headers)==8 else 3
-            p=fmt(c.paragraphs[0],Align.LEFT if j==0 or len(headers)==2 else center,pad,pad,1.1)
+            p=fmt(c.paragraphs[0],Align.LEFT if j==0 or len(headers)==2 else center,cell_pad,cell_pad,1.08)
             hot=highlight is not None and row[0]==highlight
             text(p,v,size,accent if hot else navy if not i else ink,not i or hot)
             if i==0:
                 b=xml("tcBorders")
                 b.append(xml("bottom",val="single",sz=6,color=muted))
                 c._tc.get_or_add_tcPr().append(b)
-    fmt(doc.add_paragraph(),center,0,0,Pt(6))
+    fmt(doc.add_paragraph(),center,0,0,Pt(3 if pad is not None else 6))
 
 def cover():
     for p in doc.paragraphs[1:]:
@@ -135,9 +135,9 @@ def cover():
         ["姓名与学号",team["members"]],["具体分工",team["contribution"]],
         ["汇报日期",team["date"]]],[4.5,12])
     head("摘要")
-    para("同一场站昨天的功率曲线能为今天提供多少信息？在 PVOD 的 32 个测试窗中，AutoRidge 的平均绝对误差比重复昨日曲线低 6.0%。按预报辐照变化分组后，小变化组的平均绝对误差反而由昨日曲线领先。")
-    para("第三题检验次日气象预报之外的七天历史增量。修复已过审契约后的首次有效实现锁定 C6：表 A 2.9134%（7/7 折胜旧 M1_L1），B1/B2 为 2.8817%/2.4642%，12 月唯一公开复核为 1.7658%。C 站仍高于原版；公开不改选，正式盲测未知。")
-    note("关键词：离散时间随机过程；滚动评测；光伏功率；分位数回归；隐马尔可夫模型")
+    para("同一场站昨天的功率曲线能为今天提供多少信息？在 PVOD 的 32 个测试窗中，AutoRidge 的平均绝对误差比重复昨日曲线低 6.0%。按预报辐照变化分组后，小变化组的平均绝对误差反而由昨日曲线领先，但全天 RMSE 仍由 AutoRidge 领先。")
+    para("第三题在零旧代码导入、严禁读取 12 月数据的 1–11 月内部验证下从零重做，最终按预注册六道硬门槛与平局规则锁定纯生成式 A2（HMM3_D4_GlobalWiener，零树模型）：表 A 2.7651%，B1/B2 为 2.8661%/2.3970%，7/7 折胜 B1_Ridge 与 B3_F_Only。12 月仅作唯一一次未改 run.py 工程终检（1.9778%），正式盲测未知。")
+    note("关键词：离散时间随机过程；滚动评测；光伏功率；热物理转换律；隐马尔可夫模型；维纳收缩")
 
 def intro():
     page("第一章　任务背景与随机过程建模框架")
@@ -272,6 +272,164 @@ def summary_legacy():
     for i,r in enumerate(refs,1):
         para(f"[{i}]  {r}",10.5,align=Align.LEFT,line=1.15)
 
+def study_agy():
+    """Four Q3 report pages for the pure-Antigravity locked A2 delivery."""
+    s = json.loads((ROOT / "q3_agy/summary_agy.json").read_text(encoding="utf-8"))
+    d = json.loads((ROOT / "q3_agy/decision_agy.json").read_text(encoding="utf-8"))
+    lock = json.loads((ROOT / "q3_agy/stage2_lock_agy.json").read_text(encoding="utf-8"))
+    b_def = json.loads((ROOT / "q3_agy/stage2_2b_default.json").read_text(encoding="utf-8"))
+    b_sgl = json.loads((ROOT / "q3_agy/stage2_2b_single.json").read_text(encoding="utf-8"))
+    res = json.loads((ROOT / "q3_agy/stage2_result_agy.json").read_text(encoding="utf-8"))
+
+    ta = s["table_a_summary"]
+    b1 = s["b1_12d_summary"]
+    b2 = s["b2_89d_summary"]
+    dec = res["december_public_check"]
+    pa = s["pairwise_attributions"]
+
+    # Page 7: Framework, physics, HMM, and exact causal formulation
+    page("第四章　第三题：纯生成式 HMM 与维纳收缩建模")
+    head("4.1　信息边界与从零法医级诊断发现")
+    para("学生包模拟 2025 年 A/B/C 三站（装机 8、15、25 MW）共 105,120 行。每个测试样本仅提供同站过去 7 天观测 H（672×8）与目标日气象预报 F（96×5，仅含 nwp_ghi、nwp_temp），一次输出 96 点功率。全部开发与筛选严格限定在 2025-01-01 至 11-29 白名单字节区间（三站各 31,968 行，零 12 月读取），并采用纯 CPU 依赖 numpy、pandas、scipy、sklearn。")
+    para("1–11 月从零诊断揭示四项数据生成规律：① 标准 3 参数光伏电池热物理律在实测气象下均值 nMAE 仅 0.3066%（R² = 0.9988），与 5/7 参数持平，零削峰、日照边界 333/333 天同步；② 扣除日均后的日内波形偏离相关 r = +0.417，相位峰严格在 τ = 0，存在同单位 W/m² 维纳收缩空间；③ 严格独立三站日序列支持一阶 3 态 HMM（二阶检验 G² = 11.45, p = 0.491；BIC 偏好共享转移优于分站转移 80.1）；④ 控制当日全部 F 后，NWP 误差自身几乎无记忆（AC1 = 0.047），强信号源自昨日天气态延续（偏相关 +0.390）。")
+    head("4.2　标准化三态共享 HMM 与 1 参因果维纳收缩（A2）")
+    para("为消除日晴空指数与爬坡特征间近百倍方差差（避免未标准化正则压聋爬坡通道），在 EM 前严格用训练折均值/标准差对四维观测 D4 = [k_day_lmd, ramp_lmd_norm, k_day_nwp, ramp_nwp_norm] 做 z-score 标准化，并在三条独立站点序列上跑 30 轮共享参数 Baum–Welch [6]（协方差加 10⁻²I，转移平滑 +0.1）。目标日推理仅执行 7 步因果前向滤波并结合当日 2 维 NWP 边缘似然得后验权重 w_k，反变换回原始尺度解析求 3 分量高斯混合条件中位数 k_bayes_med [3]。")
+    eq(msub("Ĝ","blend"),"(t) = α·",msub("G","scale"),"(t) + (1 − α)·",msub("G","smooth"),"(t),   P̂(t) = ",msub("P","phys,3p"),"(",msub("Ĝ","blend"),", T_nwp)")
+    para("其中 G_scale(t) = clip(k_bayes_med / max(k_day_nwp, 0.15), 0.35, 2.2)·nwp_ghi(t)，G_smooth(t) = k_bayes_med·G_clear(t)，α_global 在训练折内（day ≥ 7）用同一前向滤波因果拟合，最小化功率域全槽等权 nMAE。A2 的严谨定义是“拟合 HMM 后验下 k_day 条件中位数经线性维纳收缩与热物理映射得到的纯生成式预测”，不宣称“功率槽级精确 L1 贝叶斯最优”。", 10.5)
+    table(["模型分层","关键机制与设计边界","参数/依赖"],[
+        ["基准 B0–B3","B0 昨日同刻；B1 官方岭回归；B2 3p 热物理；B3 零历史池化 HGBDT","无历史 / 零 HMM"],
+        ["候选 A1–A3","A1 纯缩放 (α=1)；A2 1 参全局维纳；A3 3 档 k_day_nwp 维纳","纯生成式，零树模型"],
+        ["候选 A4–A6","A4 = 0.5·A2+0.5·T_pool；A5/A6 为与零 HMM 池化 T/L 三元等权","监督层禁入 HMM"],
+    ],[2.8,9.8,3.8],9.0,"候选 A1–A3")
+
+    # Page 8: Main comparison tables + Figure 3
+    page("第四章（续）　预注册结果、配对归因与零结论披露")
+    head("4.3　双表三指标横评（1–11 月内部验证，六道硬门槛全过）")
+    para("表 A 为 F1–F7 密集因果扩窗（2025-04-20 起每 32 天一折、评测 25 日，共 175 日 / 525 例）；表 B 复用 F5 单次冻结模型（训练止于 08-25），分报 B1_12d（12 日）与 B2_89d（89 日）。A1–A6 全部 6/6 通过六道硬门槛；表 A 上 A2（2.765065%）与 A3（2.765103%）仅差 0.000038 pp < 0.005 pp，按平局规则（B1 更低且 1 参更简洁）锁定 A2。", 10.3)
+    show_models = [
+        ("B1_Ridge","基准"),("B2_PhysOnly","基准"),("B3_F_Only","基准"),
+        ("Diag_T_pool","诊断"),("Diag_Alpha05","诊断"),("A1","消融"),
+        ("A2","锁定"),("A3","候选"),("A4","候选"),("A5","候选"),("Diag_StateWiener","诊断"),
+    ]
+    rows = []
+    for m, role in show_models:
+        rows.append([
+            m, role,
+            f"{ta[m]['nMAE_pct']:.4f}",
+            f"{ta[m]['daytime_nMAE_pct']:.4f}",
+            f"{b1[m]['nMAE_pct']:.4f}",
+            f"{b2[m]['nMAE_pct']:.4f}",
+            f"{ta[m]['nMAE_pct'] - ta['B1_Ridge']['nMAE_pct']:+.4f}",
+            f"{b2[m]['daily_sum_power_mae_mw']:.2f}",
+        ])
+    table(["模型","角色","表 A %","日间 %","B1_12d %","B2_89d %","ΔB1 (pp)","B2 MW"], rows,
+          [3.15,1.2,1.8,1.8,1.95,1.95,2.05,1.8], 8.2, "A2", pad=1.0)
+    fig(3, "左：1–11 月三表 nMAE（含夜间）；右：7 组配对净效应与 95% 同步块自助区间。", 14.3)
+    head("4.4　7 组配对净效应归因（严格区分已证实与零结论）")
+    prows = []
+    verdicts = {
+        "A2 - A1": "62.75% 源自 F4；B1/B2 持平",
+        "A2 - Diag_Alpha05": "显著优于中性 0.5",
+        "A3 - A2": "跨 0，未证实/零结论",
+        "A3 - Diag_StateWiener": "跨 0，未证实/零结论",
+        "A5 - Diag_Blend_A1_TL": "融合内保留微弱表 A 增益",
+        "A6 - A5": "跨 0，未证实/零结论",
+        "A5 - Diag_T_pool": "表 A/B2 胜；B1 偏弱",
+    }
+    for r in pa:
+        prows.append([
+            r["pair"],
+            f"{r['table_a_diff_pp']:+.4f}",
+            f"[{r['pct_ci95_lo_pp']:+.4f}, {r['pct_ci95_hi_pp']:+.4f}]",
+            f"{r['b1_12d_diff_pp']:+.4f} / {r['b2_89d_diff_pp']:+.4f}",
+            f"{r['fold_wins_of_7']}/7",
+            verdicts[r["pair"]],
+        ])
+    table(["配对（LHS − RHS）","表 A pp","95% 百分位 CI","B1 / B2 pp","胜折","归因边界"], prows,
+          [3.55,1.75,3.25,2.65,1.1,4.1], 8.0, "A2 - A1", pad=1.0)
+    para("口径声明：1–11 月已用于 Step 1 EDA 与此前探索，U_bonf / U_sim < 0（A2: −0.0504 / −0.0732 pp）仅作内部筛选判据，不作盲测 FWER 担保。", 9.2, muted, after=2, line=1.15)
+
+    # Page 9: Figure 4 + A2 vs A4 trade-off + alpha_global drift + Dec check
+    page("第四章（续）　诊断、跨季漂移与 A2 / A4 权衡")
+    fig(4, "365 天 HMM 转移矩阵、F1–F7 逐折曲线、12 月单次工程终检、α_global 轨迹及 B2_89d 秋末月度漂移偏差。", 16.0)
+    head("4.5　A2 − A1 集中性、A2 vs A4 季节权衡与 α_global 漂移")
+    para("第一，7 折 A2 − A1 差值之和为 −0.089463 pp，其中仅 F4（8 月，−0.0561 pp）就占 62.75%；而在单次冻结秋窗中，A2 反而略逊纯缩放 A1（B1 +0.0021 pp、B2 +0.0006 pp）。故报告不夸大全局维纳收缩的跨季节稳定性，始终保留 A1 作为精确消融对照。第二，A2 与 A4（0.5·A2+0.5·T_pool）存在清晰的季节/站点权衡（下表）；按预注册纪律不因 B1/B2/F7 见分改选 A4。第三，α_global 从 F1–F2（0.90）滑至 F6（0.60），但补入 11 月（333 天）与 12 月（365 天）后回升至 0.75、0.85，说明夏秋与冬季晴空对 G_scale 保真度需求不同，存在单一全局权重的跨季漂移风险。", 10.0)
+    f_a2 = s["fold_scores_nMAE_pct"]
+    t_trade = [
+        ["表 A（175 日）", f"{ta['A2']['nMAE_pct']:.4f}", f"{ta['A4']['nMAE_pct']:.4f}", f"{ta['A4']['nMAE_pct']-ta['A2']['nMAE_pct']:+.4f}", "A2 优（C 站显著）"],
+        ["F1 / F5 / F7", f"{f_a2['F1']['A2']:.3f} / {f_a2['F5']['A2']:.3f} / {f_a2['F7']['A2']:.3f}",
+         f"{f_a2['F1']['A4']:.3f} / {f_a2['F5']['A4']:.3f} / {f_a2['F7']['A4']:.3f}", "−0.108/−0.073/−0.036", "A4 均占优"],
+        ["B1_12d / B2_89d", f"{b1['A2']['nMAE_pct']:.4f} / {b2['A2']['nMAE_pct']:.4f}",
+         f"{b1['A4']['nMAE_pct']:.4f} / {b2['A4']['nMAE_pct']:.4f}", "−0.1731 / −0.0255", "A4 优（B1 C 站偏弱）"],
+        ["M10–M11 偏置 %", "−0.3004", "−0.4235", "−0.1231", "A2 秋末负偏更小"],
+    ]
+    table(["切片","A2（锁定）","A4（混合）","A4 − A2 pp","权衡要点"], t_trade, [3.0,3.2,3.2,3.2,3.8], 8.8, "表 A（175 日）")
+    head("4.6　唯一一次 12 月沙箱 run.py 工程终检（非盲测）")
+    ss = dec["site_summary"]
+    para(f"锁模与 365 天工程验收全过后，仅在独立沙箱运行一次未改 run.py：stdout 精确输出 SeasonalNaive validation nMAE = 2.4727%、solution validation nMAE = {dec['solution_mean_nMAE_pct']:.4f}%（A 站 {ss['A']['solution_nMAE_pct']:.4f}% vs Naive {ss['A']['naive_nMAE_pct']:.4f}%；B 站 {ss['B']['solution_nMAE_pct']:.4f}% vs {ss['B']['naive_nMAE_pct']:.4f}%；C 站 {ss['C']['solution_nMAE_pct']:.4f}% vs {ss['C']['naive_nMAE_pct']:.4f}%）。误差主要源于 12-07 的 B/C 站正偏（+4.58% / +5.15%）。该 12 例属已接触数据，仅作工程终检，不参与调参或改选，正式盲测仍未知。", 9.9)
+
+    # Page 10: Complete audit & reproducibility table
+    page("第四章（续）　数学硬审计、工程验收与接口合规")
+    head("4.7　防泄漏与数学健康硬审计（全部原样通过）")
+    ha = b_def["hmm_audit"]
+    aud_rows = [
+        ["12 月零读取边界", "Stage 1/2A 仅读 1–11 月白名单字节区间（max_time = 2025-11-29 23:45），december_rows_read = false"],
+        ["标准化 hmm_audit", f"7/7 折及 365 天全过；365d 态占比 {[round(v,3) for v in ha['overall_share']]}，未正则 min_eig={ha['raw_min_eig']:.5f} (>10⁻³)，cond={ha['raw_max_cond']:.1f} (≤10³)"],
+        ["P_phys_3p 单调复验", "21/21 折站组与 365 天 3 站初始违背 0、回退 0、最终违背 0（最小导数 ≥ 0.610）"],
+        ["夜间置零与裁剪", "表 A 23,885 / B1 1,843 / B2 13,683 槽全 17 模型严格 0.0 MW；A1–A6 零裁剪触边"],
+        ["目标日突变零泄漏", "F7 day=320 篡改 lmd_ghi/lmd_temp/power_mw 并重算 d4 与 z_by_site，三站最大差均 0.0 MW"],
+        ["F5 共同 25 日同步", "表 A F5 与表 B2 共同 25 日逐点最大差 0.0 MW (≤10⁻¹² MW)；F6∪F7 漂移 +0.0084 pp"],
+        ["Stage 2 全量等价", f"表 A 525 例 (50,400 点) 与 B2 267 例 (25,632 点) 最大差 {lock['overall_max_abs_diff_mw']:.3e} MW (≤10⁻⁹ MW)"],
+        ["权重高原护栏", "A4 三组权重与 A5/A6 四组对称权重在 A/B1/B2 全部优于 B1_Ridge、B3_F_Only 及表 A T_pool"],
+    ]
+    table(["审计项目","实测证据与阈值判定"], aud_rows, [4.0, 12.4], 8.7, pad=1.3)
+
+    head("4.8　全年 365 天独立子进程工程硬验收与哈希锁")
+    eng_rows = [
+        ["交付文件 SHA-256", f"solution.py / solution_agy.py = {lock['solution_sha256'][:16]}…（逐字节一致）"],
+        ["受保护原件 SHA-256", "run.py = 707fcc7c…；train.csv = 31688eb5…（零变动）"],
+        ["全年默认 BLAS 环境", f"fit = {b_def['fit_seconds']:.2f} s + 36×predict = {b_def['predict_36_seconds']:.2f} s = {b_def['total_seconds']:.2f} s (≤ 30.0 s)"],
+        ["全年单线程 BLAS 环境", f"fit = {b_sgl['fit_seconds']:.2f} s + 36×predict = {b_sgl['predict_36_seconds']:.2f} s = {b_sgl['total_seconds']:.2f} s (≤ 30.0 s)"],
+        ["接口与无状态约束", "严格 5 列 forecast、8 列 history；零磁盘 I/O；打乱行序与逆序调用差均为 0.0 MW"],
+        ["静态依赖安全扫描", "纯 numpy / pandas / scipy / sklearn；零旧 q3_* 导入；零外部 boosting 或网络调用"],
+    ]
+    table(["验收维度","实测结果"], eng_rows, [4.3, 12.1], 8.7, pad=1.3)
+
+    head("4.9　12 月单次工程终检逐例明细（12 例，仅供审计留痕）")
+    crows = []
+    for c in dec["cases"]:
+        crows.append([c["case_id"], c["date"], f"{c['naive_nMAE_pct']:.4f}", f"{c['solution_nMAE_pct']:.4f}", f"{c['signed_bias_pct']:+.4f}"])
+    # Display as 2-column compact 6-row table to fit cleanly on page 10
+    compact = []
+    for i in range(6):
+        l, r = crows[i], crows[i + 6]
+        compact.append([l[0], l[1][5:], l[2], l[3], l[4], r[0], r[1][5:], r[2], r[3], r[4]])
+    table(["例","日期","Naive","A2 %","偏差 %","例","日期","Naive","A2 %","偏差 %"],
+          compact, [1.1,1.3,1.5,1.5,1.8,1.1,1.3,1.5,1.5,1.8], 8.2, pad=1.1)
+    para("最终说明：A2 向量化实现将全年 fit + 36×predict 压缩至 ~11 s（留近 2.7× 余量）。因 1–11 月为复用内部验证、12 月仅 4 日 12 例已接触数据，正式冬季盲测泛化性能仍属未知；历史目录仅作只读留档。", 9.4, after=2, line=1.18)
+
+
+def summary_agy():
+    page("第五章　总结与参考文献")
+    head("5.1　三题结论闭环")
+    para("第一、二题（PVOD 路线 B）：AutoRidge 在验证与测试总体 MAE 均领先（测试 MAE 较 SeasonalNaive 降 6.0%）；按预报辐照变化分组后，小变化 8 窗平均 MAE 反转由昨日曲线领先，但全天 RMSE 仍由 AutoRidge 领先（0.299542 对 0.311156）。AutoLGBM 仅代表本次流水线配置，负值置零（0.841281）只作事后复算。")
+    para("第三题（纯 Antigravity 从零重做）：基于 3 参数热物理律、天文晴空去趋势、标准化 D4 三态共享一阶 HMM 7 日因果滤波与功率域 1 参维纳收缩，按预注册六道硬门槛与平局规则锁定纯生成式 A2（零树模型）。表 A 2.7651%（7/7 折胜 B1_Ridge −0.4837 pp、胜 B3_F_Only −0.2326 pp）、B1 2.8661%、B2 2.3970%；全年双环境耗时 10.90 / 11.07 s；12 月单次工程终检 1.9778%（较 SeasonalNaive 2.4727% 降 −0.4949 pp）。")
+    head("5.2　边界披露与后续实验")
+    para("本文严格遵守四项诚实边界：① A2 − A1 的表 A 净降（−0.0128 pp）有 62.75% 来自单折 F4，冻结秋窗基本持平；② A3、StateWiener 及 A6 − A5 均跨 0，未证实 3 档维纳增量；③ A4 在 F1/F5/F7/B1/B2 数值更低，但在预注册下保留 A2（秋末 M10–M11 负偏更小）；④ α_global 呈现夏秋下滑、秋冬回升（0.90 → 0.60 → 0.85），后续可在新预注册冬季盲测上检验随季节因果滚动更新 α 或 A2/A4 自适应加权。")
+    note("复现入口：q1_q2_pvod/run_pvod.py、analyze.py；q3_agy/eda_stochastic.py、exp_agy.py、verify_stage2_agy.py、make_figures_agy.py；Wanxiang_PV_Student/run.py。完整命令见 README.md。")
+    head("参考文献")
+    refs = [
+        "Antonanzas J, Osorio N, Escobar R, Urraca R, Martinez-de-Pison F J, Antonanzas-Torres F. Review of photovoltaic power forecasting. Solar Energy, 2016, 136: 78–111. DOI: 10.1016/j.solener.2016.06.069.",
+        "Hyndman R J, Athanasopoulos G. Forecasting: Principles and Practice. 3rd ed. Melbourne: OTexts, 2021. Section 5.2, Some simple forecasting methods.",
+        "Koenker R, Bassett G Jr. Regression Quantiles. Econometrica, 1978, 46(1): 33–50. DOI: 10.2307/1913643.",
+        "Shenzhen Loop Area Institute. Mingyue Wanxiang: Renewable Energy Forecasting Agent from Model Selection to Long-Term Operation. GitHub, 2026. https://github.com/SLAI-wanxiang-automl/Wanxiang. Commit 065315cc5542dcdc6963332a47c5f21e691dbae8.",
+        "Ke G, Meng Q, Finley T, Wang T, Chen W, Ma W, Ye Q, Liu T Y. LightGBM: A Highly Efficient Gradient Boosting Decision Tree. Advances in Neural Information Processing Systems 30, 2017.",
+        "Rabiner L R. A tutorial on hidden Markov models and selected applications in speech recognition. Proceedings of the IEEE, 1989, 77(2): 257–286. DOI: 10.1109/5.18626.",
+    ]
+    for i, r in enumerate(refs, 1):
+        para(f"[{i}]  {r}", 10.0, align=Align.LEFT, line=1.15)
+
+
 def study_p3():
     """Build the final four Q3 pages for the locked v4.1 P3 delivery."""
     s=json.loads((ROOT/"q3_v4_1/v41_summary.json").read_text(encoding="utf-8"))
@@ -288,8 +446,8 @@ def study_p3():
         ["v3 / C6","分站线性 + 分站浅树等权","首次完成五道门槛与锁模审计"],
         ["v4","三态 HMM、后验信息量、X5 前缀因果审计","监督层回填路径熔断，保留严格因果路线"],
         ["v4.1 / P3","G0 + T0 + L0 的固定三元等权","唯一候选通过六道门槛"],
-    ],[3.2,6.0,7.2],9.5)
-    para("G0 的表述严格限定为“拟合三态 HMM 后验下的 k_day 条件中位数物理映射”，不是槽级功率精确 L1 最优。L0 是按预注册等权纳入的第三个异构预测器，不作“方差缓冲”解释。")
+    ],[3.0,5.7,7.7],9.5)
+    para("G0 的表述严格限定为“拟合三态 HMM 后验下的 k_day 条件中位数物理映射”，不是槽级功率精确 L1 最优。L0 是按预注册等权纳入的第三个异构预测器。")
     fig(3,"v2 → v3 C6 → v4 HMM/X5 熔断 → v4.1 P3；橙色为最终锁定 P3。",12.6)
 
     page("第四章（续）　P3 结果、双口径与漂移")
@@ -313,10 +471,10 @@ def study_p3():
     para(f"P3 的表 A、B1、B2 分别为 {a['P3']:.4f}%、{b1['P3']:.4f}%、{b2['P3']:.4f}%，相对 C6 的表 A 改善为 {a['P3']-a['C6']:+.4f} pp。正辐照日间子集同步优于 C6，说明增益不是由夜间置零单独造成。")
     d=lock["drift_common75"]["P3"]
     table(["审计","数值","结论"],[
-        ["F5 共同 25 日逐点差",f"{d['F5_common25_max_abs_point_diff_MW']:.1e} MW","通过"],
+        ["F5 共同 25 日逐点差",f"{d['F5_common25_max_abs_point_diff_MW']:.1f} MW","通过"],
         ["F6∪F7 冻结均值",f"{d['F6_F7_frozen_mean_nMAE_percent']:.4f}%","50 日"],
         ["F6∪F7 重拟合均值",f"{d['F6_F7_refit_mean_nMAE_percent']:.4f}%","50 日"],
-        ["冻结 − 重拟合",f"{d['F6_F7_frozen_minus_refit_pp']:+.4f} pp","漂移减半"],
+        ["冻结 − 重拟合",f"{d['F6_F7_frozen_minus_refit_pp']:+.4f} pp","漂移降约 59%"],
     ],[5.0,4.0,6.4],9.5,"冻结 − 重拟合")
 
     page("第四章（续）　工程终检、风险与审计")
@@ -436,8 +594,9 @@ def summary_p3():
         "Antonanzas J et al. Review of photovoltaic power forecasting. Solar Energy, 2016, 136: 78–111.",
         "Hyndman R J, Athanasopoulos G. Forecasting: Principles and Practice. 3rd ed., 2021.",
         "Koenker R, Bassett G Jr. Regression Quantiles. Econometrica, 1978, 46(1): 33–50.",
-        "Rabiner L R. A tutorial on hidden Markov models. Proceedings of the IEEE, 1989, 77(2): 257–286.",
         "Shenzhen Loop Area Institute. Mingyue Wanxiang: Renewable Energy Forecasting Agent. GitHub, 2026.",
+        "Ke G et al. LightGBM: A Highly Efficient Gradient Boosting Decision Tree. NeurIPS 30, 2017.",
+        "Rabiner L R. A tutorial on hidden Markov models. Proceedings of the IEEE, 1989, 77(2): 257–286.",
     ],1):
         para(f"[{i}] {r}",10.5,align=Align.LEFT,line=1.15)
 
@@ -488,8 +647,8 @@ if __name__=="__main__":
     cover()
     intro()
     pvod()
-    study_p3()
-    summary_p3()
+    study_agy()
+    summary_agy()
     doc.core_properties.author="随机过程课程小组"
     doc.core_properties.last_modified_by="随机过程课程小组"
     doc.core_properties.title=target.stem

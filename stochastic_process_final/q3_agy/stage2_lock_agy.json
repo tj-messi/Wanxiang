@@ -1,0 +1,67 @@
+{
+  "model_locked": "A2_HMM3_D4_GlobalWiener",
+  "solution_path": "q3_agy/solution_agy.py",
+  "solution_sha256": "8271801b92060ae6ea9983b0f77098abce8527a762e6c4b638776dadf4d6c1da",
+  "static_audit": {
+    "forbidden_hits": [],
+    "bytes": 27723,
+    "sha256": "8271801b92060ae6ea9983b0f77098abce8527a762e6c4b638776dadf4d6c1da"
+  },
+  "december_rows_read": false,
+  "december_rows_scored": false,
+  "byte_slices": {
+    "A": {
+      "byte_start": 65,
+      "byte_stop": 1951559,
+      "byte_sha256": "d1aadae82d06dbb18c3b398b577260fbff4829b8a5684d19055fae766fcec008",
+      "rows": 31968,
+      "days": 333,
+      "min_time": "2025-01-01 00:00:00",
+      "max_time": "2025-11-29 23:45:00",
+      "capacity_mw": 8.0
+    },
+    "B": {
+      "byte_start": 2132604,
+      "byte_stop": 4113201,
+      "byte_sha256": "e6c3dc530c08a63d5a606785778f905b5067318922b475272ed7305b5a1ef549",
+      "rows": 31968,
+      "days": 333,
+      "min_time": "2025-01-01 00:00:00",
+      "max_time": "2025-11-29 23:45:00",
+      "capacity_mw": 15.0
+    },
+    "C": {
+      "byte_start": 4297690,
+      "byte_stop": 6279924,
+      "byte_sha256": "9a16e90ceb876e83e5644b45dd8106202c3a8ee52b87ea55853a47e0f757b941",
+      "rows": 31968,
+      "days": 333,
+      "min_time": "2025-01-01 00:00:00",
+      "max_time": "2025-11-29 23:45:00",
+      "capacity_mw": 25.0
+    }
+  },
+  "table_a_cases": 525,
+  "table_a_points": 50400,
+  "table_a_max_abs_diff_mw": 7.105427357601002e-15,
+  "table_a_nMAE_sol_pct": 2.765064574936213,
+  "table_a_nMAE_ref_pct": 2.7650645749362197,
+  "table_a_nMAE_diff_pp": -6.661338147750939e-15,
+  "b2_cases": 267,
+  "b2_points": 25632,
+  "b2_max_abs_diff_mw": 7.105427357601002e-15,
+  "b2_nMAE_sol_pct": 2.397048467849791,
+  "b2_nMAE_ref_pct": 2.397048467849788,
+  "b2_nMAE_diff_pp": 3.1086244689504383e-15,
+  "overall_max_abs_diff_mw": 7.105427357601002e-15,
+  "threshold_mw": 1e-09,
+  "shuffle_forecast_max_abs_diff_mw": 0.0,
+  "non_mutation_passed": true,
+  "protected_hashes": {
+    "Wanxiang_PV_Student/solution.py": "0c67a703436cd5b358362c9a6e05fa248c2abf4113320f335b904e12e8ba1b71",
+    "Wanxiang_PV_Student/run.py": "707fcc7cef9b00340715a107bdee42982b26ab0ae95f6ff0ac5e788cb762108d",
+    "Wanxiang_PV_Student/train.csv": "31688eb558c9122e65b9626cdd1c464d13d767d589b6823dc4428dcb6df8b30a"
+  },
+  "elapsed_seconds": 181.27459060004912,
+  "passed": true
+}
