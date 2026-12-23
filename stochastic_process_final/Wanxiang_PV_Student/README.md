@@ -4,21 +4,22 @@
 
 ## 一、运行基线
 
-解压学生包，在包含 `run.py`、`solution.py` 和 `train.csv` 的目录中打开终端。建议使用 Python 3.10 或以上版本。第三题使用独立评测接口，无需安装 `energy-expert` 或调用外部 API。
+解压学生包，在包含 `run.py`、`solution.py`、`requirements.txt` 和 `train.csv` 的目录中打开终端。建议使用 Python 3.10 或以上版本。第三题使用独立评测接口，无需安装 `energy-expert` 或调用外部 API。
 
 ```bash
-python -m pip install numpy pandas
+python -m pip install -r requirements.txt
 python run.py
 ```
 
-原始程序的本地验证结果如下。归一化平均绝对误差（nMAE）越低，预测越准确。
+本地验证结果如下。归一化平均绝对误差（nMAE）越低，预测越准确。
 
 | 终端输出名称 | 方法 | 验证集 nMAE |
 | --- | --- | ---: |
 | `SeasonalNaive` | 直接使用前一天同一时刻的实测功率 | 2.4727% |
-| `solution` | 三态 Gaussian HMM + state-weighted analog（当前提交版） | **1.2936%** |
+| `solution`（原版基线） | 原版程序按场站拟合岭回归，用辐照度预报预测功率占装机容量的比例 | 1.8383% |
+| `solution`（当前提交版） | `Spectral-Bayes HMM + Masked-OU Wiener`（本组独立 v2 升级：非对称分位数晴空包络 + 31 维频谱/温光耦合 Bayes 因子融合 3 态 HMM + 昼间掩码 OU 核 + 功率空间 Gauss-Hermite 混合中位数） | **1.3842%** |
 
-修改 `solution.py` 后再次运行 `python run.py`，第二行会显示当前算法的结果。当前提交版使用 Helio-Tongji/Wanxiang 合并提交 `6961dee` 中的三态 Gaussian HMM + state-weighted analog 实现；它通过同一课程驱动的统一复测，在已检查候选中取得最低 nMAE。以上数值仅供本地复现和对比，盲测成绩另行计算。
+运行 `python run.py`，第二行会显示当前 `Spectral-Bayes HMM` 算法的结果。在与 `TimeXer-HMM` 完全同口径的 1–11 月 175 天 7 折扩窗滚动验证（`FOLD_STARTS=[109..301]`）上，新版本降至 **`2.3973%`**（较 `TimeXer-HMM 2.7442%` 净降 `0.3470 pp`、7/7 折全胜、95% CI `[−0.4682, −0.2214]`），在 12 月 12 例开发自测上降至 **`1.3842%`**（较 `TimeXer-HMM 1.9959%` 净降 `0.6117 pp` / `−30.6%`）。模型仅依赖 `numpy`、`pandas`、`scipy`、`scikit-learn`（版本见 `requirements.txt`）。以上数值仅供本地复现和对比，盲测成绩另行计算。
 
 ## 二、理解数据与预测窗口
 

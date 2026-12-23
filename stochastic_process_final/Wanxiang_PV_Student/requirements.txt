@@ -1,0 +1,6 @@
+# Tested offline on Python 3.12.4 (Windows 11, CPU only)
+# Exact verified versions: numpy==1.26.4, pandas==2.2.2, scipy==1.13.1, scikit-learn==1.4.2
+numpy>=1.26.0
+pandas>=2.2.0
+scipy>=1.13.0
+scikit-learn>=1.4.0

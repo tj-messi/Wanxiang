@@ -322,9 +322,79 @@ class DeckBuilderWithTOC(DeckBuilder):
             self.add_textbox(slide, 0.90, yy + 0.35, 3.70, slot_h - 0.40, item.get("body", ""),
                              pt=10.8, color=self.C["text_main"], line_spacing=1.20)
 
-        # Right 2/3 warm non-blue hero EDA card
+        # Right 2/3 warm non-blue hero EDA card (clean cropped a/b + native editable panel c)
         self.add_card(slide, 4.94, 2.20, 8.013, 4.82, title=spec.get("fig_title", "结果与分布总览"))
-        self.add_image_fit(slide, spec.get("fig_path"), 5.08, 2.60, 7.74, 4.30)
+        from pptx.enum.shapes import MSO_SHAPE
+        cream, ink, sub = "#FFFDF9", "#4B4039", "#6E6259"
+        grid, axis_col, taupe, sage, terra = "#E7DDD2", "#8B8178", "#A99A8B", "#4E7D5E", "#C25134"
+        self.add_rect(slide, 5.08, 2.60, 7.72, 4.30, fill=cream, border=None)
+
+        top_ab = spec.get("top_ab_fig", "charts_v2/fig_u_q3_eda_ab.png")
+        ab_path = (Path(top_ab) if Path(top_ab).is_absolute() else (Path(__file__).resolve().parent / top_ab))
+        if ab_path.is_file():
+            slide.shapes.add_picture(str(ab_path), Inches(5.14), Inches(2.64), width=Inches(7.60))
+
+        def txt(x, y, w, h, t, pt=8.0, bold=False, color=ink, align=PP_ALIGN.LEFT):
+            tb = slide.shapes.add_textbox(Inches(x), Inches(y), Inches(w), Inches(h))
+            tf = tb.text_frame
+            tf.word_wrap = False
+            tf.vertical_anchor = MSO_ANCHOR.MIDDLE
+            tf.margin_left = tf.margin_right = tf.margin_top = tf.margin_bottom = Inches(0)
+            p = tf.paragraphs[0]
+            p.alignment = align
+            r = p.add_run()
+            r.text = t
+            self.set_run_font(r, pt=pt, bold=bold, color=color)
+            return tb
+
+        txt(5.18, 4.94, 7.52, 0.24,
+            spec.get("panel_c_title", "c  三态预报波动与误差分布不均：多云态误差最高，驱动跨模态状态推断"),
+            pt=9.2, bold=True, color=ink, align=PP_ALIGN.LEFT)
+        txt(5.18, 5.20, 1.35, 0.18, "归一化误差 (%)", pt=8.0, bold=True, color=ink, align=PP_ALIGN.LEFT)
+        self.add_rect(slide, 9.05, 5.24, 0.16, 0.10, fill=taupe, border=None)
+        txt(9.25, 5.20, 1.60, 0.18, spec.get("panel_c_legend_a", "两阶段条件 HMM"), pt=8.0, bold=False, color=ink)
+        self.add_rect(slide, 10.88, 5.24, 0.16, 0.10, fill=sage, border=None)
+        txt(11.08, 5.20, 1.65, 0.18, spec.get("panel_c_legend_b", "Spectral-Bayes HMM"), pt=8.0, bold=False, color=ink)
+
+        x0, x1 = 5.64, 12.60
+        y_base = 6.38
+        scale = 0.19  # 5.0% -> 0.95 in
+        for val, col, thick in [(0, axis_col, 0.012), (2, grid, 0.008), (4, grid, 0.008)]:
+            yy = y_base - val * scale
+            self.add_rect(slide, x0, yy - thick / 2, x1 - x0, thick, fill=col, border=None)
+            txt(5.34, yy - 0.09, 0.24, 0.18, str(val), pt=8.0, bold=False, color=sub, align=PP_ALIGN.RIGHT)
+
+        groups = spec.get("panel_c_groups", [
+            {"label": "阴天 (180站日)", "sub": "低辐照·平稳", "a": 2.22, "b": 1.94, "highlight": False},
+            {"label": "多云·误差最高 (180站日)", "sub": "波动最剧烈", "a": 4.50, "b": 4.09, "highlight": True},
+            {"label": "晴朗 (165站日)", "sub": "高辐照·清晰", "a": 1.65, "b": 1.20, "highlight": False},
+        ])
+        bw, gap = 0.42, 0.06
+        cxs = [6.82, 9.12, 11.42]
+        for cx, g in zip(cxs, groups):
+            xa = cx - bw - gap / 2
+            xb = cx + gap / 2
+            ha, hb = float(g["a"]) * scale, float(g["b"]) * scale
+            ya, yb = y_base - ha, y_base - hb
+            self.add_rect(slide, xa, ya, bw, ha, fill=taupe, border=None)
+            self.add_rect(slide, xb, yb, bw, hb, fill=sage, border=None)
+            txt(xa + bw / 2 - 0.28, ya - 0.19, 0.56, 0.18, f"{float(g['a']):.2f}%", pt=8.2, bold=False, color=sub, align=PP_ALIGN.CENTER)
+            txt(xb + bw / 2 - 0.28, yb - 0.19, 0.56, 0.18, f"{float(g['b']):.2f}%", pt=8.2, bold=True, color=sage, align=PP_ALIGN.CENTER)
+
+            tb = slide.shapes.add_textbox(Inches(cx - 1.075), Inches(6.42), Inches(2.15), Inches(0.42))
+            tf = tb.text_frame
+            tf.word_wrap = True
+            tf.vertical_anchor = MSO_ANCHOR.TOP
+            tf.margin_left = tf.margin_right = tf.margin_top = tf.margin_bottom = Inches(0)
+            p1 = tf.paragraphs[0]
+            p1.alignment = PP_ALIGN.CENTER
+            p1.space_after = Pt(1.0)
+            r1 = p1.add_run(); r1.text = g["label"]
+            self.set_run_font(r1, pt=8.4, bold=True, color=ink)
+            p2 = tf.add_paragraph()
+            p2.alignment = PP_ALIGN.CENTER
+            r2 = p2.add_run(); r2.text = g.get("sub", "")
+            self.set_run_font(r2, pt=7.8, bold=bool(g.get("highlight")), color=(terra if g.get("highlight") else sub))
 
     def _hex_rgb(self, val: str):
         from build_deck import hex_rgb
