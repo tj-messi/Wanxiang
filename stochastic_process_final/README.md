@@ -99,6 +99,7 @@ python -X utf8 q1_q2_pvod\run_q2_v3_2x3.py
 python q3_hmm\eda_stochastic.py
 python q3_hmm\run_experiments.py
 python -X utf8 q3_hmm\eval_q2_transfer.py
+python -X utf8 q3_hmm\eval_q3_spectral_bayes.py
 python q3_hmm\verify_solution.py --step 2a
 python q3_hmm\verify_solution.py --step 2b-default
 python q3_hmm\verify_solution.py --step 2b-single
@@ -111,6 +112,7 @@ python -X utf8 report\build_report.py
 python -X utf8 slides\make_chart_q1_data.py
 python -X utf8 slides\make_charts_mas.py
 python -X utf8 slides\make_charts_warm_deck.py
+python -X utf8 slides\make_q3_spectral_charts.py
 python -X utf8 slides\build_deck_with_toc.py slides\deck_spec.json -o "slides\随机过程期末汇报.pptx" --theme tongji_academic
 python -X utf8 slides\render_pptx_wps.py "slides\随机过程期末汇报.pptx" --outdir "slides\preview_slides_v19" --dpi 150 --keep-pdf --engine wps
 ```

@@ -17,7 +17,7 @@
 ## 主要文件
 
 - **实验报告**：[随机过程期末作业报告.pdf](stochastic_process_final/report/随机过程期末作业报告.pdf) · [DOCX 源文件](stochastic_process_final/report/随机过程期末作业报告.docx)
-- **汇报 PPT（18 页）**：[随机过程期末汇报.pptx](stochastic_process_final/slides/随机过程期末汇报.pptx)
+- **汇报 PPT（17 页）**：[随机过程期末汇报.pptx](stochastic_process_final/slides/随机过程期末汇报.pptx)
 - **汇报讲稿**：[口语化讲稿](stochastic_process_final/slides/speech_8min_oral.md) · [术语解释讲稿](stochastic_process_final/slides/speech_8min_glossary_guide.md)
 - **第三题代码**：[solution.py](stochastic_process_final/Wanxiang_PV_Student/solution.py)
 - **详细复现说明**：[stochastic_process_final/README.md](stochastic_process_final/README.md)
@@ -41,21 +41,25 @@
    - **双典型大误差剖析与适用条件**：`2019-06-07` 骤晴日（预报准确），6d 中窗下 `RidgeNWP` 较纯历史 `0.470` 直降 **`62.4%`** 至 `0.177`；而 `2019-06-06` NWP 预报低估辐照 `2,117` 时，纯历史 `6d/14d`（`0.391–0.478`）反而胜过 `NWP`（`0.610–0.645`），直接引出第三题三态 HMM 历史状态纠偏。
    - **复现脚本**：`q1_q2_pvod/nwp_workflow_models.py` + `q1_q2_pvod/run_q2_v3_2x3.py`（结果表位于 `q1_q2_pvod/tables/q2_v3/`）。
 
-3. **第三题：TimeXer-HMM 跨模态联合预测自主研究**  
-   - **研究问题与假设**：已知次日气象预报和前 7 天观测时，参数未知的隐马尔可夫模型（HMM）能否进行**跨模态联合预测**？**假设 H1**：端到端跨模态联合预测优于“先预测天气标量、再代入物理公式”的两阶段条件预测（`2.7651%`）与官方基线（`3.2488%`）；**假设 H2**：隐状态条件门控交互为核心有效机制，优于无门控拼接及粗暴将原始功率塞入 HMM 发射。
-   - **模型设计与文献借鉴**：主借鉴 **Wang et al. (2024), *TimeXer*（NeurIPS 2024）** 的“全局内生令牌 × 外生多尺度片元交互”范式，辅助借鉴 **Perez et al. (2018), *FiLM*（AAAI 2018）** 条件门控、Rabiner (1989) HMM 及 Koenker & Bassett (1978) L1 中位数回归。本组独立完成解析化迁移：左侧三态共享 HMM 输出全局隐状态令牌 `(w_d, k_med, skew, H)`，右侧构造 10 维季节不变外生片元（`MA5/13/25`、云团波动、晨午昏几何基、不确定性项），经 40 维分层 FiLM 门控在功率空间用 Charbonnier 光滑 L1（`eps=2e-4, L2=1e-3`）+ L-BFGS-B 解析梯度端到端解码，取消原启发式 `α` 网格。
-   - **滚动验证、消融与失败案例**：在 1–11 月（333 天）按时间做 7 折扩窗验证（175 天），**`TimeXer-HMM`** 主验证 **`2.7443%`**（白天 `5.2167%`、B1 `2.8315%`、B2 `2.3637%`），四项指标全部第一；较官方岭回归基线（`3.2488%`）净降 **`0.5045 pp`（−15.5%）**，较两阶段条件 HMM（`2.7651%`）净降 **`0.0208 pp`**（7 日块自助法 95% CI `[−0.0387, −0.0041]`，**6/7 折胜出**），较第二题直搬 `RidgeNWP / LGBMNWP`（`3.3399% / 3.3815%`）显著更优，**H1 获支持**。消融证实：去门控拼接仅降 `0.0052 pp` 且跨 0 不显著，而本文相对无门控拼接净降 **`0.0155 pp`**（CI `[−0.0305, −0.0005]`，6/7 折胜）；失败案例“原始功率直接入 HMM 发射”恶化至 `2.7844%`（7/7 折全输），“含温与滞后功率”过拟合大站 C 站至 `2.7688%`，4 态 HMM（`2.7859%`）与连续卡尔曼滤波（`2.9983%`）均落后，**H2 获支持**。机理拆分显示增益集中于波动最剧烈的**多云态**（`4.0287% → 3.9848%`，**−0.0439 pp**），正午 12–14 时低估偏置收窄 **25.6%**（`−1.48% → −1.10%`）。
-   - **接口实现与本地自测**：严格按学生包 `README.md` 实现 `solution.py`（全部盲测样本共用同一套算法，未改 `run.py`）；F5 B2（267 例）逐点最大差 `1.28×10⁻¹⁰ MW`，防未来泄漏与乱序还原严格 `0.0 MW`，夜间/越界/单调违背 `0/0/0`；单线程全年 365 天拟合 + 36 次预测仅 **`4.09 s`**（提速 **2.7 倍**）。12 月 4 天 12 例本地自测 **`1.9959%`**（较 `SeasonalNaive` `2.4727%` 降 **`19.3%`**，其中 A 站 `1.3729%`；主要正偏在 `12-07` B/C 站，样本少不代表完整冬季盲测）。
+3. **第三题：Spectral-Bayes HMM + Masked-OU Wiener 原创预测模型**  
+   - **算法与独立实现**：在 `stochastic_process_final/Wanxiang_PV_Student/solution.py` 中从零原创实现单文件纯 CPU 模型 `SpectralBayes_HMM_OUWiener`（仅依赖 `numpy`、`pandas`、`scipy`、`scikit-learn`，不引用任何其他小组作业代码），包含四阶段改造：
+     1. **非对称分位数晴空包络**：滚动 29 天 98.5% 分位初始化 + 高辐照日非对称 pinball 拟合季节昼长与晴空峰值；
+     2. **频谱-温光耦合 Bayes 因子融合 3 态 HMM**：在 Empirical Bayes 收缩的逐站转移矩阵与因果前向滤波基础上，提取 31 维气象/频谱耦合特征（含 4 频带 FFT 能量、多尺度差分粗糙度、昼夜温差与日内温光斜率/R²），融合二次多项式逻辑回归与 3 种子 MLP 后验似然比 `P(S|F)/P(S)` 执行贝叶斯更新；
+     3. **昼间掩码 OU/Wiener 多尺度平滑与状态条件校准**：仅在有效日照时隙上施加指数核（`ρ ∈ {0.60, 0.85, 0.94}`）平滑，并配合状态条件逐时隙温度偏差回归；
+     4. **功率空间精确高斯混合中位数解码**：5 点 Gauss-Hermite 数值积分纳入乘性噪声，反解三参数热-光响应二次方程并向量化二分求 L1 最优中位数，夜间严格置零。
+   - **1–11 月滚动验证与消融（`FOLD_STARTS=[109,141,173,205,237,269,301]`，175 天 × 3 站 = 525 站日）**：整体 nMAE **`2.3973%`**（白天 `4.5570%`、B1 短窗 `2.4246%`、B2 长窗 `1.9735%`、正午 12–14 时低估由 `−1.48%` 收窄至 `−0.65%`、样本外隐状态准确率 `91.8%`），**7/7 折全胜**上一版 `TimeXer-HMM`（`2.7442%`，`−0.3470 pp`，95% CI `[−0.4682, −0.2214]`）、两阶段条件 HMM（`2.7651%`，`−0.3678 pp`）与官方岭回归基线（`3.2488%`）。核心消融 `Abl_LinearNoFFT`（去除频谱 FFT 与非线性 Bayes 因子）恶化至 `2.5058%`（`−0.1086 pp`，6/7 折胜，CI 严格 `< 0`）。
+   - **接口自测与工程校验**：未改动原版 `run.py`，在 12 月 12 例公开开发切分上输出 `SeasonalNaive = 2.4727%`、**`solution = 1.3842%`**（较朴素基线降 `44.0%`，较上一版 `TimeXer-HMM 1.9959%` 降 `0.6117 pp` / `−30.6%`；仅作开发自测参考，不等同教师端盲测）。全年 365 天拟合 + 36 例模拟盲测耗时 **`3.50 s`**，可 pickle 序列化，10 项边界/乱序/防泄漏/回退测试全部通过（负值 `0`、超容量 `0`、夜间严格 `0.0`）。
+   - **同步说明**：`slides/` 已同步更新至 17 页 `Spectral-Bayes HMM` 汇报；`report/` 暂保留上一版 `TimeXer-HMM` 完整研究文档作为归档记录。
 
 ## 目录结构
 
 | 路径 | 说明 |
 |---|---|
-| `stochastic_process_final/Wanxiang_PV_Student/` | 课程原版入口 `run.py` 与第三题定稿 `solution.py`（TimeXer-HMM） |
+| `stochastic_process_final/Wanxiang_PV_Student/` | 课程原版入口 `run.py`、依赖文件 `requirements.txt` 与第三题定稿 `solution.py`（Spectral-Bayes HMM + Masked-OU Wiener） |
 | `stochastic_process_final/q1_q2_pvod/` | 第一、二题复现脚本、分组与误差分析结果 |
-| `stochastic_process_final/q3_hmm/` | 第三题实验脚本（含 `exp_q3_joint_timexer.py`）、统计结果（JSON/CSV）与验证代码 |
+| `stochastic_process_final/q3_hmm/` | 第三题完整实验与评估脚本（含 `eval_q3_spectral_bayes.py`、`exp_q3_joint_timexer.py`）、统计结果（JSON/CSV）与验证代码 |
 | `stochastic_process_final/report/` | 11 页实验报告源码、DOCX 与 PDF |
-| `stochastic_process_final/slides/` | **18 页大字号 PPTX**、PDF 同风格英文 Pipeline 图、构建脚本及两份讲稿 |
+| `stochastic_process_final/slides/` | **17 页大字号 PPTX**、4 张 Q3 新版科研配图、构建脚本及两份讲稿 |
 | `stochastic_process_final/figures/` | 报告配图（PNG / PDF） |
 
 ## 运行方式
@@ -71,5 +75,5 @@ python run.py
 
 ```text
 SeasonalNaive validation nMAE = 2.4727%
-solution validation nMAE = 1.9959%
+solution validation nMAE = 1.3842%
 ```
