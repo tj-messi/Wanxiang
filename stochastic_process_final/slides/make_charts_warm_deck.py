@@ -606,9 +606,145 @@ def make_p14_alpha_drift() -> None:
     _save(fig, "fig_u_q3_alpha_drift.png")
 
 
+def make_q2_models_pipeline() -> None:
+    """P08 (7.85 x 5.56 in): Detailed 5-model architecture & unified feature Pipeline (warm cream zero-blue)."""
+    fig = plt.figure(figsize=(7.85, 5.56), facecolor=CREAM)
+    ax = fig.add_axes([0.0, 0.0, 1.0, 1.0], facecolor=CREAM)
+    ax.set_xlim(0, 100); ax.set_ylim(0, 100); ax.axis("off")
+
+    # Header + 3 legend chips
+    ax.text(2.4, 96.1, "第二题：五种预测模型原理与统一 Pipeline",
+            ha="left", va="center", fontsize=10.6, fontweight="bold", color=INK)
+    legends = [
+        (54.8, "纯历史 3 法", lambda cx, cy: icon_gear(ax, cx, cy, s=1.02, color=CARAMEL, fill=CARAMEL_CHIP)),
+        (70.5, "天气融合 2 法", lambda cx, cy: icon_sun(ax, cx, cy, s=0.98, color=SAGE)),
+        (87.0, "同窗防泄漏", lambda cx, cy: icon_lock(ax, cx, cy, s=0.95, color=PLUM, fill=PLUM_CHIP)),
+    ]
+    for lx, lbl, dfn in legends:
+        w_chip = 13.8 if len(lbl) > 5 else 12.6
+        ax.add_patch(FancyBboxPatch((lx - 2.0, 94.0), w_chip, 4.1,
+                                    boxstyle="round,pad=0,rounding_size=1.2",
+                                    fc=TOP_BG, ec=BORDER_WARM, lw=0.85, zorder=2))
+        dfn(lx, 96.05)
+        ax.text(lx + 1.65, 96.05, lbl, ha="left", va="center", fontsize=5.75, color=INK, fontweight="bold", zorder=3)
+
+    # Layer 0: Top Inputs (y=77.8..91.2)
+    shadow_rbox(ax, 2.4, 77.8, 95.2, 13.4, fc=TOP_BG, ec=BORDER_WARM, lw=1.15, r=1.8)
+    pill_badge(ax, 4.4, 88.9, 25.0, 4.0, "① 统一因果输入（预测起点 t）", ec=ESPRESSO, fc="white", fs=7.25)
+    ax.text(95.4, 88.9, "严禁读取未来实测功率与 lmd_*", ha="right", va="center", fontsize=5.75, fontweight="bold", color=TERRA)
+
+    # Left input card: history power slice
+    shadow_rbox(ax, 4.8, 79.8, 43.8, 7.6, fc="white", ec=CARAMEL, lw=1.0, r=1.2, shadow_dx=0.16, shadow_dy=-0.2)
+    icon_doc(ax, 8.2, 83.6, s=1.05, color=CARAMEL, fill=CARAMEL_CHIP)
+    ax.text(28.2, 85.1, "历史功率切片  y[t−D·96+1 : t]", ha="center", va="center", fontsize=6.6, fontweight="bold", color=INK)
+    ax.text(28.2, 81.9, "严格截断至 D ∈ {3, 6, 14} 天（288 / 576 / 1,344 步）", ha="center", va="center", fontsize=5.45, color=SUB)
+
+    # Right input card: known-future NWP
+    shadow_rbox(ax, 51.4, 79.8, 43.8, 7.6, fc="white", ec=SAGE, lw=1.0, r=1.2, shadow_dx=0.16, shadow_dy=-0.2)
+    icon_cloud(ax, 54.8, 83.6, s=1.05, color=SAGE, fill=SAGE_CHIP)
+    ax.text(74.8, 85.1, "次日 7 列 NWP 气象预报", ha="center", va="center", fontsize=6.6, fontweight="bold", color=SAGE)
+    ax.text(74.8, 81.9, "总/直辐照、温湿风速风向气压（纯历史分支严格屏蔽）", ha="center", va="center", fontsize=5.35, color=SUB)
+
+    _arrow(ax, 50.0, 77.5, 50.0, 74.0, CARAMEL, 1.35)
+    # Orthogonal right-margin bypass arrow for NWP -> Branch B (never crosses Branch A!)
+    ax.plot([95.2, 98.6, 98.6], [83.6, 83.6, 37.1], color=SAGE, lw=1.4, ls="-", zorder=6)
+    _arrow(ax, 98.6, 37.1, 95.5, 37.1, SAGE, 1.4, zorder=6)
+
+    # Branch A: 3 Pure-History Models (y=46.6..73.6)
+    shadow_rbox(ax, 2.4, 46.6, 95.2, 27.0, fc=CARAMEL_BG, ec=CARAMEL, lw=1.25, r=1.9)
+    pill_badge(ax, 4.4, 71.3, 39.2, 4.1, "② 分支 A：三种纯历史模型（零未来天气）", ec=CARAMEL, fc="white", fs=7.35)
+    ax.text(95.4, 71.3, "仅利用历史功率 y 预测次日 96 步", ha="right", va="center", fontsize=5.75, fontweight="bold", color=CARAMEL)
+
+    # Shared 20-dim feature bar (feeds M1 & M3; M2 takes raw D×96)
+    ax.add_patch(FancyBboxPatch((4.8, 64.2), 60.4, 5.2, boxstyle="round,pad=0,rounding_size=1.0",
+                                fc="white", ec=CARAMEL, lw=0.9))
+    ax.text(35.0, 67.6, "20 维纯历史特征（M1 & M3 共享）", ha="center", va="center", fontsize=6.0, fontweight="bold", color=CARAMEL)
+    ax.text(35.0, 65.5, "近 1–3 日滞后 + D 天同刻统计/趋势 + 昼夜/季节谐波 + 步长 lead", ha="center", va="center", fontsize=5.0, color=SUB)
+
+    ax.add_patch(FancyBboxPatch((67.2, 64.2), 28.0, 5.2, boxstyle="round,pad=0,rounding_size=1.0",
+                                fc=TAUPE_LIGHT, ec=TAUPE, lw=0.9))
+    ax.text(81.2, 67.6, "原始时序窗口（M2 直读）", ha="center", va="center", fontsize=6.0, fontweight="bold", color=INK)
+    ax.text(81.2, 65.5, "直接传入最近 D×96 功率序列", ha="center", va="center", fontsize=5.05, color=SUB)
+
+    _arrow(ax, 19.2, 63.9, 19.2, 61.5, CARAMEL, 1.15)
+    _arrow(ax, 50.0, 63.9, 50.0, 61.5, TERRA, 1.15)
+    _arrow(ax, 81.2, 63.9, 81.2, 61.5, TAUPE, 1.15)
+
+    # 3 Pure-history model cards (left-to-right: M1 RidgeHist, M3 LGBMHist, M2 Theta so arrows stay vertical!)
+    pure_cards = [
+        (4.8, 28.6, "M1 · RidgeHist", "StandardScaler + L2 岭回归",
+         "3 折扩窗 CV 调 α ∈ {0.1..500}", "裁剪 ≥0 · 小窗 3d 纯历史最稳", CARAMEL, CARAMEL_CHIP),
+        (35.7, 28.6, "M3 · LGBMHist", "220 棵 L1 梯度提升树",
+         "3 折 CV 调叶数 / 学习率 / 最小叶", "裁剪 ≥0 · 6d 最优，14d U 型退化", TERRA, TERRA_BG),
+        (66.6, 28.6, "M2 · Theta", "96 步加性季节分解 + 平滑",
+         "statsforecast 经典状态外推", "保留原值记负值 · 14d 纯历史冠军", SUB, TAUPE_LIGHT),
+    ]
+    for cx, cw, title, line1, line2, chip, ec, cfc in pure_cards:
+        shadow_rbox(ax, cx, 49.0, cw, 12.2, fc="white", ec=ec, lw=1.05, r=1.25, shadow_dx=0.18, shadow_dy=-0.2)
+        ax.text(cx + cw / 2, 58.9, title, ha="center", va="center", fontsize=7.0, fontweight="bold", color=INK)
+        ax.text(cx + cw / 2, 55.9, line1, ha="center", va="center", fontsize=5.55, color=ec, fontweight="bold")
+        ax.text(cx + cw / 2, 53.5, line2, ha="center", va="center", fontsize=5.05, color=SUB)
+        ax.add_patch(FancyBboxPatch((cx + 1.8, 49.9), cw - 3.6, 2.5, boxstyle="round,pad=0,rounding_size=0.65", fc=cfc, ec="none"))
+        ax.text(cx + cw / 2, 51.15, chip, ha="center", va="center", fontsize=4.85, fontweight="bold", color=INK)
+
+    # Branch B: 2 Weather-Aware NWP Models (y=17.4..44.2)
+    shadow_rbox(ax, 2.4, 17.4, 95.2, 26.8, fc=SAGE_BG, ec=SAGE, lw=1.3, r=1.9)
+    pill_badge(ax, 4.4, 41.9, 43.2, 4.1, "③ 分支 B：两种天气融合模型（严格因果 NWP）", ec=SAGE, fc="white", fs=7.35)
+    ax.text(95.4, 41.9, "融合历史功率与次日预报，零未来实测", ha="right", va="center", fontsize=5.75, fontweight="bold", color=SAGE)
+
+    # Shared 34-dim feature fusion bar
+    ax.add_patch(FancyBboxPatch((4.8, 34.4), 90.4, 5.5, boxstyle="round,pad=0,rounding_size=1.0",
+                                fc="white", ec=SAGE, lw=0.95))
+    ax.text(50.0, 38.05, "34 维因果融合特征向量（两模型共享）", ha="center", va="center", fontsize=6.1, fontweight="bold", color=SAGE)
+    ax.text(50.0, 35.8, "20 维 D 天历史特征  +  7 列次日 NWP  +  当日 NWP 均值/最大/波动  +  D 天历史效率校准（4 项）",
+            ha="center", va="center", fontsize=5.15, color=INK)
+
+    _arrow(ax, 27.0, 34.1, 27.0, 31.6, SAGE, 1.2)
+    _arrow(ax, 73.0, 34.1, 73.0, 31.6, PLUM, 1.2)
+
+    nwp_cards = [
+        (4.8, 43.8, "M4 · RidgeNWP（全场六格冠军 ★）", "StandardScaler + L2 岭回归（稳健线性映射）",
+         "训练集内 3 折 CV 自动调 α ∈ {0.1, 1, 10, 100, 500}", "裁剪 ≥0 · 6d 拐点 · 14d 剧烈降 22.8%", SAGE, SAGE_CHIP),
+        (51.4, 43.8, "M5 · LGBMNWP（非线性树融合）", "220 棵 L1 梯度提升树（直接优化 MAE 损失）",
+         "训练集内 3 折 CV 自动调 num_leaves / lr / min_child", "裁剪 ≥0 · 大窗 14d 紧随冠军 (0.166 / 0.320)", PLUM, PLUM_CHIP),
+    ]
+    for cx, cw, title, line1, line2, chip, ec, cfc in nwp_cards:
+        shadow_rbox(ax, cx, 19.6, cw, 11.7, fc="white", ec=ec, lw=1.1, r=1.25, shadow_dx=0.18, shadow_dy=-0.2)
+        ax.text(cx + cw / 2, 29.0, title, ha="center", va="center", fontsize=6.9, fontweight="bold", color=ec)
+        ax.text(cx + cw / 2, 26.2, line1, ha="center", va="center", fontsize=5.5, color=INK, fontweight="bold")
+        ax.text(cx + cw / 2, 23.9, line2, ha="center", va="center", fontsize=5.0, color=SUB)
+        ax.add_patch(FancyBboxPatch((cx + 3.0, 20.5), cw - 6.0, 2.4, boxstyle="round,pad=0,rounding_size=0.65", fc=cfc, ec="none"))
+        ax.text(cx + cw / 2, 21.7, chip, ha="center", va="center", fontsize=5.0, fontweight="bold", color=INK)
+
+    # Tiny label beside right bypass arrow
+    ax.text(98.6, 61.0, "仅注入分支B", ha="center", va="center", rotation=90, fontsize=4.8,
+            color=SAGE, fontweight="bold", zorder=8, bbox=dict(boxstyle="round,pad=0.22", fc=CREAM, ec="none"))
+
+    # Tiny connecting arrows from both branches to bottom output bar
+    _arrow(ax, 50.0, 17.1, 50.0, 13.7, ESPRESSO, 1.35)
+
+    # Bottom Output Strip (y=3.4..13.2)
+    shadow_rbox(ax, 2.4, 3.4, 95.2, 9.8, fc=PLUM_BG, ec=PLUM, lw=1.25, r=1.8)
+    pill_badge(ax, 4.4, 10.9, 34.0, 3.9, "④ 统一 Agentic Workflow 输出", ec=PLUM, fc="white", fs=7.2)
+    steps_bot = [
+        (5.4, 28.0, "1. 训练集内调参", "仅在 9,481 点内 3 折 CV", CARAMEL_CHIP, CARAMEL),
+        (36.0, 28.0, "2. 测试权重冻结", "滚动 32 窗仅滑入新历史", SAGE_CHIP, SAGE),
+        (66.6, 28.0, "3. 30 格误差矩阵", "5 方法 × 2×3 场景 MAE/RMSE", PLUM_CHIP, PLUM),
+    ]
+    for sx, sw, st, sb, sfc, sec in steps_bot:
+        ax.add_patch(FancyBboxPatch((sx, 4.9), sw, 4.8, boxstyle="round,pad=0,rounding_size=0.9", fc=sfc, ec=sec, lw=0.85))
+        ax.text(sx + sw / 2, 8.15, st, ha="center", va="center", fontsize=6.1, fontweight="bold", color=INK)
+        ax.text(sx + sw / 2, 6.05, sb, ha="center", va="center", fontsize=5.0, color=SUB)
+    _arrow(ax, 33.7, 7.3, 35.7, 7.3, SUB, 1.1)
+    _arrow(ax, 64.3, 7.3, 66.3, 7.3, SUB, 1.1)
+
+    _save(fig, "fig_u_q2_models_pipeline.png")
+
+
 if __name__ == "__main__":
     make_p5_q1_curve()
     make_q2_pipeline()
+    make_q2_models_pipeline()
     make_p8_maxerr()
     make_p8_strat()
     make_q3_eda()
@@ -616,4 +752,4 @@ if __name__ == "__main__":
     make_q3_counter_ceiling()
     make_p14_trans()
     make_p14_alpha_drift()
-    print("OK: generated 9 unified warm cream (zero-blue) 300 DPI charts")
+    print("OK: generated 10 unified warm cream (zero-blue) 300 DPI charts")

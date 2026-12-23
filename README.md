@@ -17,7 +17,7 @@
 ## 主要文件
 
 - **实验报告**：[随机过程期末作业报告.pdf](stochastic_process_final/report/随机过程期末作业报告.pdf) · [DOCX 源文件](stochastic_process_final/report/随机过程期末作业报告.docx)
-- **汇报 PPT（17 页）**：[随机过程期末汇报.pptx](stochastic_process_final/slides/随机过程期末汇报.pptx)
+- **汇报 PPT（18 页）**：[随机过程期末汇报.pptx](stochastic_process_final/slides/随机过程期末汇报.pptx)
 - **汇报讲稿**：[口语化讲稿](stochastic_process_final/slides/speech_8min_oral.md) · [术语解释讲稿](stochastic_process_final/slides/speech_8min_glossary_guide.md)
 - **第三题代码**：[solution.py](stochastic_process_final/Wanxiang_PV_Student/solution.py)
 - **详细复现说明**：[stochastic_process_final/README.md](stochastic_process_final/README.md)

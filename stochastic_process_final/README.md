@@ -12,7 +12,7 @@
 | 项文涛 | 2251928 | 部分实验结果与展示可视化 |
 | 程嘉豪 | 2553573 | 部分代码复核、实验结果与文档 Review |
 
-[实验报告 PDF](report/随机过程期末作业报告.pdf) · [DOCX 源文件](report/随机过程期末作业报告.docx) · [课堂汇报 PPTX（17 页）](slides/随机过程期末汇报.pptx) · [第三题定稿代码](Wanxiang_PV_Student/solution.py)
+[实验报告 PDF](report/随机过程期末作业报告.pdf) · [DOCX 源文件](report/随机过程期末作业报告.docx) · [课堂汇报 PPTX（18 页）](slides/随机过程期末汇报.pptx) · [第三题定稿代码](Wanxiang_PV_Student/solution.py)
 
 ## 第一题 Agentic Workflow 滚动评测机制与复现参数
 
@@ -64,7 +64,7 @@ uv run python examples/pvod_models_pipeline.py dataset/PVOD/station00.csv --mode
 | `q3_hmm/` | 第三题完整实验脚本、统计结果 JSON/CSV、健康检查与画图脚本 |
 | `figures/` | 实验报告配图（PNG / PDF） |
 | `report/` | 11 页同济模板实验报告源码、DOCX 与 PDF |
-| `slides/` | 17 页汇报 PPTX、10 张配图、构建脚本及口语/术语解释讲稿 |
+| `slides/` | 18 页汇报 PPTX、11 张配图、构建脚本及口语/术语解释讲稿 |
 
 ## 快速运行第三题定稿
 
