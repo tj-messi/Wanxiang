@@ -314,140 +314,185 @@ def make_q3_eda() -> None:
     save_exact(fig, "fig_u_q3_eda.png")
 
 
-# 3. fig_u_q3_model.png (5.45 x 3.86 in)
+# 3. fig_u_q3_model.png (5.45 x 3.86 in) — Cream academic palette (3-state HMM)
 def make_q3_model() -> None:
-    fig = plt.figure(figsize=(5.45, 3.86), facecolor="white")
-    ax = fig.add_axes([0.0, 0.0, 1.0, 1.0])
+    CREAM_BG = "#FFFDF9"
+    TOP_BG = "#FAF5ED"
+    BORDER_WARM = "#D9CEC0"
+    INK = "#2B2D42"
+    INK_SUB = "#5C6370"
+
+    SLATE_EC = "#4A6A94"
+    SLATE_BG = "#F3F6FA"
+    SLATE_CHIP = "#E6EDF5"
+
+    CARAMEL_EC = "#B8733E"
+    CARAMEL_BG = "#FCF6EF"
+    CARAMEL_CHIP = "#F4E6D6"
+
+    SAGE_EC = "#4E7D5E"
+    SAGE_BG = "#F2F7F3"
+    SAGE_CHIP = "#E1ECE4"
+
+    CORAL = "#B8533E"
+
+    fig = plt.figure(figsize=(5.45, 3.86), facecolor=CREAM_BG)
+    ax = fig.add_axes([0.0, 0.0, 1.0, 1.0], facecolor=CREAM_BG)
     ax.set_xlim(0, 100)
     ax.set_ylim(0, 100)
     ax.axis("off")
 
-    def sec_box(x, y, w, h, label, color=NAVY):
-        ax.add_patch(FancyBboxPatch((x, y), w, h, boxstyle="square,pad=0",
-                                    facecolor="#FAFCFE", edgecolor="#CBD5E1", lw=0.75, ls="--"))
-        ax.text(x + 1.4, y + h - 2.3, label, ha="left", va="center",
-                fontsize=6.8, fontweight="bold", color=color,
-                bbox=dict(boxstyle="square,pad=0.18", fc="white", ec="none"))
+    def rbox(x, y, w, h, fc="white", ec=BORDER_WARM, lw=0.9, r=1.7, zorder=1):
+        ax.add_patch(FancyBboxPatch(
+            (x, y), w, h,
+            boxstyle=f"round,pad=0,rounding_size={r}",
+            facecolor=fc, edgecolor=ec, linewidth=lw, zorder=zorder,
+        ))
 
-    def arrow(x1, y1, x2, y2, color="#475569", lw=0.9, rad=0.0):
-        ax.add_patch(FancyArrowPatch((x1, y1), (x2, y2),
-                                     arrowstyle="-|>,head_length=3.5,head_width=2.1",
-                                     connectionstyle=f"arc3,rad={rad}",
-                                     color=color, lw=lw, mutation_scale=1.0))
+    def pill(x, y, w, h, text, ec, fc="white", fs=6.2, zorder=4):
+        ax.add_patch(FancyBboxPatch(
+            (x, y), w, h,
+            boxstyle=f"round,pad=0,rounding_size={h/2}",
+            facecolor=fc, edgecolor=ec, linewidth=1.05, zorder=zorder,
+        ))
+        ax.text(x + w / 2, y + h / 2, text, ha="center", va="center",
+                fontsize=fs, fontweight="bold", color=ec, zorder=zorder + 1)
 
-    ax.text(2.5, 96.3, "第三题核心方案：三态隐马尔可夫生成模型（纯概率 + 物理）",
-            ha="left", va="center", fontsize=8.3, fontweight="bold", color=NAVY)
-    ax.plot([2.5, 97.5], [93.2, 93.2], color=NAVY, lw=1.0)
+    def arrow(x1, y1, x2, y2, color=INK_SUB, lw=0.9, rad=0.0, zorder=5):
+        ax.add_patch(FancyArrowPatch(
+            (x1, y1), (x2, y2),
+            arrowstyle="-|>,head_length=3.2,head_width=1.9",
+            connectionstyle=f"arc3,rad={rad}",
+            color=color, lw=lw, mutation_scale=1.0, zorder=zorder,
+        ))
 
-    # Layer ①
-    sec_box(2.5, 68.0, 95.0, 22.8, "① 因果输入与去周期特征提取（严格屏蔽预测日真实值）", NAVY)
-    ax.add_patch(FancyBboxPatch((4.8, 70.6), 38.0, 15.6, boxstyle="square,pad=0",
-                                facecolor="white", edgecolor="#94A3B8", lw=0.8))
+    # Title
+    ax.text(2.8, 96.2, "第三题核心算法：三态隐马尔可夫生成模型（纯概率 + 物理）",
+            ha="left", va="center", fontsize=8.0, fontweight="bold", color=INK)
+    ax.text(97.2, 96.2, "全样本统一算法",
+            ha="right", va="center", fontsize=5.6, color=INK_SUB,
+            bbox=dict(boxstyle="round,pad=0.22", fc=TOP_BG, ec=BORDER_WARM, lw=0.7))
+
+    # Module ①: Causal input & features (y=67.5..91.2)
+    rbox(2.8, 67.5, 94.4, 23.7, fc=SLATE_BG, ec=SLATE_EC, lw=1.05, r=2.0)
+    pill(5.0, 88.8, 30.5, 4.4, "① 因果输入与去周期特征", ec=SLATE_EC, fc="white", fs=6.2)
+    ax.text(95.0, 88.7, "预测日实测严格屏蔽",
+            ha="right", va="center", fontsize=5.1, fontweight="bold", color=CORAL,
+            bbox=dict(boxstyle="round,pad=0.20", fc="#FAECE8", ec="none"))
+
+    rbox(4.8, 70.0, 38.4, 16.0, fc="white", ec="#BCC9DA", lw=0.85, r=1.4, zorder=2)
     hx = np.linspace(0, 1, 56)
     hy = np.clip(np.sin(np.pi * (hx * 7 % 1)) ** 1.4 * np.repeat([0.9, 0.85, 0.5, 0.3, 0.4, 0.7, 0.8], 8), 0, 1)
-    ax.plot(6.2 + hx * 26.0, 73.2 + hy * 8.4, color=NAVY, lw=0.95)
+    ax.plot(6.4 + hx * 25.8, 72.8 + hy * 8.4, color=SLATE_EC, lw=1.05, zorder=3)
     fx = np.linspace(0, 1, 14)
-    ax.plot(32.5 + fx * 8.8, 73.2 + np.sin(np.pi * fx) ** 1.3 * 0.72 * 8.4, color=AMBER, lw=1.1, ls="--")
-    ax.plot([32.3, 32.3], [72.4, 83.2], color=RED, lw=0.75, ls=":")
-    ax.text(19.2, 84.3, "过去 7 天历史观测", ha="center", va="center", fontsize=5.8, color=NAVY, fontweight="bold")
-    ax.text(36.9, 84.3, "次日预报", ha="center", va="center", fontsize=5.7, color=AMBER, fontweight="bold")
-    ax.text(36.9, 71.8, "实测已屏蔽", ha="center", va="center", fontsize=5.0, color=RED)
-    ax.text(19.2, 71.8, "第 d−7 至 d−1 天", ha="center", va="center", fontsize=5.0, color=MUTED)
+    ax.plot(32.6 + fx * 8.8, 72.8 + np.sin(np.pi * fx) ** 1.3 * 0.72 * 8.4, color=CARAMEL_EC, lw=1.15, ls="--", zorder=3)
+    ax.plot([32.3, 32.3], [72.0, 83.4], color=CORAL, lw=0.8, ls=":", zorder=3)
+    ax.text(19.3, 84.2, "过去 7 天历史观测", ha="center", va="center", fontsize=5.6, color=INK, fontweight="bold", zorder=3)
+    ax.text(37.0, 84.2, "次日预报", ha="center", va="center", fontsize=5.5, color=CARAMEL_EC, fontweight="bold", zorder=3)
+    ax.text(19.3, 71.4, "第 d−7 至 d−1 天", ha="center", va="center", fontsize=4.9, color=INK_SUB, zorder=3)
+    ax.text(37.0, 71.4, "实测不可见", ha="center", va="center", fontsize=4.9, color=CORAL, zorder=3)
 
-    arrow(43.4, 78.4, 48.2, 78.4, NAVY, 0.95)
-    ax.add_patch(FancyBboxPatch((48.8, 70.6), 46.2, 15.6, boxstyle="square,pad=0",
-                                facecolor="white", edgecolor=BLUE, lw=0.9))
-    ax.text(71.9, 83.5, "物理先验与日级特征构建", ha="center", va="center", fontsize=6.6, fontweight="bold", color=BLUE)
-    ax.text(51.2, 79.2, "• 三参数光照-温度物理映射（保持单调性）", ha="left", va="center", fontsize=5.5, color=SLATE)
-    ax.text(51.2, 75.8, "• 除以理论晴空上限，剔除季节与昼夜周期", ha="left", va="center", fontsize=5.5, color=SLATE)
-    ax.text(51.2, 72.4, "• 提取 4 维日特征：实测/预报的均值与波动", ha="left", va="center", fontsize=5.5, color=NAVY, fontweight="bold")
+    arrow(43.8, 78.0, 48.2, 78.0, SLATE_EC, 0.95)
+    rbox(48.8, 70.0, 46.4, 16.0, fc="white", ec=SLATE_EC, lw=0.9, r=1.4, zorder=2)
+    ax.text(72.0, 83.2, "物理映射与日级特征构建", ha="center", va="center", fontsize=6.3, fontweight="bold", color=SLATE_EC, zorder=3)
+    ax.text(51.2, 79.0, "• 三参数光照-温度物理映射（保持单调）", ha="left", va="center", fontsize=5.35, color=INK, zorder=3)
+    ax.text(51.2, 75.6, "• 除以晴空理论上限，剥离季节与昼夜周期", ha="left", va="center", fontsize=5.35, color=INK, zorder=3)
+    ax.text(51.2, 72.2, "• 4 维日特征：实测 / 预报的均值与波动", ha="left", va="center", fontsize=5.35, color=SLATE_EC, fontweight="bold", zorder=3)
 
-    arrow(50.0, 67.8, 50.0, 64.0, NAVY, 1.0)
+    arrow(50.0, 67.3, 50.0, 63.4, CARAMEL_EC, 1.05)
 
-    # Layer ②
-    sec_box(2.5, 31.2, 95.0, 32.5, "② 特征标准化 + 三态隐马尔可夫模型（HMM）前向推断", BLUE)
-    ax.add_patch(FancyBboxPatch((4.8, 33.8), 49.0, 25.0, boxstyle="square,pad=0",
-                                facecolor="white", edgecolor="#94A3B8", lw=0.8))
-    ax.text(29.3, 56.6, "三站共享状态转移矩阵（EM 算法无监督学习）", ha="center", va="center",
-            fontsize=5.8, fontweight="bold", color=NAVY)
+    # Module ②: Standardized 3-state HMM (y=30.0..61.4)
+    rbox(2.8, 30.0, 94.4, 31.4, fc=CARAMEL_BG, ec=CARAMEL_EC, lw=1.05, r=2.0)
+    pill(5.0, 59.1, 34.5, 4.4, "② 标准化三态 HMM 前向推断", ec=CARAMEL_EC, fc="white", fs=6.2)
+    ax.text(95.0, 58.9, "EM 无监督学习 · 共享转移",
+            ha="right", va="center", fontsize=5.1, fontweight="bold", color=CARAMEL_EC,
+            bbox=dict(boxstyle="round,pad=0.20", fc=CARAMEL_CHIP, ec="none"))
+
+    # Left: 3-state transition diagram
+    rbox(4.8, 32.4, 49.0, 24.0, fc="white", ec="#DEC4AA", lw=0.85, r=1.4, zorder=2)
+    ax.text(29.3, 54.3, "三站共享状态转移矩阵（折内 z-score 标准化）", ha="center", va="center",
+            fontsize=5.55, fontweight="bold", color=INK, zorder=3)
     states = [
-        (13.2, 43.2, "阴天", "均值 0.30", "#64748B", "#F1F5F9", "0.756"),
-        (29.3, 43.2, "多云", "均值 0.64", BLUE, BLUE_PALE, "0.646"),
-        (45.4, 43.2, "晴天", "均值 0.91", GREEN, GREEN_PALE, "0.779"),
+        (13.2, 41.6, "阴天", "均值 0.30", "#707D8F", "#F2F4F7", "0.756"),
+        (29.3, 41.6, "多云", "均值 0.64", SLATE_EC, SLATE_CHIP, "0.646"),
+        (45.4, 41.6, "晴天", "均值 0.91", SAGE_EC, SAGE_CHIP, "0.779"),
     ]
     for sx, sy, sname, smu, ec, fc, stay in states:
-        ax.add_patch(Ellipse((sx, sy), 8.6, 11.8, facecolor=fc, edgecolor=ec, lw=1.15))
-        ax.text(sx, sy + 1.3, sname, ha="center", va="center", fontsize=5.9, fontweight="bold", color=NAVY)
-        ax.text(sx, sy - 1.9, smu, ha="center", va="center", fontsize=4.8, color=SLATE)
-        ax.add_patch(FancyArrowPatch((sx - 1.9, sy + 5.5), (sx + 1.9, sy + 5.5),
+        ax.add_patch(Ellipse((sx, sy), 8.6, 11.4, facecolor=fc, edgecolor=ec, lw=1.1, zorder=3))
+        ax.text(sx, sy + 1.3, sname, ha="center", va="center", fontsize=5.8, fontweight="bold", color=INK, zorder=4)
+        ax.text(sx, sy - 1.9, smu, ha="center", va="center", fontsize=4.75, color=INK_SUB, zorder=4)
+        ax.add_patch(FancyArrowPatch((sx - 1.9, sy + 5.3), (sx + 1.9, sy + 5.3),
                                      arrowstyle="-|>,head_length=2.8,head_width=1.8",
-                                     connectionstyle="arc3,rad=-0.85", color=ec, lw=0.85))
-        ax.text(sx, sy + 9.2, stay, ha="center", va="center", fontsize=5.0, fontweight="bold", color=ec)
-    arrow(17.7, 44.6, 24.8, 44.6, "#475569", 0.85, rad=-0.22)
-    ax.text(21.25, 47.4, "0.20", ha="center", va="center", fontsize=4.7, color="#475569")
-    arrow(24.8, 42.2, 17.7, 42.2, "#475569", 0.85, rad=-0.22)
-    ax.text(21.25, 39.4, "0.19", ha="center", va="center", fontsize=4.7, color="#475569")
-    arrow(33.8, 44.6, 40.9, 44.6, "#475569", 0.85, rad=-0.22)
-    ax.text(37.35, 47.4, "0.16", ha="center", va="center", fontsize=4.7, color="#475569")
-    arrow(40.9, 42.2, 33.8, 42.2, "#475569", 0.85, rad=-0.22)
-    ax.text(37.35, 39.4, "0.17", ha="center", va="center", fontsize=4.7, color="#475569")
-    ax.text(29.3, 35.6, "先做折内标准化再正则化 → 防止协方差病态", ha="center", va="center", fontsize=5.2, color=MUTED)
+                                     connectionstyle="arc3,rad=-0.85", color=ec, lw=0.85, zorder=4))
+        ax.text(sx, sy + 9.0, stay, ha="center", va="center", fontsize=4.95, fontweight="bold", color=ec, zorder=4)
+    arrow(17.7, 43.0, 24.8, 43.0, INK_SUB, 0.8, rad=-0.22)
+    ax.text(21.25, 45.7, "0.20", ha="center", va="center", fontsize=4.65, color=INK_SUB)
+    arrow(24.8, 40.6, 17.7, 40.6, INK_SUB, 0.8, rad=-0.22)
+    ax.text(21.25, 37.9, "0.19", ha="center", va="center", fontsize=4.65, color=INK_SUB)
+    arrow(33.8, 43.0, 40.9, 43.0, INK_SUB, 0.8, rad=-0.22)
+    ax.text(37.35, 45.7, "0.16", ha="center", va="center", fontsize=4.65, color=INK_SUB)
+    arrow(40.9, 40.6, 33.8, 40.6, INK_SUB, 0.8, rad=-0.22)
+    ax.text(37.35, 37.9, "0.17", ha="center", va="center", fontsize=4.65, color=INK_SUB)
+    ax.text(29.3, 34.1, "先标准化再正则 → 防止小方差波动特征被压扁", ha="center", va="center", fontsize=4.95, color=INK_SUB, zorder=3)
 
-    arrow(54.3, 46.3, 58.6, 46.3, BLUE, 0.95)
-    ax.add_patch(FancyBboxPatch((59.2, 33.8), 35.8, 25.0, boxstyle="square,pad=0",
-                                facecolor="white", edgecolor="#94A3B8", lw=0.8))
-    ax.text(77.1, 56.6, "前向滤波 + 预报似然 → 后验中位数", ha="center", va="center",
-            fontsize=5.7, fontweight="bold", color=NAVY)
+    arrow(54.3, 44.4, 58.6, 44.4, CARAMEL_EC, 0.95)
+    # Right: Gaussian mixture posterior median
+    rbox(59.2, 32.4, 36.0, 24.0, fc="white", ec=CARAMEL_EC, lw=0.9, r=1.4, zorder=2)
+    ax.text(77.2, 54.3, "7 步前向滤波 + 预报似然 → 中位数", ha="center", va="center",
+            fontsize=5.55, fontweight="bold", color=INK, zorder=3)
     kx = np.linspace(0.05, 1.05, 140)
     g0 = 0.25 * np.exp(-0.5 * ((kx - 0.30) / 0.08) ** 2)
     g1 = 0.48 * np.exp(-0.5 * ((kx - 0.63) / 0.09) ** 2)
     g2 = 0.30 * np.exp(-0.5 * ((kx - 0.91) / 0.06) ** 2)
     gsum = g0 + g1 + g2
-    px = 62.0 + (kx - 0.05) * 30.0
-    ax.fill_between(px, 39.5, 39.5 + gsum * 21.0, color=BLUE_PALE, alpha=0.85)
-    ax.plot(px, 39.5 + g0 * 21.0, color="#64748B", lw=0.7, ls=":")
-    ax.plot(px, 39.5 + g1 * 21.0, color=BLUE, lw=0.7, ls=":")
-    ax.plot(px, 39.5 + g2 * 21.0, color=GREEN, lw=0.7, ls=":")
-    ax.plot(px, 39.5 + gsum * 21.0, color=NAVY, lw=1.2)
-    ax.plot([62.0, 92.5], [39.5, 39.5], color="#64748B", lw=0.75)
-    med_x = 62.0 + (0.66 - 0.05) * 30.0
-    ax.plot([med_x, med_x], [39.5, 52.8], color=RED, lw=1.15, ls="--")
-    ax.text(med_x + 0.8, 52.0, "中位数", ha="left", va="center", fontsize=5.2, color=RED, fontweight="bold")
-    ax.text(77.1, 37.6, "针对 MAE 指标取混合分布中位数", ha="center", va="center", fontsize=5.0, color=SLATE)
-    ax.text(77.1, 35.4, "仅用 7 步因果前向递推，零未来泄漏", ha="center", va="center", fontsize=5.0, color=GREEN, fontweight="bold")
+    px = 62.0 + (kx - 0.05) * 30.2
+    ax.fill_between(px, 38.4, 38.4 + gsum * 19.8, color=CARAMEL_CHIP, alpha=0.80, zorder=3)
+    ax.plot(px, 38.4 + g0 * 19.8, color="#707D8F", lw=0.7, ls=":", zorder=3)
+    ax.plot(px, 38.4 + g1 * 19.8, color=SLATE_EC, lw=0.7, ls=":", zorder=3)
+    ax.plot(px, 38.4 + g2 * 19.8, color=SAGE_EC, lw=0.7, ls=":", zorder=3)
+    ax.plot(px, 38.4 + gsum * 19.8, color=INK, lw=1.15, zorder=4)
+    ax.plot([62.0, 92.6], [38.4, 38.4], color="#9AA2AE", lw=0.75, zorder=3)
+    med_x = 62.0 + (0.66 - 0.05) * 30.2
+    ax.plot([med_x, med_x], [38.4, 51.0], color=CORAL, lw=1.15, ls="--", zorder=5)
+    ax.text(med_x + 0.9, 50.0, "后验中位数", ha="left", va="center", fontsize=4.95, color=CORAL, fontweight="bold", zorder=5)
+    ax.text(77.2, 36.2, "对齐 MAE 指标，取 3 分量混合中位数", ha="center", va="center", fontsize=4.85, color=INK, zorder=3)
+    ax.text(77.2, 34.0, "严格前向递推，不使用未来数据", ha="center", va="center", fontsize=4.85, color=SAGE_EC, fontweight="bold", zorder=3)
 
-    arrow(50.0, 31.0, 50.0, 27.0, GREEN, 1.0)
+    arrow(50.0, 29.8, 50.0, 25.9, SAGE_EC, 1.05)
 
-    # Layer ③
-    sec_box(2.5, 4.0, 95.0, 22.8, "③ 单参数加权平滑与物理约束输出（无需复杂黑箱模型）", GREEN)
-    ax.add_patch(FancyBboxPatch((4.8, 6.6), 34.0, 15.2, boxstyle="square,pad=0",
-                                facecolor="white", edgecolor="#94A3B8", lw=0.8))
+    # Module ③: Single-parameter smoothing & physical output (y=2.2..23.8)
+    rbox(2.8, 2.2, 94.4, 21.6, fc=SAGE_BG, ec=SAGE_EC, lw=1.05, r=2.0)
+    pill(5.0, 21.6, 30.5, 4.4, "③ 单参数平滑与物理输出", ec=SAGE_EC, fc="white", fs=6.2)
+    ax.text(95.0, 21.4, "仅 1 个平滑权重 α",
+            ha="right", va="center", fontsize=5.1, fontweight="bold", color=SAGE_EC,
+            bbox=dict(boxstyle="round,pad=0.20", fc=SAGE_CHIP, ec="none"))
+
+    rbox(4.8, 4.8, 34.2, 14.5, fc="white", ec="#B4CABB", lw=0.85, r=1.4, zorder=2)
     tx = np.linspace(0, 1, 60)
     gs = np.sin(np.pi * tx) ** 1.25 * 0.72
     gl = gs * (1 + 0.22 * np.sin(9 * tx))
     gb = 0.85 * gl + 0.15 * gs
-    ax.plot(6.5 + tx * 30.5, 9.0 + gs * 9.0, color="#94A3B8", lw=0.85, ls="--")
-    ax.plot(6.5 + tx * 30.5, 9.0 + gl * 9.0, color=BLUE, lw=0.85, alpha=0.85)
-    ax.plot(6.5 + tx * 30.5, 9.0 + gb * 9.0, color=GREEN, lw=1.35)
-    ax.text(21.8, 20.1, "α · 比例缩放  +  (1−α) · 平滑曲线", ha="center", va="center",
-            fontsize=5.6, fontweight="bold", color=NAVY)
-    ax.text(21.8, 7.6, "蓝:保留细节  灰虚:平滑  绿:混合输出", ha="center", va="center", fontsize=4.8, color=MUTED)
+    ax.plot(6.5 + tx * 30.6, 7.2 + gs * 8.4, color="#9AA2AE", lw=0.85, ls="--", zorder=3)
+    ax.plot(6.5 + tx * 30.6, 7.2 + gl * 8.4, color=SLATE_EC, lw=0.9, alpha=0.85, zorder=3)
+    ax.plot(6.5 + tx * 30.6, 7.2 + gb * 8.4, color=SAGE_EC, lw=1.35, zorder=4)
+    ax.text(21.9, 17.6, "α · 比例缩放  +  (1−α) · 平滑曲线", ha="center", va="center",
+            fontsize=5.45, fontweight="bold", color=INK, zorder=3)
+    ax.text(21.9, 5.9, "蓝:保留细节  灰虚:平滑  绿:融合输出", ha="center", va="center", fontsize=4.75, color=INK_SUB, zorder=3)
 
-    arrow(39.4, 14.2, 43.8, 14.2, GREEN, 0.95)
-    ax.add_patch(FancyBboxPatch((44.4, 6.6), 24.5, 15.2, boxstyle="square,pad=0",
-                                facecolor="white", edgecolor=GREEN, lw=0.9))
-    ax.text(56.65, 17.8, "物理公式转换", ha="center", va="center", fontsize=6.3, fontweight="bold", color=GREEN)
-    ax.text(56.65, 13.4, "结合预报温度映射为功率", ha="center", va="center", fontsize=5.2, color=SLATE)
-    ax.text(56.65, 9.6, "仅使用已知天气预报", ha="center", va="center", fontsize=4.9, color=MUTED)
+    arrow(39.6, 12.0, 43.8, 12.0, SAGE_EC, 0.95)
+    rbox(44.4, 4.8, 24.4, 14.5, fc="white", ec=SAGE_EC, lw=0.9, r=1.4, zorder=2)
+    ax.text(56.6, 15.8, "物理公式转换", ha="center", va="center", fontsize=6.1, fontweight="bold", color=SAGE_EC, zorder=3)
+    ax.text(56.6, 11.4, "结合预报温度映射为功率", ha="center", va="center", fontsize=5.1, color=INK, zorder=3)
+    ax.text(56.6, 7.8, "仅使用已知天气预报", ha="center", va="center", fontsize=4.85, color=INK_SUB, zorder=3)
 
-    arrow(69.5, 14.2, 73.9, 14.2, GREEN, 0.95)
-    ax.add_patch(FancyBboxPatch((74.5, 6.6), 20.5, 15.2, boxstyle="square,pad=0",
-                                facecolor=GREEN_PALE, edgecolor=GREEN, lw=1.0))
-    ax.text(84.75, 17.8, "输出 96 点", ha="center", va="center", fontsize=6.4, fontweight="bold", color=GREEN)
-    ax.text(84.75, 13.4, "限制在 [0, 装机容量]", ha="center", va="center", fontsize=5.1, color=NAVY)
-    ax.text(84.75, 9.6, "夜间强制输出 0", ha="center", va="center", fontsize=5.2, color=GREEN, fontweight="bold")
+    arrow(69.4, 12.0, 73.6, 12.0, SAGE_EC, 0.95)
+    rbox(74.2, 4.8, 21.0, 14.5, fc=SAGE_CHIP, ec=SAGE_EC, lw=1.0, r=1.4, zorder=2)
+    ax.text(84.7, 15.8, "输出 96 点", ha="center", va="center", fontsize=6.2, fontweight="bold", color=SAGE_EC, zorder=3)
+    ax.text(84.7, 11.4, "限制在 [0, 装机容量]", ha="center", va="center", fontsize=5.0, color=INK, zorder=3)
+    ax.text(84.7, 7.8, "夜间强制输出 0", ha="center", va="center", fontsize=5.1, color=SAGE_EC, fontweight="bold", zorder=3)
 
-    save_exact(fig, "fig_u_q3_model.png")
+    fig.savefig(OUT / "fig_u_q3_model.png", dpi=300, facecolor=CREAM_BG, bbox_inches=None, pad_inches=0)
+    plt.close(fig)
 
 
 # 4. fig_u_q3_ablation_forest.png (7.10 x 2.34 in)
