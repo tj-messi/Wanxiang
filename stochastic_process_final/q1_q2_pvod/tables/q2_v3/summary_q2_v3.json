@@ -1,0 +1,351 @@
+{
+  "train_peak": 5.125781,
+  "weather_threshold": 709.28,
+  "horizon_steps": 96,
+  "context_days": [
+    3,
+    6,
+    14
+  ],
+  "models": [
+    "RidgeHist",
+    "Theta",
+    "LGBMHist",
+    "RidgeNWP",
+    "LGBMNWP"
+  ],
+  "pure_models": [
+    "RidgeHist",
+    "Theta",
+    "LGBMHist"
+  ],
+  "nwp_models": [
+    "RidgeNWP",
+    "LGBMNWP"
+  ],
+  "wanxiang_val": {
+    "3d": [
+      {
+        "model": "RidgeHist",
+        "weight_policy": "frozen",
+        "n_origins": 32,
+        "n_predictions": 3072,
+        "mae": 0.581511192632662,
+        "rmse": 0.8777147798987579,
+        "mean_mase": 2.280800896238124
+      },
+      {
+        "model": "Theta",
+        "weight_policy": "frozen",
+        "n_origins": 32,
+        "n_predictions": 3072,
+        "mae": 1.0747929713074293,
+        "rmse": 1.7921680263104354,
+        "mean_mase": 4.059693342293153
+      },
+      {
+        "model": "LGBMHist",
+        "weight_policy": "frozen",
+        "n_origins": 32,
+        "n_predictions": 3072,
+        "mae": 0.5562726975073571,
+        "rmse": 0.9478374818834276,
+        "mean_mase": 2.183455189155057
+      },
+      {
+        "model": "RidgeNWP",
+        "weight_policy": "frozen",
+        "n_origins": 32,
+        "n_predictions": 3072,
+        "mae": 0.3395039436012007,
+        "rmse": 0.6890152144790974,
+        "mean_mase": 1.3481590701555024
+      },
+      {
+        "model": "LGBMNWP",
+        "weight_policy": "frozen",
+        "n_origins": 32,
+        "n_predictions": 3072,
+        "mae": 0.3539513316018483,
+        "rmse": 0.7392293982315945,
+        "mean_mase": 1.407217826579338
+      }
+    ],
+    "6d": [
+      {
+        "model": "RidgeHist",
+        "weight_policy": "frozen",
+        "n_origins": 32,
+        "n_predictions": 3072,
+        "mae": 0.5190451894370172,
+        "rmse": 0.8659401439843918,
+        "mean_mase": 2.0450877259975275
+      },
+      {
+        "model": "Theta",
+        "weight_policy": "frozen",
+        "n_origins": 32,
+        "n_predictions": 3072,
+        "mae": 0.5747582624255813,
+        "rmse": 1.044131857801474,
+        "mean_mase": 2.2670119064775975
+      },
+      {
+        "model": "LGBMHist",
+        "weight_policy": "frozen",
+        "n_origins": 32,
+        "n_predictions": 3072,
+        "mae": 0.4931855885823673,
+        "rmse": 0.9036935911430757,
+        "mean_mase": 1.9482778762823971
+      },
+      {
+        "model": "RidgeNWP",
+        "weight_policy": "frozen",
+        "n_origins": 32,
+        "n_predictions": 3072,
+        "mae": 0.31684988446843115,
+        "rmse": 0.6936643446262165,
+        "mean_mase": 1.2689635070452936
+      },
+      {
+        "model": "LGBMNWP",
+        "weight_policy": "frozen",
+        "n_origins": 32,
+        "n_predictions": 3072,
+        "mae": 0.3406394214085311,
+        "rmse": 0.726026885460163,
+        "mean_mase": 1.3598506067495135
+      }
+    ],
+    "14d": [
+      {
+        "model": "RidgeHist",
+        "weight_policy": "frozen",
+        "n_origins": 32,
+        "n_predictions": 3072,
+        "mae": 0.4867258833415196,
+        "rmse": 0.8282038562799788,
+        "mean_mase": 1.9087078433952251
+      },
+      {
+        "model": "Theta",
+        "weight_policy": "frozen",
+        "n_origins": 32,
+        "n_predictions": 3072,
+        "mae": 0.47359229764475536,
+        "rmse": 0.8461159128444282,
+        "mean_mase": 1.8610697803815766
+      },
+      {
+        "model": "LGBMHist",
+        "weight_policy": "frozen",
+        "n_origins": 32,
+        "n_predictions": 3072,
+        "mae": 0.4385312743162177,
+        "rmse": 0.8413003216951791,
+        "mean_mase": 1.7357217261581033
+      },
+      {
+        "model": "RidgeNWP",
+        "weight_policy": "frozen",
+        "n_origins": 32,
+        "n_predictions": 3072,
+        "mae": 0.33174351489468806,
+        "rmse": 0.6804389013045549,
+        "mean_mase": 1.3201019012549076
+      },
+      {
+        "model": "LGBMNWP",
+        "weight_policy": "frozen",
+        "n_origins": 32,
+        "n_predictions": 3072,
+        "mae": 0.3106814032405034,
+        "rmse": 0.6820632891617116,
+        "mean_mase": 1.236733125873784
+      }
+    ]
+  },
+  "tuning_log": {
+    "3d_RidgeHist": {
+      "best_params": {
+        "alpha": 500.0
+      },
+      "inner_score": 0.279333,
+      "metric": "mae"
+    },
+    "3d_LGBMHist": {
+      "best_params": {
+        "num_leaves": 15,
+        "learning_rate": 0.05,
+        "min_child_samples": 40,
+        "n_estimators": 220
+      },
+      "inner_score": 0.277447,
+      "metric": "mae"
+    },
+    "3d_RidgeNWP": {
+      "best_params": {
+        "alpha": 100.0
+      },
+      "inner_score": 0.20585,
+      "metric": "mae"
+    },
+    "3d_LGBMNWP": {
+      "best_params": {
+        "num_leaves": 15,
+        "learning_rate": 0.05,
+        "min_child_samples": 40,
+        "n_estimators": 220
+      },
+      "inner_score": 0.194222,
+      "metric": "mae"
+    },
+    "6d_RidgeHist": {
+      "best_params": {
+        "alpha": 500.0
+      },
+      "inner_score": 0.271288,
+      "metric": "mae"
+    },
+    "6d_LGBMHist": {
+      "best_params": {
+        "num_leaves": 15,
+        "learning_rate": 0.05,
+        "min_child_samples": 40,
+        "n_estimators": 220
+      },
+      "inner_score": 0.250033,
+      "metric": "mae"
+    },
+    "6d_RidgeNWP": {
+      "best_params": {
+        "alpha": 100.0
+      },
+      "inner_score": 0.203666,
+      "metric": "mae"
+    },
+    "6d_LGBMNWP": {
+      "best_params": {
+        "num_leaves": 15,
+        "learning_rate": 0.05,
+        "min_child_samples": 40,
+        "n_estimators": 220
+      },
+      "inner_score": 0.196775,
+      "metric": "mae"
+    },
+    "14d_RidgeHist": {
+      "best_params": {
+        "alpha": 500.0
+      },
+      "inner_score": 0.25092,
+      "metric": "mae"
+    },
+    "14d_LGBMHist": {
+      "best_params": {
+        "num_leaves": 31,
+        "learning_rate": 0.03,
+        "min_child_samples": 80,
+        "n_estimators": 220
+      },
+      "inner_score": 0.284133,
+      "metric": "mae"
+    },
+    "14d_RidgeNWP": {
+      "best_params": {
+        "alpha": 500.0
+      },
+      "inner_score": 0.22344,
+      "metric": "mae"
+    },
+    "14d_LGBMNWP": {
+      "best_params": {
+        "num_leaves": 15,
+        "learning_rate": 0.05,
+        "min_child_samples": 40,
+        "n_estimators": 220
+      },
+      "inner_score": 0.205893,
+      "metric": "mae"
+    }
+  },
+  "worst_hist_window": {
+    "origin": "2019-06-03 17:30:00",
+    "3d": {
+      "start": "2019-06-03 17:45:00",
+      "weather": "large",
+      "mean_y": 0.681079125,
+      "nwp_irrad_sum": 17980.65,
+      "lmd_irrad_sum": 12738.0,
+      "mae_RidgeHist": 0.686237,
+      "mae_Theta": 0.681039,
+      "mae_LGBMHist": 0.564071,
+      "mae_RidgeNWP": 0.627149,
+      "mae_LGBMNWP": 0.589599
+    },
+    "6d": {
+      "start": "2019-06-03 17:45:00",
+      "weather": "large",
+      "mean_y": 0.681079125,
+      "nwp_irrad_sum": 17980.65,
+      "lmd_irrad_sum": 12738.0,
+      "mae_RidgeHist": 0.675313,
+      "mae_Theta": 0.722969,
+      "mae_LGBMHist": 0.63878,
+      "mae_RidgeNWP": 0.626696,
+      "mae_LGBMNWP": 0.603718
+    },
+    "14d": {
+      "start": "2019-06-03 17:45:00",
+      "weather": "large",
+      "mean_y": 0.681079125,
+      "nwp_irrad_sum": 17980.65,
+      "lmd_irrad_sum": 12738.0,
+      "mae_RidgeHist": 0.701482,
+      "mae_Theta": 0.708078,
+      "mae_LGBMHist": 0.682735,
+      "mae_RidgeNWP": 0.633782,
+      "mae_LGBMNWP": 0.60485
+    }
+  },
+  "worst_nwp_window": {
+    "origin": "2019-06-06 17:30:00",
+    "3d": {
+      "start": "2019-06-06 17:45:00",
+      "weather": "large",
+      "mean_y": 0.8975463333333332,
+      "nwp_irrad_sum": 15503.39,
+      "lmd_irrad_sum": 17620.0,
+      "mae_RidgeHist": 0.555728,
+      "mae_Theta": 0.927587,
+      "mae_LGBMHist": 0.641917,
+      "mae_RidgeNWP": 0.7465,
+      "mae_LGBMNWP": 0.781403
+    },
+    "6d": {
+      "start": "2019-06-06 17:45:00",
+      "weather": "large",
+      "mean_y": 0.8975463333333332,
+      "nwp_irrad_sum": 15503.39,
+      "lmd_irrad_sum": 17620.0,
+      "mae_RidgeHist": 0.399278,
+      "mae_Theta": 0.478403,
+      "mae_LGBMHist": 0.509696,
+      "mae_RidgeNWP": 0.632807,
+      "mae_LGBMNWP": 0.635862
+    },
+    "14d": {
+      "start": "2019-06-06 17:45:00",
+      "weather": "large",
+      "mean_y": 0.8975463333333332,
+      "nwp_irrad_sum": 15503.39,
+      "lmd_irrad_sum": 17620.0,
+      "mae_RidgeHist": 0.390887,
+      "mae_Theta": 0.438896,
+      "mae_LGBMHist": 0.492823,
+      "mae_RidgeNWP": 0.609983,
+      "mae_LGBMNWP": 0.645293
+    }
+  }
+}

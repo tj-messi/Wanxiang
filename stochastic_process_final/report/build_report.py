@@ -163,7 +163,7 @@ def cover():
     table(["章次与内容", "起始页"], [
         ["第一章　任务背景与随机过程建模框架", 3],
         ["第二章　第一题：Agentic Workflow 复现与滚动预测", 4],
-        ["第三章　第二题：五方法 × 天气与时长双场景分析", 5],
+        ["第三章　第二题：五方法 × 2×3 交叉场景分析", 5],
         ["第四章　第三题：三态 HMM 自主建模与接口实现", 7],
         ["第五章　总结与参考文献", 11],
     ], [13, 3], 10.5)
@@ -177,7 +177,7 @@ def cover():
     ], [4.5, 12], 10.0)
     head("摘要")
     para("本报告围绕光伏电站次日功率预测开展三项递进实验。第一题按明月·万象路线 B 复现 SeasonalNaive 与 AutoRidge 的 Agentic Workflow 三阶段滚动评测（训练集内调参、验证集误差选型、测试集冻结评估），AutoRidge 测试 MAE 为 0.350358，较昨日重放降低 6.0%。", 10.5)
-    para("第二题弃用昨日重放，在同一流水线内运行 3 个纯历史模型（AutoRidge、Theta、AutoLGBM）与按原生 WindowModel 协议新写接入的 2 个天气融合模型（RidgeNWP、LGBMNWP），在天气变化与预测时长（24h/48h/72h）双场景下统一对比：RidgeNWP 五项全胜，剧烈天气下较纯历史最优降 24.5%，跨 3 天误差仅升 6.6%；双典型日剖析同时揭示“预报准确时纯历史严重滞后”与“预报低估辐照时天气模型受牵连”的互补局限。", 10.5)
+    para("第二题弃用昨日重放，在同一流水线内运行 3 个纯历史模型（RidgeHist、Theta、LGBMHist）与 2 个天气融合模型（RidgeNWP、LGBMNWP），按天气变化（平稳/剧烈）与输入窗口（小窗 3 天 / 中窗 6 天 / 大窗 14 天）交叉出 6 个场景（统一预测次日 96 步）：RidgeNWP 六格全胜（6 天中窗即吃掉主要增益，剧烈天 14d 较纯历史降 22.8%）；Theta 呈短窗崩溃（1.20–1.44）、14d 逆袭成纯历史第一；LGBMHist 在 6d 最优而 14d 过拟合退化；双典型日剖析显示“预报准时纯历史严重滞后”与“预报低估时天气模型受牵连”。", 10.4)
     para("第三题在 1–11 月数据上充分利用全部天气输入（实测与预报的辐照和温度），构建三参数物理映射、晴空包络去周期与标准化三态共享 HMM 前向滤波及单参数平滑方案。7 折扩窗主验证（175 天）nMAE 达 2.7651%，7/7 折胜岭回归基线（3.2488%）、仅预报树（2.9977%）及直接迁移的第二题模型 RidgeNWP/LGBMNWP（3.3399%/3.3815%），验证两条研究假设均获支持；12 月 4 日 12 例本地自测为 1.9778%（单线程耗时 11.07 s），正式冬季盲测泛化仍待独立数据检验。", 10.5)
     note("关键词：离散时间随机过程；Agentic Workflow；滚动评测；天气融合；隐马尔可夫模型；光伏功率预测")
 
@@ -214,71 +214,79 @@ def pvod():
     para("AutoRidge 在验证集与测试集均排第一，测试 MAE 较昨日重放 SeasonalNaive 下降 6.0%（0.350358 对 0.372719），RMSE 降至 0.697265。表中排除集成行；图 1 展示随机种子 42 抽中的五月代表性测试窗（单窗 MAE 由 0.626 降至 0.339），平稳期线性加权能有效平滑前一日噪声。", 9.9, after=3.0, line=1.19)
     fig(1, "2019-05-13 17:45 起的 96 点预测曲线对比。时间轴沿用原始记录。", 11.4)
 
-    # Chapter 3: Q2 v2 (Pages 5-6)
-    q2_dir = pv / "q2_v2"
-    w_df = pd.read_csv(q2_dir / "weather_scenarios.csv")
-    h_df = pd.read_csv(q2_dir / "horizon_scenarios.csv")
-    q2_meta = json.loads((q2_dir / "summary_q2_v2.json").read_text(encoding="utf-8"))
+    # Chapter 3: Q2 v3 (Pages 5-6) — 5 models x 2x3 = 6 cross scenarios
+    q2_dir = pv / "q2_v3"
+    c_df = pd.read_csv(q2_dir / "cross_2x3_scenarios.csv")
+    m_df = pd.read_csv(q2_dir / "marginal_context.csv")
+    q2_meta = json.loads((q2_dir / "summary_q2_v3.json").read_text(encoding="utf-8"))
+    wm_all = pd.read_csv(q2_dir / "window_maes_2x3.csv")
 
-    page("第三章　第二题：五方法 × 天气与时长双场景分析")
-    head("3.1　五种方法接入同一工作流与双场景划分依据")
-    para("针对第一题中纯历史昨日重放（SeasonalNaive）在天气变化时滞后明显的局限，第二题彻底弃用该基准，在同一个 train_validation_test() 流水线内统一接入 5 种方法：3 个基础纯历史模型（AutoRidge、Theta、AutoLGBM），以及依据框架原生 WindowModel 协议（ModelCapabilities、ModelAudit 与 tune → fit_frozen → forecast 生命周期）新写接入的 2 个天气融合模型（RidgeNWP、LGBMNWP，脚本 q1_q2_pvod/nwp_workflow_models.py）。两类天气融合模型严格遵守因果边界，仅读取预测起点前的历史功率与目标日已知的 7 列 NWP 天气预报，框架自动剔除未来实测功率与 lmd_*。", 10.2)
-    para("为同时考察天气条件与预测时长对预测表现的影响，设置双维度场景且统一 60/20/20 数据划分与评价指标：① 天气变化场景（固定 h = 96，32 窗）：按训练集 97 个相邻窗口预报辐照总和差值 D_j = |S_j − S_{j−1}| 的中位数 709.28 为阈值，划分为平稳天气（8 窗 / 768 点）与剧烈天气（24 窗 / 2,304 点）；② 预测时长场景：鉴于原始数据 17:45 起点具时区偏移，选用整日步长 24h（h = 96，32 窗）、48h（h = 192，31 窗）、72h（h = 288，30 窗），确保三档昼夜占比严格一致（56.93%–56.94%），消除夜间零值比例变化对均值误差的干扰。", 10.2)
-    eq(msub("D", "j"), " = |", msub("S", "j"), " − ", msub("S", "j−1"), "|   （训练集相邻窗中位数阈值 = 709.28）")
+    page("第三章　第二题：五方法 × 2×3 交叉场景分析")
+    head("3.1　五种方法接入同一工作流与 2×3 交叉场景设计")
+    para("针对第一题中纯历史昨日重放（SeasonalNaive）在天气切换时滞后明显的局限，第二题彻底弃用该基准，在同一个 train_validation_test() 流水线内统一接入 5 种方法：3 个基础纯历史模型（RidgeHist 线性回归、Theta 季节分解、LGBMHist 梯度提升树，仅读最近 D 天功率）以及 2 个严格因果的天气融合模型（RidgeNWP、LGBMNWP，额外读取次日已知 7 列 NWP 预报与 D 天历史辐照-功率效率校准，严禁读取未来实测气象 lmd_*）。全部适配器实现框架原生 WindowModel 协议（q1_q2_pvod/nwp_workflow_models.py）。", 10.0)
+    para("为系统考察“天气波动幅度”与“历史数据窗口长度”的交互影响，采用 2×3 因子交叉设计并统一预测次日 1 天（h = 96，step = 96，60/20/20 切分）：① 天气变化（2 档）：按训练集 97 个相邻窗预报辐照和差值 D_j = |S_j − S_{j−1}| 的中位数 709.28 为阈值，将测试集 32 窗分为平稳天气（8 窗 / 768 点）与剧烈天气（24 窗 / 2,304 点）；② 输入历史窗口（3 档）：严格截断预测起点前最近的小窗 3 天（288 步）、中窗 6 天（576 步）与大窗 14 天（1,344 步）。两者交叉形成 S1–S6 共 6 个场景，共输出 5×6 = 30 格可比 MAE/RMSE。", 10.0)
+    eq(msub("D", "j"), " = |", msub("S", "j"), " − ", msub("S", "j−1"), "|   （训练集相邻窗中位数阈值 = 709.28；全部预测 h = 96）")
 
-    head("3.2　五方法 × 双场景统一误差表（MAE）")
+    head("3.2　五方法 × 6 交叉场景统一误差矩阵（MAE）")
     model_order = [
-        ("AutoRidge", "纯历史·线性"),
+        ("RidgeHist", "纯历史·线性"),
         ("Theta", "纯历史·统计"),
-        ("AutoLGBM", "纯历史·树"),
+        ("LGBMHist", "纯历史·树"),
         ("RidgeNWP", "天气融合·线性"),
         ("LGBMNWP", "天气融合·树"),
     ]
+
     def fmt4(v: float) -> str:
         from decimal import Decimal, ROUND_HALF_UP
         return str(Decimal(str(v)).quantize(Decimal("0.0001"), rounding=ROUND_HALF_UP))
 
     rows = []
     for m, mtype in model_order:
-        ws = float(w_df[(w_df.weather == "small") & (w_df.model == m)].mae.iloc[0])
-        wl = float(w_df[(w_df.weather == "large") & (w_df.model == m)].mae.iloc[0])
-        rl = float(w_df[(w_df.weather == "large") & (w_df.model == m)].rmse.iloc[0])
-        neg24 = int(h_df[(h_df.horizon_hours == 24) & (h_df.model == m)].neg_count.iloc[0])
-        h24 = float(h_df[(h_df.horizon_hours == 24) & (h_df.model == m)].mae.iloc[0])
-        h48 = float(h_df[(h_df.horizon_hours == 48) & (h_df.model == m)].mae.iloc[0])
-        h72 = float(h_df[(h_df.horizon_hours == 72) & (h_df.model == m)].mae.iloc[0])
-        rows.append([m, mtype, fmt4(ws), fmt4(wl), fmt4(rl), fmt4(h24), fmt4(h48), fmt4(h72), f"{neg24}"])
-    table(["模型", "类型", "平稳(8窗)", "剧烈(24窗)", "剧烈RMSE", "24h", "48h", "72h", "24h负值"],
-          rows, [2.1, 2.2, 1.7, 1.7, 1.7, 1.4, 1.4, 1.4, 1.5], 8.6, "RidgeNWP", pad=2.0)
-    note("注：除“剧烈RMSE”与“24h负值”外其余数值均为 MAE；相对误差按训练集峰值 5.125781 计算（RidgeNWP 全测 5.31%，AutoRidge 6.84%）。Theta 采用加性分解状态更新；RidgeNWP 三档调优 α 依次为 10、100、500。")
-    para("天气融合模型 RidgeNWP 在平稳、剧烈、24h、48h、72h 五项对比中全部排第一：在剧烈天气下，MAE 由纯历史最优 AutoRidge 的 0.4178 降至 0.3153（下降 24.5%，RMSE 降至 0.5812）；在预测时长场景中，RidgeNWP 从 24h 到 72h 仅上升 6.6%（0.2721 → 0.2901），LGBMNWP 也维持在 0.281–0.327。相比之下，纯历史 AutoRidge 在 48h/72h 退化至 0.9479/0.9791（增至 2.8 倍），Theta 稳定在 0.542–0.546 但含 480–512 个负预测值；AutoLGBM 在 24h 因 3 次搜索预算命中含 1,068 个负值的配置（MAE 0.9021），在 48h/72h 切换至无负值配置后恢复至 0.3778/0.4129。", 10.2)
+        def gc(w, cd):
+            return float(c_df[(c_df.weather == w) & (c_df.context_days == cd) & (c_df.model == m)].mae.iloc[0])
+        def gm(cd):
+            return float(m_df[(m_df.context_days == cd) & (m_df.model == m)].mae.iloc[0])
+        rows.append([
+            m, mtype,
+            fmt4(gc("small", 3)), fmt4(gc("small", 6)), fmt4(gc("small", 14)),
+            fmt4(gc("large", 3)), fmt4(gc("large", 6)), fmt4(gc("large", 14)),
+            fmt4(gm(6)), fmt4(gm(14)),
+        ])
+    table(["模型", "类型", "平·3d", "平·6d", "平·14d", "剧·3d", "剧·6d", "剧·14d", "全·6d", "全·14d"],
+          rows, [1.8, 2.05, 1.45, 1.45, 1.5, 1.45, 1.45, 1.5, 1.45, 1.5], 8.2, "RidgeNWP", pad=1.8)
+    note("注：全部数值均为全天 MAE（相对误差分母为训练峰值 5.125781；RidgeNWP 在 6d/14d 全测相对误差仅 5.03%）。Theta 保留原始未裁剪输出，3d/6d/14d 负值点数依次为 2,400 / 665 / 712。")
+    para("交叉矩阵揭示四条清晰规律：① RidgeNWP 在全部 6 个交叉场景中均列第一（平稳 0.1756 → 0.1442 → 0.1517；剧烈 0.3218 → 0.2960 → 0.2933），且中窗 6 天已吃掉主要增益，拉长至 14 天边际收益趋平；② 剧烈天气下单纯扩大历史窗口无法替代天气预报——即使给足 14 天大窗，纯历史最优 Theta（0.3798）仍比 RidgeNWP（0.2933）高 29.5%（后者降 22.8%）；③ Theta 呈现典型的“短窗崩溃 → 大窗逆袭”：3 天小窗因仅 3 个日周期导致季节分解失稳（1.4351 / 1.1974），14 天大窗反超成为纯历史冠军（全测 0.3342）；④ LGBMHist 呈“U 型”过拟合拐点：6 天中窗最优（0.2253 / 0.3852），14 天大窗因训练有效窗减少（95→84）与跨两周气候漂移反而退化至 0.3482 / 0.4479。", 9.9, line=1.22)
 
     page("第三章（续）　大误差时段剖析与方法适用条件")
-    fig(2, "左：天气场景 MAE 对比。中：24h/48h/72h 预测时长轨迹。右：2019-06-07 骤晴日五方法代表曲线。", 16.2)
+    fig(2, "左/中：平稳与剧烈天气下 5 方法随输入窗口（3d/6d/14d）的 MAE 轨迹。右：2019-06-07 骤晴日（中窗 6d）对比。", 16.0)
     head("3.3　双典型大误差窗口剖析（预报准 vs 预报失准）")
-    w_ar = q2_meta["worst_autoridge_window"]
-    w_nwp = q2_meta["worst_lgbmnwp_window"]
+    w07_6 = wm_all[(wm_all.context_days == 6) & (wm_all.origin.str.startswith("2019-06-07"))].iloc[0]
+    w06_6 = q2_meta["worst_nwp_window"]["6d"]
+    w06_14 = q2_meta["worst_nwp_window"]["14d"]
     case_rows = [
-        ["2019-06-07（骤晴跃升）", f"{w_ar['nwp_irrad_sum']:.0f} / {w_ar['lmd_irrad_sum']:.0f}",
-         f"{w_ar['mae_AutoRidge']:.3f}", f"{w_ar['mae_Theta']:.3f}", f"{w_ar['mae_AutoLGBM']:.3f}",
-         f"{w_ar['mae_RidgeNWP']:.3f}", f"{w_ar['mae_LGBMNWP']:.3f}"],
-        ["2019-06-06（预报低估）", f"{w_nwp['nwp_irrad_sum']:.0f} / {w_nwp['lmd_irrad_sum']:.0f}",
-         f"{w_nwp['mae_AutoRidge']:.3f}", f"{w_nwp['mae_Theta']:.3f}", f"{w_nwp['mae_AutoLGBM']:.3f}",
-         f"{w_nwp['mae_RidgeNWP']:.3f}", f"{w_nwp['mae_LGBMNWP']:.3f}"],
+        ["2019-06-07（骤晴·6d）", f"{w07_6['nwp_irrad_sum']:.0f} / {w07_6['lmd_irrad_sum']:.0f}",
+         f"{w07_6['mae_RidgeHist']:.3f}", f"{w07_6['mae_Theta']:.3f}", f"{w07_6['mae_LGBMHist']:.3f}",
+         f"{w07_6['mae_RidgeNWP']:.3f}", f"{w07_6['mae_LGBMNWP']:.3f}"],
+        ["2019-06-06（低估·6d）", f"{w06_6['nwp_irrad_sum']:.0f} / {w06_6['lmd_irrad_sum']:.0f}",
+         f"{w06_6['mae_RidgeHist']:.3f}", f"{w06_6['mae_Theta']:.3f}", f"{w06_6['mae_LGBMHist']:.3f}",
+         f"{w06_6['mae_RidgeNWP']:.3f}", f"{w06_6['mae_LGBMNWP']:.3f}"],
+        ["2019-06-06（低估·14d）", f"{w06_14['nwp_irrad_sum']:.0f} / {w06_14['lmd_irrad_sum']:.0f}",
+         f"{w06_14['mae_RidgeHist']:.3f}", f"{w06_14['mae_Theta']:.3f}", f"{w06_14['mae_LGBMHist']:.3f}",
+         f"{w06_14['mae_RidgeNWP']:.3f}", f"{w06_14['mae_LGBMNWP']:.3f}"],
     ]
-    table(["大误差窗口", "预报/实测辐照和", "AutoRidge", "Theta", "AutoLGBM", "RidgeNWP", "LGBMNWP"],
-          case_rows, [4.3, 3.0, 1.75, 1.35, 2.05, 1.95, 2.0], 8.5, "2019-06-07（骤晴跃升）", pad=2.0)
-    para("两个相邻窗口精准刻画了不同方法的成败边界：① 2019-06-07 为典型骤晴日，实际功率均值由前窗 0.898 跃升至 1.421，而 NWP 预报辐照和（29,898）精准捕获了实测跃升（30,463）。纯历史模型无从感知天气切换，AutoRidge 严重滞后低估（MAE 0.726），AutoLGBM 达 1.217；RidgeNWP 借已知预报将误差直降 68.4% 至 0.230（LGBMNWP 0.268）。② 反观前一日 2019-06-06，NWP 预报自身系统低估辐照和达 2,117（15,503 对实测 17,620），依赖预报的 RidgeNWP 与 LGBMNWP 误差反而升至 0.709 与 0.757，明显差于纯历史 Theta（0.337）。", 10.2)
+    table(["大误差窗口", "预报/实测辐照和", "RidgeHist", "Theta", "LGBMHist", "RidgeNWP", "LGBMNWP"],
+          case_rows, [4.2, 2.9, 1.85, 1.35, 1.95, 2.05, 2.1], 8.3, "2019-06-07（骤晴·6d）", pad=1.9)
+    para("两个相邻窗口精准刻画了天气融合与纯历史方法的成败边界：① 2019-06-07 为骤晴跃升日，NWP 预报辐照和（29,898）精准捕获了实测跃升（30,463）。6 天中窗下纯历史 RidgeHist / LGBMHist 均滞后至 0.470–0.471（Theta 0.617），而 RidgeNWP 直降 62.4% 至 0.177（14d 下更降至 0.168）；② 反观前一日 2019-06-06，NWP 预报本身系统低估辐照和达 2,117（15,503 对实测 17,620），依赖预报的 RidgeNWP（0.633/0.610）与 LGBMNWP（0.636/0.645）反而明显差于纯历史 RidgeHist（0.399/0.391）与 Theta（0.478/0.439）。", 10.0)
     head("3.4　方法适用条件与向第三题的衔接")
     app_rows = [
-        ["AutoRidge（纯历史）", "24h 内平稳天气", "无未来预报且短期惯性强（平稳 MAE 0.1481）；48–72h 迅速失效"],
-        ["Theta（纯历史）", "中长期缺预报兜底", "跨时长不爆炸（0.542–0.546），但缺乏天气感知且存在负值"],
-        ["AutoLGBM（纯历史）", "多日且搜索充分", "48–72h 无负值配置表现较好（0.378–0.413），受搜索预算影响明显"],
-        ["RidgeNWP（天气融合）", "有可靠 NWP 场景", "平稳、剧烈及 24–72h 全部领先；NWP 自身失准时需历史状态纠偏"],
-        ["LGBMNWP（天气融合）", "非线性天气场景", "48–72h 紧随冠军（0.281/0.307），但对预报误差同样敏感"],
+        ["RidgeHist（纯历史）", "缺预报的 3–14d 兜底", "小窗 3d 下纯历史最稳（全测 0.3854），平稳天表现稳定"],
+        ["Theta（纯历史）", "大窗（≥14d）无预报", "14d 反超成纯历史第一（0.3342），但禁用于 3d 短窗且含负值"],
+        ["LGBMHist（纯历史）", "中窗（6d）非线性场景", "6d 纯历史最优（0.3452），14d 易因样本减少过拟合退化"],
+        ["RidgeNWP（天气融合）", "有可靠 NWP 全部场景", "6 个交叉场景全胜，6d 为高性价比拐点；预报失准需纠偏"],
+        ["LGBMNWP（天气融合）", "多日大窗天气融合", "14d 下紧随冠军（0.166/0.320），对预报误差同样敏感"],
     ]
-    table(["方法", "优先适用条件", "核心边界说明"], app_rows, [3.85, 3.05, 9.5], 8.4, "RidgeNWP（天气融合）", pad=2.0)
-    para("综上，天气预报决定了光伏预测能否跟上跨日剧变，但正如 2019-06-06 所揭示，单一回归模型无法修正 NWP 自身误差。这一结论直接引出第三题的研究问题：在给定次日气象预报的前提下，能否利用过去 7 天“实测与预报”的历史偏差与天气状态持续性进一步纠偏？", 10.2)
+    table(["方法", "优先适用条件", "核心边界说明"], app_rows, [3.65, 3.45, 9.3], 8.3, "RidgeNWP（天气融合）", pad=1.9)
+    para("综上，天气预报决定了剧烈天气下能否突破纯历史误差上限，而输入窗口长度决定了不同模型家族的稳定边界（6d 为性价比拐点）。更重要的是，2019-06-06 说明单一回归无法修正 NWP 自身误差，这直接引出第三题：在给定次日预报后，利用 HMM 从过去 7 天“实测与预报”偏差中过滤隐藏天气状态加以纠偏。", 10.0)
 
 
 def study_hmm():
@@ -432,11 +440,11 @@ def summary_final():
     page("第五章　总结与参考文献")
     head("5.1　主要研究结论")
     para("1. 第一题（Agentic Workflow 基线复现）：在 PVOD station00.csv 上复现了 train_validation_test() 的三阶段滚动流程（训练集内 91 窗调参、验证集 32 窗按 MAE 选型、测试集 32 窗冻结评估）。AutoRidge 在验证与测试集均排第一，测试 MAE 0.350358，较 SeasonalNaive 降低 6.0%，RMSE 降至 0.697265。", 10.2)
-    para("2. 第二题（五方法 × 双场景对比）：在同一工作流内对比 3 个纯历史模型与 2 个原生接入的天气融合模型（RidgeNWP、LGBMNWP）。RidgeNWP 在平稳、剧烈天气以及 24h/48h/72h 整日步长五项对比全部排第一，剧烈天气下较纯历史最优降 24.5%，跨 3 天仅上升 6.6%。6 月 7 日骤晴与 6 月 6 日预报低估两个相邻窗口表明：已知预报能解决纯历史滞后，但预报自身失准时仍需结合历史状态纠偏。", 10.2)
+    para("2. 第二题（五方法 × 2×3 交叉场景）：在同一工作流内将天气变化（平稳/剧烈）与输入窗口（3天/6天/14天）交叉为 6 个场景对比 5 种方法（均预测次日 96 步）。RidgeNWP 六格全胜，6 天中窗即吃掉主要增益，剧烈天 14d 较纯历史降 22.8%；Theta 呈短窗崩溃、14d 逆袭，LGBMHist 呈 U 型（6d 最优、14d 退化）。6 月 7 日骤晴与 6 月 6 日预报低估两个相邻窗口表明：已知预报能大幅降低剧烈天误差，但预报自身失准时仍需结合历史隐状态纠偏。", 10.1)
     para("3. 第三题（天气融合三态 HMM 与直搬对照）：充分利用全部天气输入构建三参数物理映射、晴空去周期、标准化三态共享 HMM 前向滤波与单参数平滑方案。1–11 月 7 折主验证（175 天）误差为 2.7651%，7/7 折胜岭回归基线（3.2488%，降 0.4837 pp），显著优于仅预报树（2.9977%）及直接迁移的第二题模型（RidgeNWP 3.3399%、LGBMNWP 3.3815%），假设 H1 获支持；同时优于连续卡尔曼滤波与 4/5 态 HMM，假设 H2 获支持。按学生包接口实现 solution.py，全年运行 10.90 s（单线程 11.07 s），12 月本地自测为 1.9778%（较昨日重放降 20.0%）。", 10.2)
     head("5.2　局限性与后续改进方向")
     para("① 平滑收益较集中：全局平滑较无平滑降 0.0128 pp 中 62.75% 来自 8 月第 4 折，秋季长窗持平；分档平滑 95% 置信区间跨 0，未显示额外优势。② 权重存在季节变化：α 从夏秋 0.60 回升至秋冬 0.75–0.85，后续可在全新冬季盲测上检验随季节因果滚动更新权重。③ 样本与残差限制：12 月仅 12 例且非独立盲测；残差分解显示剩余大头为日级天气突变（1.05 pp）与高频云团抖动（1.09 pp），正午 12–14 点平均轻度低估 1.48%，后续可探索轻量物理修正与样本充足时的小权重融合。", 10.2)
-    note("复现入口：q1_q2_pvod/run_q2_v2.py（Q2 五方法双场景）；q3_hmm/eda_stochastic.py、run_experiments.py、eval_q2_transfer.py（Q3 建模与 Q2 直搬对照）；Wanxiang_PV_Student/run.py（接口自测）。完整命令见仓库 README.md。")
+    note("复现入口：q1_q2_pvod/run_q2_v3_2x3.py（Q2 五方法 × 2×3 交叉场景）；q3_hmm/eda_stochastic.py、run_experiments.py、eval_q2_transfer.py（Q3 建模与 Q2 直搬对照）；Wanxiang_PV_Student/run.py（接口自测）。完整命令见仓库 README.md。")
     head("参考文献")
     refs = [
         "Antonanzas J, Osorio N, Escobar R, Urraca R, Martinez-de-Pison F J, Antonanzas-Torres F. Review of photovoltaic power forecasting. Solar Energy, 2016, 136: 78–111. DOI: 10.1016/j.solener.2016.06.069.",

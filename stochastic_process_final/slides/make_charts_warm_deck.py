@@ -161,159 +161,168 @@ def make_p5_q1_curve() -> None:
     _save(fig, "fig_p4_q1_curve.png")
 
 
-# 2. P07: fig_u_q2_pipeline.png (7.74 x 5.56 in) — Warm non-blue 5-model × 2-scenario Agentic Workflow
+# 2. P07: fig_u_q2_pipeline.png (7.74 x 5.56 in) — Warm non-blue 5-model × 2×3=6 cross-scenario Agentic Workflow
 def make_q2_pipeline() -> None:
     fig = plt.figure(figsize=(7.74, 5.56), facecolor=CREAM)
     ax = fig.add_axes([0.0, 0.0, 1.0, 1.0], facecolor=CREAM)
     ax.set_xlim(0, 100); ax.set_ylim(0, 100); ax.axis("off")
 
-    ax.text(2.4, 96.2, "第二题：5 方法 × 双场景 Agentic Workflow 评测管线",
-            ha="left", va="center", fontsize=10.6, fontweight="bold", color=INK)
+    ax.text(2.4, 96.2, "第二题：5 方法 × 2×3 交叉场景 Agentic Workflow",
+            ha="left", va="center", fontsize=10.5, fontweight="bold", color=INK)
     legends = [
-        (58.5, "纯历史(3)", lambda cx, cy: icon_gear(ax, cx, cy, s=1.08, color=CARAMEL, fill=CARAMEL_CHIP)),
-        (73.0, "天气融合(2)", lambda cx, cy: icon_sun(ax, cx, cy, s=1.02, color=SAGE)),
-        (88.2, "双场景", lambda cx, cy: icon_scale(ax, cx, cy, s=1.06, color=PLUM)),
+        (56.0, "纯历史(3)", lambda cx, cy: icon_gear(ax, cx, cy, s=1.08, color=CARAMEL, fill=CARAMEL_CHIP)),
+        (71.0, "天气融合(2)", lambda cx, cy: icon_sun(ax, cx, cy, s=1.02, color=SAGE)),
+        (86.8, "6 交叉场景", lambda cx, cy: icon_scale(ax, cx, cy, s=1.06, color=PLUM)),
     ]
     for lx, lbl, dfn in legends:
-        ax.add_patch(FancyBboxPatch((lx - 2.1, 94.1), 13.0 if len(lbl) > 4 else 11.4, 4.1,
+        ax.add_patch(FancyBboxPatch((lx - 2.1, 94.1), 13.6 if len(lbl) > 4 else 11.4, 4.1,
                                     boxstyle="round,pad=0,rounding_size=1.2",
                                     fc=TOP_BG, ec=BORDER_WARM, lw=0.85, zorder=2))
         dfn(lx, 96.15)
-        ax.text(lx + 1.8, 96.15, lbl, ha="left", va="center", fontsize=5.95, color=INK, fontweight="bold", zorder=3)
+        ax.text(lx + 1.8, 96.15, lbl, ha="left", va="center", fontsize=5.8, color=INK, fontweight="bold", zorder=3)
 
     # Module ①: 5 Models inside SAME train_validation_test() (y=68.8..91.4)
     shadow_rbox(ax, 2.4, 68.8, 95.2, 22.6, fc=PLUM_BG, ec=PLUM, lw=1.3, r=2.0)
-    pill_badge(ax, 4.4, 89.1, 41.2, 4.2, "① 同一工作流接入 5 种方法（弃用昨日重放）", ec=PLUM, fc="white", fs=7.55)
-    ax.text(95.4, 89.0, "统一 tune → fit_frozen → forecast", ha="right", va="center", fontsize=6.05, fontweight="bold", color=PLUM)
+    pill_badge(ax, 4.4, 89.1, 41.2, 4.2, "① 同一工作流接入 5 种方法（弃用昨日重放）", ec=PLUM, fc="white", fs=7.5)
+    ax.text(95.4, 89.0, "严格同窗 · tune → fit_frozen → forecast", ha="right", va="center", fontsize=5.95, fontweight="bold", color=PLUM)
 
-    # Left group: 3 base pure-history models
+    # Left group: 3 pure-history context-window models
     shadow_rbox(ax, 4.6, 71.2, 54.4, 15.6, fc="white", ec=CARAMEL, lw=1.0, r=1.4, shadow_dx=0.2, shadow_dy=-0.25)
-    ax.text(31.8, 84.8, "基础纯历史模型（3 个，仅输入 power）", ha="center", va="center", fontsize=6.6, fontweight="bold", color=CARAMEL)
+    ax.text(31.8, 84.8, "基础纯历史模型（3 个，仅读过去 D 天功率）", ha="center", va="center", fontsize=6.5, fontweight="bold", color=CARAMEL)
     pure_specs = [
-        (6.2, 16.0, "AutoRidge", "L2 线性回归", "3 次搜参", CARAMEL_CHIP, CARAMEL),
-        (23.8, 16.0, "Theta", "季节分解状态", "状态更新", TAUPE_LIGHT, SUB),
-        (41.4, 16.0, "AutoLGBM", "梯度提升树", "3 次搜参", TERRA_BG, TERRA),
+        (6.2, 16.0, "RidgeHist", "L2 线性回归", "CV 调 α", CARAMEL_CHIP, CARAMEL),
+        (23.8, 16.0, "Theta", "季节分解状态", "严格 D 天", TAUPE_LIGHT, SUB),
+        (41.4, 16.0, "LGBMHist", "L1 梯度提升树", "CV 调树参", TERRA_BG, TERRA),
     ]
     for mx, mw, mt, ms, mtag, mfc, mec in pure_specs:
         ax.add_patch(FancyBboxPatch((mx, 73.0), mw, 9.6, boxstyle="round,pad=0,rounding_size=1.0",
                                     fc="#FCFBF9", ec=mec, lw=0.9))
         ax.text(mx + mw / 2, 79.8, mt, ha="center", va="center", fontsize=6.85, fontweight="bold", color=INK)
-        ax.text(mx + mw / 2, 76.8, ms, ha="center", va="center", fontsize=5.65, color=SUB)
+        ax.text(mx + mw / 2, 76.8, ms, ha="center", va="center", fontsize=5.55, color=SUB)
         ax.add_patch(FancyBboxPatch((mx + 2.0, 73.8), mw - 4.0, 2.0, boxstyle="round,pad=0,rounding_size=0.6", fc=mfc, ec="none"))
         ax.text(mx + mw / 2, 74.8, mtag, ha="center", va="center", fontsize=5.0, fontweight="bold", color=mec)
 
-    # Right group: 2 custom NWP weather-aware models
+    # Right group: 2 NWP weather-aware models
     shadow_rbox(ax, 60.8, 71.2, 34.6, 15.6, fc=SAGE_BG, ec=SAGE, lw=1.1, r=1.4, shadow_dx=0.2, shadow_dy=-0.25)
-    ax.text(78.1, 84.8, "新增天气融合模型（2 个，接入协议）", ha="center", va="center", fontsize=6.55, fontweight="bold", color=SAGE)
+    ax.text(78.1, 84.8, "新增天气融合模型（2 个，NWP 校准）", ha="center", va="center", fontsize=6.45, fontweight="bold", color=SAGE)
     nwp_specs = [
-        (62.4, 15.0, "RidgeNWP", "7 列 NWP+滞后", "CV 调 α", SAGE_CHIP, SAGE),
-        (78.8, 15.0, "LGBMNWP", "7 列 NWP+L1 树", "CV 调树参", SAGE_CHIP, SAGE),
+        (62.4, 15.0, "RidgeNWP", "D 天+7 列 NWP", "CV 调 α", SAGE_CHIP, SAGE),
+        (78.8, 15.0, "LGBMNWP", "D 天+7 列 NWP", "CV 调树参", SAGE_CHIP, SAGE),
     ]
     for mx, mw, mt, ms, mtag, mfc, mec in nwp_specs:
         ax.add_patch(FancyBboxPatch((mx, 73.0), mw, 9.6, boxstyle="round,pad=0,rounding_size=1.0",
                                     fc="white", ec=mec, lw=0.95))
         ax.text(mx + mw / 2, 79.8, mt, ha="center", va="center", fontsize=6.85, fontweight="bold", color=SAGE)
-        ax.text(mx + mw / 2, 76.8, ms, ha="center", va="center", fontsize=5.4, color=SUB)
+        ax.text(mx + mw / 2, 76.8, ms, ha="center", va="center", fontsize=5.35, color=SUB)
         ax.add_patch(FancyBboxPatch((mx + 1.8, 73.8), mw - 3.6, 2.0, boxstyle="round,pad=0,rounding_size=0.6", fc=mfc, ec="none"))
         ax.text(mx + mw / 2, 74.8, mtag, ha="center", va="center", fontsize=5.0, fontweight="bold", color=mec)
 
     _arrow(ax, 50.0, 68.4, 50.0, 64.6, CARAMEL, 1.35)
 
-    # Module ②: Dual Scenario Dimensions (y=38.6..62.6)
-    shadow_rbox(ax, 2.4, 38.6, 95.2, 24.0, fc=CARAMEL_BG, ec=CARAMEL, lw=1.3, r=2.0)
-    pill_badge(ax, 4.4, 60.3, 35.8, 4.2, "② 双维度场景划分（严格防泄漏）", ec=CARAMEL, fc="white", fs=7.65)
+    # Module ②: 2×3 = 6 Cross-Scenario Matrix (y=36.6..62.6)
+    shadow_rbox(ax, 2.4, 36.6, 95.2, 26.0, fc=CARAMEL_BG, ec=CARAMEL, lw=1.3, r=2.0)
+    pill_badge(ax, 4.4, 60.3, 40.5, 4.2, "② 2 × 3 = 6 交叉场景设计（全部预测次日 1 天）", ec=CARAMEL, fc="white", fs=7.45)
     icon_lock(ax, 72.2, 60.3, s=0.98, color=PLUM, fill=PLUM_CHIP)
-    ax.text(74.2, 60.3, "仅用预测前信息，无未来实测", ha="left", va="center", fontsize=6.15, fontweight="bold", color=PLUM)
+    ax.text(74.2, 60.3, "统一 h=96 · 60/20/20 切分", ha="left", va="center", fontsize=6.15, fontweight="bold", color=PLUM)
 
-    # Left card: Weather scenario
-    shadow_rbox(ax, 4.8, 41.2, 44.2, 16.6, fc="white", ec=CARAMEL, lw=1.0, r=1.4, shadow_dx=0.2, shadow_dy=-0.25)
-    ax.text(26.9, 55.6, "维度一：天气变化场景（固定 h=96 / 24h）", ha="center", va="center", fontsize=6.8, fontweight="bold", color=INK)
-    bx = np.linspace(7.8, 25.0, 7)
-    bh = np.array([2.5, 4.8, 6.2, 5.4, 4.0, 2.6, 1.6])
-    for i, (xx, hh) in enumerate(zip(bx, bh)):
-        col = TAUPE_LIGHT if i < 3 else CARAMEL_CHIP
-        ec = TAUPE if i < 3 else CARAMEL
-        ax.add_patch(FancyBboxPatch((xx, 43.4), 1.9, hh * 1.15, boxstyle="round,pad=0,rounding_size=0.3", fc=col, ec=ec, lw=0.75))
-    ax.plot([15.9, 15.9], [43.0, 52.0], color=TERRA, lw=1.4, ls="--")
-    ax.text(15.9, 52.3, "中位数 709.28", ha="center", va="bottom", fontsize=5.8, fontweight="bold", color=TERRA)
-    # 2 compact pills on right of card
-    ax.add_patch(FancyBboxPatch((29.2, 48.2), 18.0, 4.4, boxstyle="round,pad=0,rounding_size=0.9", fc=TAUPE_LIGHT, ec=TAUPE, lw=0.8))
-    ax.text(38.2, 50.4, "平稳天气：8 窗 (≤709.28)", ha="center", va="center", fontsize=5.75, fontweight="bold", color=INK)
-    ax.add_patch(FancyBboxPatch((29.2, 42.8), 18.0, 4.4, boxstyle="round,pad=0,rounding_size=0.9", fc=CARAMEL_CHIP, ec=CARAMEL, lw=0.8))
-    ax.text(38.2, 45.0, "剧烈天气：24 窗 (>709.28)", ha="center", va="center", fontsize=5.75, fontweight="bold", color=INK)
+    # Mini 2×3 matrix card inside Module ②
+    shadow_rbox(ax, 4.8, 39.2, 90.4, 18.6, fc="white", ec=CARAMEL, lw=1.0, r=1.4, shadow_dx=0.2, shadow_dy=-0.25)
+    col_x = [26.8, 50.0, 73.2]
+    col_titles = ["小窗 · 3 天（288 步）", "中窗 · 6 天（576 步）", "大窗 · 14 天（1,344 步）"]
+    col_subs = ["短期惯性 · 周期少", "均衡记忆 · 兼顾变化", "跨两周统计 · 样本多"]
+    for cx, ct, cs in zip(col_x, col_titles, col_subs):
+        ax.text(cx, 55.3, ct, ha="center", va="center", fontsize=6.6, fontweight="bold", color=INK)
+        ax.text(cx, 53.0, cs, ha="center", va="center", fontsize=5.3, color=SUB)
 
-    # Right card: Horizon scenario
-    shadow_rbox(ax, 51.0, 41.2, 44.2, 16.6, fc="white", ec=PLUM, lw=1.0, r=1.4, shadow_dx=0.2, shadow_dy=-0.25)
-    ax.text(73.1, 55.6, "维度二：预测时长场景（整日步长 · 同昼夜比）", ha="center", va="center", fontsize=6.7, fontweight="bold", color=INK)
-    h_bars = [
-        (53.4, 49.0, 12.6, "24h (h=96)", "32 窗", PLUM_CHIP, PLUM),
-        (53.4, 45.4, 24.4, "48h (h=192)", "31 窗", CARAMEL_CHIP, CARAMEL),
-        (53.4, 41.8, 36.2, "72h (h=288)", "30 窗", SAGE_CHIP, SAGE),
-    ]
-    for hx0, hy0, hw, hlbl, hwin, hfc, hec in h_bars:
-        ax.add_patch(FancyBboxPatch((hx0, hy0), hw, 2.8, boxstyle="round,pad=0,rounding_size=0.6", fc=hfc, ec=hec, lw=0.8))
-        ax.text(hx0 + 1.0, hy0 + 1.4, f"{hlbl} · {hwin}", ha="left", va="center", fontsize=5.4, fontweight="bold", color=INK)
-    ax.text(73.1, 52.8, "昼夜占比稳定在 56.93%–56.94%，消除夜点干扰", ha="center", va="center", fontsize=5.65, color=SUB)
+    row_y = [46.6, 40.8]
+    row_labels = [("平稳天气", "8 窗 · ≤709.28", TAUPE_LIGHT, TAUPE), ("剧烈天气", "24 窗 · >709.28", CARAMEL_CHIP, CARAMEL)]
+    for ri, (ry, (rlbl, rsub, rfc, rec)) in enumerate(zip(row_y, row_labels)):
+        ax.add_patch(FancyBboxPatch((6.8, ry), 11.4, 4.6, boxstyle="round,pad=0,rounding_size=0.9", fc=rfc, ec=rec, lw=0.85))
+        ax.text(12.5, ry + 2.95, rlbl, ha="center", va="center", fontsize=6.25, fontweight="bold", color=INK)
+        ax.text(12.5, ry + 1.15, rsub, ha="center", va="center", fontsize=4.85, color=SUB)
+        cells = [
+            ["S1 · 平·3d", "S2 · 平·6d", "S3 · 平·14d"],
+            ["S4 · 剧·3d", "S5 · 剧·6d", "S6 · 剧·14d"],
+        ]
+        c_desc = [
+            ["768 点 · 5 方法", "768 点 · 5 方法", "768 点 · 5 方法"],
+            ["2,304 点 · 5 方法", "2,304 点 · 5 方法", "2,304 点 · 5 方法"],
+        ]
+        for ci, cx in enumerate(col_x):
+            b_fc = SAGE_BG if (ri == 1 and ci >= 1) else (TOP_BG if ri == 0 else "#FCF6EF")
+            b_ec = SAGE if (ri == 1 and ci >= 1) else (TAUPE if ri == 0 else CARAMEL)
+            ax.add_patch(FancyBboxPatch((cx - 10.2, ry), 20.4, 4.6, boxstyle="round,pad=0,rounding_size=0.85", fc=b_fc, ec=b_ec, lw=0.9))
+            ax.text(cx, ry + 2.95, cells[ri][ci], ha="center", va="center", fontsize=6.25, fontweight="bold", color=INK)
+            ax.text(cx, ry + 1.2, c_desc[ri][ci], ha="center", va="center", fontsize=4.95, color=SUB)
 
-    _arrow(ax, 50.0, 38.2, 50.0, 34.6, SAGE, 1.35)
+    _arrow(ax, 50.0, 36.2, 50.0, 32.8, SAGE, 1.35)
 
-    # Module ③ & ④ side by side (y=3.2..32.6)
-    shadow_rbox(ax, 2.4, 3.2, 46.2, 29.4, fc=SAGE_BG, ec=SAGE, lw=1.3, r=2.0)
-    pill_badge(ax, 4.4, 30.3, 30.8, 4.2, "③ 统一口径与双指标评估", ec=SAGE, fc="white", fs=7.6)
-    shadow_rbox(ax, 4.8, 5.8, 41.4, 21.8, fc="white", ec="#B4CABB", lw=1.0, r=1.4, shadow_dx=0.2, shadow_dy=-0.25)
+    # Module ③ & ④ side by side (y=3.2..30.8)
+    shadow_rbox(ax, 2.4, 3.2, 46.2, 27.6, fc=SAGE_BG, ec=SAGE, lw=1.3, r=2.0)
+    pill_badge(ax, 4.4, 28.5, 31.4, 4.2, "③ 统一口径与 30 格误差矩阵", ec=SAGE, fc="white", fs=7.5)
+    shadow_rbox(ax, 4.8, 5.6, 41.4, 20.4, fc="white", ec="#B4CABB", lw=1.0, r=1.4, shadow_dx=0.2, shadow_dy=-0.25)
     rows3 = [
-        (22.4, "MAE / RMSE", "同一场景内 5 方法严格同点位对比", SAGE_CHIP, SAGE),
-        (16.0, "60/20/20", "训练调参 · 验证选型 · 测试冻结", CARAMEL_CHIP, CARAMEL),
-        (9.6, "物理非负", "NWP 模型输出裁剪 ≥0（纯历史保留原值）", PLUM_CHIP, PLUM),
+        (21.2, "5 × 6 = 30", "交叉场景下全量输出 MAE 与 RMSE", SAGE_CHIP, SAGE),
+        (15.2, "同输入窗口", "3d/6d/14d 均严格截断至对应天数", CARAMEL_CHIP, CARAMEL),
+        (9.2, "物理边界", "ML/NWP 非负裁剪；Theta 记负值数", PLUM_CHIP, PLUM),
     ]
     for ry, tag, desc, rfc, rec in rows3:
-        ax.add_patch(FancyBboxPatch((6.8, ry - 2.1), 11.4, 4.2, boxstyle="round,pad=0,rounding_size=0.8", fc=rfc, ec=rec, lw=0.8))
-        ax.text(12.5, ry, tag, ha="center", va="center", fontsize=5.9, fontweight="bold", color=rec)
-        ax.text(19.6, ry, desc, ha="left", va="center", fontsize=5.95, color=INK)
+        ax.add_patch(FancyBboxPatch((6.8, ry - 2.0), 11.8, 4.0, boxstyle="round,pad=0,rounding_size=0.8", fc=rfc, ec=rec, lw=0.8))
+        ax.text(12.7, ry, tag, ha="center", va="center", fontsize=5.8, fontweight="bold", color=rec)
+        ax.text(19.9, ry, desc, ha="left", va="center", fontsize=5.85, color=INK)
 
-    _arrow(ax, 49.0, 18.0, 51.4, 18.0, TERRA, 1.35)
+    _arrow(ax, 49.0, 17.0, 51.4, 17.0, TERRA, 1.35)
 
-    shadow_rbox(ax, 51.8, 3.2, 45.8, 29.4, fc=TERRA_BG, ec=TERRA, lw=1.3, r=2.0)
-    pill_badge(ax, 53.8, 30.3, 31.8, 4.2, "④ 双典型大误差窗口回溯", ec=TERRA, fc="white", fs=7.6)
-    shadow_rbox(ax, 54.2, 16.4, 41.0, 11.2, fc="white", ec=TERRA, lw=0.95, r=1.4, shadow_dx=0.2, shadow_dy=-0.25)
-    icon_magnifier(ax, 58.0, 22.0, s=1.18, color=TERRA)
-    ax.text(76.2, 24.0, "6 月 7 日：骤晴日（预报准确）", ha="center", va="center", fontsize=6.6, fontweight="bold", color=TERRA)
-    ax.text(76.2, 19.6, "纯历史低估逾半 (0.726) → RidgeNWP 降至 0.230", ha="center", va="center", fontsize=5.75, color=INK)
+    shadow_rbox(ax, 51.8, 3.2, 45.8, 27.6, fc=TERRA_BG, ec=TERRA, lw=1.3, r=2.0)
+    pill_badge(ax, 53.8, 28.5, 31.8, 4.2, "④ 双典型大误差窗口回溯", ec=TERRA, fc="white", fs=7.5)
+    shadow_rbox(ax, 54.2, 15.6, 41.0, 10.4, fc="white", ec=TERRA, lw=0.95, r=1.4, shadow_dx=0.2, shadow_dy=-0.25)
+    icon_magnifier(ax, 58.0, 20.8, s=1.15, color=TERRA)
+    ax.text(76.2, 22.8, "6 月 7 日：骤晴日（预报准确）", ha="center", va="center", fontsize=6.55, fontweight="bold", color=TERRA)
+    ax.text(76.2, 18.6, "纯历史 0.41–1.42 → RidgeNWP 0.17–0.30", ha="center", va="center", fontsize=5.7, color=INK)
 
-    shadow_rbox(ax, 54.2, 5.8, 41.0, 9.0, fc=TOP_BG, ec=BORDER_WARM, lw=0.95, r=1.4, shadow_dx=0.18, shadow_dy=-0.22)
-    icon_check(ax, 57.8, 10.3, s=1.02, color=SAGE, fill=SAGE_CHIP)
-    ax.text(76.2, 11.8, "6 月 6 日：NWP 预报失准日", ha="center", va="center", fontsize=6.5, fontweight="bold", color=INK)
-    ax.text(76.2, 8.3, "预报低估辐照 2,117 → 引出第三题 HMM 纠偏", ha="center", va="center", fontsize=5.7, color=SUB)
+    shadow_rbox(ax, 54.2, 5.6, 41.0, 8.6, fc=TOP_BG, ec=BORDER_WARM, lw=0.95, r=1.4, shadow_dx=0.18, shadow_dy=-0.22)
+    icon_check(ax, 57.8, 9.9, s=1.0, color=SAGE, fill=SAGE_CHIP)
+    ax.text(76.2, 11.4, "6 月 6 日：NWP 预报失准日", ha="center", va="center", fontsize=6.45, fontweight="bold", color=INK)
+    ax.text(76.2, 8.0, "预报低估 2,117 → 纯历史 0.39 胜 NWP 0.61", ha="center", va="center", fontsize=5.65, color=SUB)
 
     _save(fig, "fig_u_q2_pipeline.png")
 
 
-# 3. P08 top-right: fig_p5_q2_maxerr.png (7.30 x 3.22 in) — 5-model June 7 comparison
+# 3. P08 top-right: fig_p5_q2_maxerr.png (7.30 x 3.22 in) — 6月7日骤晴窗 (6d context, 5 models)
 def make_p8_maxerr() -> None:
-    df = pd.read_csv(PV / "q2_v2" / "worst_window_5m.csv")
-    df["ds"] = pd.to_datetime(df["ds"])
+    fc = pd.read_csv(ROOT / "q1_q2_pvod" / "outputs" / "q2_v3" / "ctx_6d" / "test_comparison_forecasts.csv",
+                     parse_dates=["origin", "ds"])
+    sub = fc[fc["origin"].astype(str).str.startswith("2019-06-07")]
+    df = sub.pivot(index=["origin", "ds", "lead", "y"], columns="model", values="y_pred").reset_index().sort_values("ds")
+    # Merge actual irradiance from station00 worst_window_5m.csv (same origin!)
+    irr = pd.read_csv(PV / "q2_v2" / "worst_window_5m.csv", parse_dates=["ds"])[["ds", "nwp_globalirrad", "lmd_totalirrad"]]
+    df = df.merge(irr, on="ds", how="left")
     t_idx = np.arange(len(df))
     ticks = np.linspace(0, len(df) - 1, 7).astype(int)
     labels = [df["ds"].iloc[i].strftime("%m-%d\n%H:%M") for i in ticks]
+    m_rh = float(np.mean(np.abs(df["RidgeHist"] - df["y"])))
+    m_th = float(np.mean(np.abs(df["Theta"] - df["y"])))
+    m_rn = float(np.mean(np.abs(df["RidgeNWP"] - df["y"])))
+    m_ln = float(np.mean(np.abs(df["LGBMNWP"] - df["y"])))
 
     fig = plt.figure(figsize=(7.30, 3.22), facecolor=CREAM)
     ax1 = fig.add_axes([0.095, 0.515, 0.875, 0.39])
     _style_axes(ax1, grid_axis="both")
-    ax1.fill_between(t_idx, df["AutoRidge"], df["y"], where=(df["y"] > df["AutoRidge"]),
+    ax1.fill_between(t_idx, df["RidgeHist"], df["y"], where=(df["y"] > df["RidgeHist"]),
                      color=CARAMEL_CHIP, alpha=0.55, zorder=1)
-    ax1.plot(t_idx, df["Theta"], color=TAUPE, lw=1.35, ls=":", label="Theta (0.591)", zorder=2)
-    ax1.plot(t_idx, df["AutoRidge"], color=CARAMEL, lw=1.75, ls="--", label="AutoRidge (0.726)", zorder=3)
-    ax1.plot(t_idx, df["LGBMNWP"], color=PLUM, lw=1.55, label="LGBMNWP (0.268)", zorder=4)
-    ax1.plot(t_idx, df["RidgeNWP"], color=SAGE, lw=2.05, label="RidgeNWP (0.230)", zorder=5)
+    ax1.plot(t_idx, df["Theta"], color=TAUPE, lw=1.35, ls=":", label=f"Theta ({m_th:.3f})", zorder=2)
+    ax1.plot(t_idx, df["RidgeHist"], color=CARAMEL, lw=1.75, ls="--", label=f"RidgeHist ({m_rh:.3f})", zorder=3)
+    ax1.plot(t_idx, df["LGBMNWP"], color=PLUM, lw=1.55, label=f"LGBMNWP ({m_ln:.3f})", zorder=4)
+    ax1.plot(t_idx, df["RidgeNWP"], color=SAGE, lw=2.05, label=f"RidgeNWP ({m_rn:.3f})", zorder=5)
     ax1.plot(t_idx, df["y"], color=ESPRESSO, lw=2.15, label="实测功率", zorder=6)
     ax1.set_xticks(ticks, [])
     ax1.set_ylabel("功率（原单位）", fontsize=8.2, color=INK, fontweight="bold")
     ax1.set_xlim(0, len(df) - 1)
     ax1.set_ylim(-0.18, float(df["y"].max()) * 1.44)
     ax1.tick_params(axis="y", labelsize=7.4)
-    ax1.legend(loc="upper left", ncol=3, fontsize=6.6, frameon=True, facecolor="white",
+    ax1.legend(loc="upper left", ncol=3, fontsize=6.55, frameon=True, facecolor="white",
                edgecolor=BORDER_WARM, columnspacing=0.8, handlelength=1.4)
-    ax1.set_title("a  6 月 7 日骤晴窗：纯历史低估逾半，融合 NWP 误差直降 68.4%", fontsize=8.9, color=INK, fontweight="bold", loc="left", pad=4)
+    ax1.set_title("a  6 月 7 日骤晴窗（中窗 6d）：纯历史低估逾半，RidgeNWP 降 62.4%", fontsize=8.8, color=INK, fontweight="bold", loc="left", pad=4)
 
     ax2 = fig.add_axes([0.095, 0.145, 0.875, 0.285])
     _style_axes(ax2, grid_axis="both")
@@ -325,56 +334,43 @@ def make_p8_maxerr() -> None:
     ax2.set_ylim(-20, max(float(df["lmd_totalirrad"].max()), float(df["nwp_globalirrad"].max())) * 1.38)
     ax2.tick_params(axis="y", labelsize=7.4)
     ax2.legend(loc="upper left", ncol=2, fontsize=6.9, frameon=True, facecolor="white", edgecolor=BORDER_WARM)
-    ax2.set_title("b  当日辐照骤增逾万（NWP 预报精准捕捉，而纯历史模型无法看见）", fontsize=8.8, color=INK, fontweight="bold", loc="left", pad=4)
+    ax2.set_title("b  当日辐照骤增逾万（NWP 预报精准捕捉，纯历史模型无法看见）", fontsize=8.7, color=INK, fontweight="bold", loc="left", pad=4)
     _save(fig, "fig_p5_q2_maxerr.png")
 
 
-# 4. P08 bottom-right: fig_p5_q2_strat.png (7.30 x 1.72 in) — Weather MAE bars + Horizon MAE curves (5 models)
+# 4. P08 bottom-right: fig_p5_q2_strat.png (7.30 x 1.82 in) — 2×3 Cross-Scenario Lines (平稳 vs 剧烈 × 3d/6d/14d)
 def make_p8_strat() -> None:
-    w_df = pd.read_csv(PV / "q2_v2" / "weather_scenarios.csv")
-    h_df = pd.read_csv(PV / "q2_v2" / "horizon_scenarios.csv")
-    models = ["RidgeNWP", "LGBMNWP", "AutoRidge", "Theta", "AutoLGBM"]
-    colors = [SAGE, PLUM, CARAMEL, TAUPE, TERRA]
-    short = ["Ridge\nNWP", "LGBM\nNWP", "Auto\nRidge", "Theta", "Auto\nLGBM"]
+    df = pd.read_csv(PV / "q2_v3" / "cross_2x3_scenarios.csv")
+    models = ["RidgeNWP", "LGBMNWP", "RidgeHist", "LGBMHist", "Theta"]
+    colors = [SAGE, PLUM, CARAMEL, TERRA, TAUPE]
+    markers = ["D", "s", "o", "^", "v"]
+    cds = [3, 6, 14]
+    x_pos = [0, 1, 2]
+    x_lbl = ["小窗\n3 天", "中窗\n6 天", "大窗\n14 天"]
 
-    fig = plt.figure(figsize=(7.30, 1.72), facecolor=CREAM)
+    fig = plt.figure(figsize=(7.30, 1.82), facecolor=CREAM)
+    panels = [
+        ([0.075, 0.24, 0.405, 0.56], "small", "平稳天气 (8 窗)：6d 吃掉主要增益", (0.08, 1.68)),
+        ([0.565, 0.24, 0.405, 0.56], "large", "剧烈天气 (24 窗)：大窗难替预报", (0.20, 1.44)),
+    ]
+    for rect, wgrp, title, ylim in panels:
+        ax = fig.add_axes(rect)
+        _style_axes(ax, grid_axis="y")
+        for m, col, mk in zip(models, colors, markers):
+            ys = [float(df[(df.weather == wgrp) & (df.context_days == cd) & (df.model == m)].mae.iloc[0]) for cd in cds]
+            ls = "-" if "NWP" in m else "--"
+            lw = 2.0 if m == "RidgeNWP" else 1.45
+            ax.plot(x_pos, ys, color=col, marker=mk, markersize=4.1, lw=lw, ls=ls, label=m)
+        ax.set_xticks(x_pos, x_lbl, fontsize=6.6, color=INK)
+        ax.set_xlim(-0.22, 2.22)
+        ax.set_ylim(*ylim)
+        ax.set_ylabel("MAE", fontsize=7.5, color=INK, fontweight="bold")
+        ax.tick_params(axis="y", labelsize=6.6)
+        ax.set_title(title, fontsize=7.9, color=INK, fontweight="bold", loc="left", pad=4)
 
-    # Left: Weather scenario MAE bars (5 models × small vs large)
-    ax1 = fig.add_axes([0.075, 0.24, 0.415, 0.59])
-    _style_axes(ax1, grid_axis="y")
-    xs = np.arange(len(models))
-    bw = 0.36
-    sm = [float(w_df[(w_df.weather == "small") & (w_df.model == m)].mae.iloc[0]) for m in models]
-    lg = [float(w_df[(w_df.weather == "large") & (w_df.model == m)].mae.iloc[0]) for m in models]
-    ax1.bar(xs - bw / 2, sm, bw, color=TAUPE_LIGHT, edgecolor=TAUPE, lw=0.7, label="平稳 (8 窗)")
-    ax1.bar(xs + bw / 2, lg, bw, color=CARAMEL, label="剧烈 (24 窗)")
-    for i, (a, b) in enumerate(zip(sm, lg)):
-        ax1.text(i - bw / 2, a + 0.02, f"{a:.2f}", ha="center", va="bottom", fontsize=5.6, color=SUB, fontweight="bold")
-        ax1.text(i + bw / 2, b + 0.02, f"{b:.2f}", ha="center", va="bottom", fontsize=5.6, color=CARAMEL, fontweight="bold")
-    ax1.set_xticks(xs, short, fontsize=6.4, color=INK)
-    ax1.set_ylabel("MAE", fontsize=7.6, color=INK, fontweight="bold")
-    ax1.set_ylim(0, 1.24)
-    ax1.tick_params(axis="y", labelsize=6.8)
-    ax1.legend(loc="upper left", ncol=2, fontsize=6.2, frameon=True, facecolor="white", edgecolor=BORDER_WARM, columnspacing=0.6)
-    ax1.set_title("天气场景 MAE（h=96，剧烈天 NWP 降 24.5%）", fontsize=8.0, color=INK, fontweight="bold", loc="left", pad=4)
-
-    # Right: Horizon scenario MAE curves (24h -> 48h -> 72h)
-    ax2 = fig.add_axes([0.575, 0.24, 0.395, 0.59])
-    _style_axes(ax2, grid_axis="y")
-    hrs = [24, 48, 72]
-    markers = ["o", "s", "^", "D", "v"]
-    for m, col, mk in zip(models, colors, markers):
-        vals = [float(h_df[(h_df.horizon_hours == hr) & (h_df.model == m)].mae.iloc[0]) for hr in hrs]
-        ls = "-" if "NWP" in m else "--"
-        ax2.plot(hrs, vals, color=col, marker=mk, markersize=4.0, lw=1.65, ls=ls, label=m)
-    ax2.set_xticks(hrs, ["24h\n(h=96)", "48h\n(h=192)", "72h\n(h=288)"], fontsize=6.8, color=INK)
-    ax2.set_ylabel("MAE", fontsize=7.6, color=INK, fontweight="bold")
-    ax2.set_xlim(20, 76)
-    ax2.set_ylim(0.18, 1.44)
-    ax2.tick_params(axis="y", labelsize=6.8)
-    ax2.legend(loc="upper center", ncol=3, fontsize=5.55, frameon=True, facecolor="white",
-               edgecolor=BORDER_WARM, columnspacing=0.6, handlelength=1.25)
-    ax2.set_title("预测时长 MAE（NWP 稳健，AutoRidge 退化 2.8×）", fontsize=8.0, color=INK, fontweight="bold", loc="left", pad=4)
+    handles, labels = fig.axes[0].get_legend_handles_labels()
+    fig.legend(handles, labels, loc="upper center", bbox_to_anchor=(0.52, 0.995),
+               ncol=5, fontsize=6.3, frameon=False, columnspacing=1.1, handlelength=1.8)
     _save(fig, "fig_p5_q2_strat.png")
 
 
