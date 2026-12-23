@@ -1,4 +1,4 @@
-"""Pure-Antigravity from-scratch forensic EDA for Q3 (Jan-Nov 2025 ONLY).
+"""From-scratch forensic EDA for Q3 (Jan-Nov 2025 ONLY).
 
 Strictly zero imports from legacy q3_* directories.
 Reads ONLY validated byte ranges strictly prior to 2025-11-30 00:00:00.

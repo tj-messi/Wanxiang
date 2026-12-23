@@ -1,4 +1,4 @@
-"""Pure-Antigravity Q3 & PPT figure generator (strictly JSON/CSV driven).
+"""Q3 & PPT figure generator (strictly JSON/CSV driven).
 
 Reads ONLY frozen q3_agy/ JSON/CSV outputs and q1_q2_pvod/tables/q1/single_window.csv.
 ZERO reads of train.csv; ZERO hardcoded untraced metrics; ZERO legacy C6/P3/M1_L1 copy.
@@ -410,7 +410,7 @@ def build_ppt_q3_pipeline(summary, hmm_mat):
     ax.axis("off")
 
     # Section title bar inside figure
-    ax.text(0.28, 4.78, "纯 Antigravity 第三题定稿 A2（HMM3_D4_GlobalWiener）因果推理管线 · 零树模型 · 零监督回填",
+    ax.text(0.28, 4.78, "第三题定稿 A2（HMM3_D4_GlobalWiener）因果推理管线 · 零树模型 · 零监督回填",
             ha="left", va="center", fontsize=11.6, fontweight="bold", color=NAVY)
 
     # 5 horizontal stages with ample padding

@@ -1,4 +1,4 @@
-"""Verification harness for Pure-Antigravity Q3 Stage 2 (A2 locked).
+"""Verification harness for Q3 Stage 2 (A2 locked).
 
 Modes:
   --step 2a           : Strictly Jan-Nov ONLY (no December bytes). Full Table A

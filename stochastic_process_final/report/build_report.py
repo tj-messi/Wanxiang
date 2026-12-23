@@ -273,7 +273,7 @@ def summary_legacy():
         para(f"[{i}]  {r}",10.5,align=Align.LEFT,line=1.15)
 
 def study_agy():
-    """Four Q3 report pages for the pure-Antigravity locked A2 delivery."""
+    """Four Q3 report pages for the locked generative A2 delivery."""
     s = json.loads((ROOT / "q3_agy/summary_agy.json").read_text(encoding="utf-8"))
     d = json.loads((ROOT / "q3_agy/decision_agy.json").read_text(encoding="utf-8"))
     lock = json.loads((ROOT / "q3_agy/stage2_lock_agy.json").read_text(encoding="utf-8"))
@@ -413,7 +413,7 @@ def summary_agy():
     page("第五章　总结与参考文献")
     head("5.1　三题结论闭环")
     para("第一、二题（PVOD 路线 B）：AutoRidge 在验证与测试总体 MAE 均领先（测试 MAE 较 SeasonalNaive 降 6.0%）；按预报辐照变化分组后，小变化 8 窗平均 MAE 反转由昨日曲线领先，但全天 RMSE 仍由 AutoRidge 领先（0.299542 对 0.311156）。AutoLGBM 仅代表本次流水线配置，负值置零（0.841281）只作事后复算。")
-    para("第三题（纯 Antigravity 从零重做）：基于 3 参数热物理律、天文晴空去趋势、标准化 D4 三态共享一阶 HMM 7 日因果滤波与功率域 1 参维纳收缩，按预注册六道硬门槛与平局规则锁定纯生成式 A2（零树模型）。表 A 2.7651%（7/7 折胜 B1_Ridge −0.4837 pp、胜 B3_F_Only −0.2326 pp）、B1 2.8661%、B2 2.3970%；全年双环境耗时 10.90 / 11.07 s；12 月单次工程终检 1.9778%（较 SeasonalNaive 2.4727% 降 −0.4949 pp）。")
+    para("第三题（自主从零建模与验证）：基于 3 参数热物理律、天文晴空去趋势、标准化 D4 三态共享一阶 HMM 7 日因果滤波与功率域 1 参维纳收缩，按预注册六道硬门槛与平局规则锁定纯生成式 A2（零树模型）。表 A 2.7651%（7/7 折胜 B1_Ridge −0.4837 pp、胜 B3_F_Only −0.2326 pp）、B1 2.8661%、B2 2.3970%；全年双环境耗时 10.90 / 11.07 s；12 月单次工程终检 1.9778%（较 SeasonalNaive 2.4727% 降 −0.4949 pp）。")
     head("5.2　边界披露与后续实验")
     para("本文严格遵守四项诚实边界：① A2 − A1 的表 A 净降（−0.0128 pp）有 62.75% 来自单折 F4，冻结秋窗基本持平；② A3、StateWiener 及 A6 − A5 均跨 0，未证实 3 档维纳增量；③ A4 在 F1/F5/F7/B1/B2 数值更低，但在预注册下保留 A2（秋末 M10–M11 负偏更小）；④ α_global 呈现夏秋下滑、秋冬回升（0.90 → 0.60 → 0.85），后续可在新预注册冬季盲测上检验随季节因果滚动更新 α 或 A2/A4 自适应加权。")
     note("复现入口：q1_q2_pvod/run_pvod.py、analyze.py；q3_agy/eda_stochastic.py、exp_agy.py、verify_stage2_agy.py、make_figures_agy.py；Wanxiang_PV_Student/run.py。完整命令见 README.md。")

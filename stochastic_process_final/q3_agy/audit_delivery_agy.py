@@ -1,4 +1,4 @@
-"""Final automated audit + clean review ZIP builder for pure-Antigravity A2 delivery.
+"""Final automated audit + clean review ZIP builder for Q3 A2 delivery.
 
 Checks:
   1. Byte-for-byte SHA-256 of Wanxiang_PV_Student/solution.py == q3_agy/solution_agy.py,
@@ -26,7 +26,7 @@ Q3 = Path(__file__).resolve().parent
 ROOT = Q3.parent
 
 EXPECTED = {
-    "solution_agy": "8271801b92060ae6ea9983b0f77098abce8527a762e6c4b638776dadf4d6c1da",
+    "solution_agy": "85a6dd23cf8979e12c7727d5222ecfa0541049745c2a3833a2d3bd5b84da37ac",
     "run_py": "707fcc7cef9b00340715a107bdee42982b26ab0ae95f6ff0ac5e788cb762108d",
     "train_csv": "31688eb558c9122e65b9626cdd1c464d13d767d589b6823dc4428dcb6df8b30a",
 }

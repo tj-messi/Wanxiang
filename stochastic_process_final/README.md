@@ -1,10 +1,10 @@
 # 随机过程期末作业：次日光伏功率预测
 
-## 纯 Antigravity `A2` 最终交付口径
+## 第三题最终交付模型：纯生成式三态 HMM（`A2`）
 
 本版本正式采用完全从零重做、经独立审计与红队门禁放行的纯生成式模型 **`A2 = HMM3_D4_GlobalWiener`**（**零树模型、零监督特征回填、零旧代码导入**），并逐字节写入 `Wanxiang_PV_Student/solution.py`。核心链路：`P_phys_3p` 三参数光伏电池热物理律 + 天文晴空包络 `G_clear` → 折内 z-score 标准化 `D4` 共享参数三态一阶 HMM（三站独立序列 Baum–Welch）→ 7 步因果前向滤波 + 目标日 2 维 NWP 边缘似然求 3 分量高斯混合条件中位数 `k_bayes_med` → 功率域 1 参数因果全局维纳收缩 `α_global`。
 
-- `solution.py` / `solution_agy.py` SHA-256：`8271801b92060ae6ea9983b0f77098abce8527a762e6c4b638776dadf4d6c1da`
+- `solution.py` / `solution_agy.py` SHA-256：`85a6dd23cf8979e12c7727d5222ecfa0541049745c2a3833a2d3bd5b84da37ac`
 - `run.py` SHA-256：`707fcc7cef9b00340715a107bdee42982b26ab0ae95f6ff0ac5e788cb762108d`；`train.csv` SHA-256：`31688eb558c9122e65b9626cdd1c464d13d767d589b6823dc4428dcb6df8b30a`（均保持原字节未改动）。
 - **1–11 月内部验证（`december_rows_read=false`）**：表 A `2.7651%`（7/7 折胜 `B1_Ridge −0.4837 pp`、胜 `B3_F_Only −0.2326 pp`）、`B1_12d` `2.8661%`、`B2_89d` `2.3970%`；表 A 525 例（50,400 点）与 B2 267 例（25,632 点）全量逐点等价最大差 **`7.105×10⁻¹⁵ MW ≤ 10⁻⁹ MW`**。
 - **全年 365 天工程硬验收**：默认 BLAS **`10.90 s`**、单线程 BLAS **`11.07 s`**（均 `≤ 30.0 s`）；36/36 例 `(96,)` 有限、`[0, C]` 裁剪、夜间严格 `0.0 MW`、输入不可变、打乱行序与逆序差 **`0.0 MW`**、`hmm_audit`（`raw_min_eig = 0.00248 > 10⁻³`、`raw_max_cond = 327.1 ≤ 10³`）与 3 站 `P_phys_3p` 单调复验（`0` 违背）全部通过；全年 `α_global = 0.85`。
@@ -42,9 +42,8 @@ Fork 仓库：[tj-messi/Wanxiang](https://github.com/tj-messi/Wanxiang)
 |---|---|
 | `Wanxiang_PV_Student/` | 课程原版 `run.py` 与正式交付的纯生成式 `A2` `solution.py`（补入课程 `train.csv` 即可运行）。 |
 | `q1_q2_pvod/` | 第一、二题 PVOD 路线 B 复现脚本、上游输出、场景分层与配对误差表。 |
-| `q3_agy/` | 纯 Antigravity 第三题完整证据链：`eda_stochastic.py` / `eda_summary.json`、`exp_agy.py` / `summary_agy.json` / `decision_agy.json` 与 9 份 CSV、`solution_agy.py`、`verify_stage2_agy.py`、`stage2_*.json`、`hmm_matrix_agy.json`、`make_figures_agy.py`、`audit_delivery_agy.py`（发布包与仓库排除 `stage2_sandbox/`）。 |
+| `q3_agy/` | 第三题自主研究完整证据链：`eda_stochastic.py` / `eda_summary.json`、`exp_agy.py` / `summary_agy.json` / `decision_agy.json` 与 9 份 CSV、`solution_agy.py`、`verify_stage2_agy.py`、`stage2_*.json`、`hmm_matrix_agy.json`、`make_figures_agy.py`、`audit_delivery_agy.py`（发布包与仓库排除 `stage2_sandbox/`）。 |
 | `figures/` | `fig1` / `fig2`（Q1/Q2 保留未改）与 `fig3` / `fig4`（纯 `q3_agy/` JSON 驱动，300 DPI PNG + 矢量 PDF）。 |
-| `figures/ppt_diagrams/` | P03 `fig_ppt_task_io_agy_final`、P04 `fig_ppt_q12_pipeline_codex`、P09 `fig_ppt_q3_pipeline_agy_final`（PNG + PDF）。 |
 | `report/`、`slides/` | 11 页同济模板报告（含原生 OMML 公式）与 17 页通用术语版 WPS 演示文稿（含目录导引构建脚本、6 张通用科研配图及配套口语/解释讲稿）。 |
 
 ## 只验定稿（无需重跑实验）

@@ -1,4 +1,4 @@
-"""Pure-Antigravity Q3 Stage 1 Experiment (v1_agy-rev1 frozen contract).
+"""Q3 Stage 1 Experiment (v1_agy-rev1 frozen contract).
 
 Strictly ZERO imports from legacy q3_* directories.
 Reads ONLY validated Jan-Nov 2025 byte slices (<= 2025-11-29 23:45:00).

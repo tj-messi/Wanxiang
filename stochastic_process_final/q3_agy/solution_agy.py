@@ -1,4 +1,4 @@
-"""Locked Pure-Antigravity Q3 Solution: A2 (HMM3_D4_GlobalWiener).
+"""Locked Q3 Solution: A2 (HMM3_D4_GlobalWiener).
 
 Model summary:
   1. Per-site 3-parameter photovoltaic thermophysical law (P_phys_3p) with
