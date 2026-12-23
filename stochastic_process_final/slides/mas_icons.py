@@ -38,8 +38,7 @@ def shadow_rbox(ax, x, y, w, h, fc="white", ec="#D9CEC0", lw=0.95, r=1.8, zorder
     return box
 
 
-def pill_badge(ax, x, y, w, h, text, ec, fc="white", tc=None, fs=6.1, zorder=6,
-               fontweight: str = "bold", fontfamily: str | None = None):
+def pill_badge(ax, x, y, w, h, text, ec, fc="white", tc=None, fs=6.1, zorder=6):
     ax.add_patch(FancyBboxPatch(
         (x + 0.25, y - 0.28), w, h,
         boxstyle=f"round,pad=0,rounding_size={h/2}",
@@ -50,11 +49,8 @@ def pill_badge(ax, x, y, w, h, text, ec, fc="white", tc=None, fs=6.1, zorder=6,
         boxstyle=f"round,pad=0,rounding_size={h/2}",
         facecolor=fc, edgecolor=ec, linewidth=1.05, zorder=zorder,
     ))
-    kw = {}
-    if fontfamily is not None:
-        kw["fontfamily"] = fontfamily
     ax.text(x + w / 2, y + h / 2, text, ha="center", va="center",
-            fontsize=fs, fontweight=fontweight, color=tc or ec, zorder=zorder + 1, **kw)
+            fontsize=fs, fontweight="bold", color=tc or ec, zorder=zorder + 1)
 
 
 def icon_robot(ax, cx: float, cy: float, s: float = 2.0, color="#4A6A94", fill="#E6EDF5", zorder=6):
