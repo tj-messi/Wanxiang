@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
-"""Extended slide_kit builder adding P_toc_outline layout (modeled after reference weekly report).
+"""Extended slide_kit builder adding P_toc_outline and unified Blue-Left / Warm-Right layouts.
 
-Shows a full black-bold overview TOC slide, and before each major section shows a
-section-transition TOC slide where ONLY the upcoming section and its sub-items are
-bold black (#000000 / #111827) while all other sections fade to light gray (#BCC5D2).
+Unified visual grammar (extended from P04):
+  - Calm Tongji Blue monochrome on left structure zones (tables, text, callouts, summary)
+  - Warm cream non-blue hero visual zones on right (~59%-67% width)
+Leaves global slide_kit/build_deck.py completely untouched.
 """
 from __future__ import annotations
 
@@ -14,7 +15,6 @@ from pathlib import Path
 from typing import Any
 
 from pptx.enum.text import MSO_ANCHOR, PP_ALIGN
-from pptx.util import Inches
 
 KIT_DIR = Path(r"C:\Users\asus\.gemini\config\tools\slide_kit")
 sys.path.insert(0, str(KIT_DIR))
@@ -30,21 +30,17 @@ class DeckBuilderWithTOC(DeckBuilder):
             pnum,
         )
 
-        # Clean white main container matching Tongji academic theme
         card_x, card_y, card_w, card_h = 0.52, 1.04, 12.29, 5.88
         self.add_rect(
             slide, card_x, card_y, card_w, card_h,
             fill="#FFFFFF", border=self.C["card_border"], border_pt=0.85,
         )
-        # Subtle top navy rule
         self.add_rect(slide, card_x, card_y, card_w, 0.045, fill=self.C["primary_dark"])
 
         items: list[dict[str, Any]] = spec.get("items", [])
         active = spec.get("active_section", "all")
         is_all = (active == "all")
 
-        # Vertical layout computed to fill card gracefully
-        # Each group has 1 main row + len(children) sub rows
         weights = [1.0 + 0.56 * len(it.get("children", [])) for it in items]
         total_weight = sum(weights) + 0.35 * max(len(items) - 1, 0)
         usable_h = card_h - 0.86
@@ -53,16 +49,11 @@ class DeckBuilderWithTOC(DeckBuilder):
 
         for idx, it in enumerate(items):
             is_active = is_all or (idx == active)
-            # Active: crisp bold black; inactive: muted light gray (matching reference deck)
             main_color = "#000000" if is_active else "#C2CAD6"
             sub_color = "#1F2937" if is_active else "#D0D7E2"
-            bullet_main = "➢"
-            bullet_sub = "▸"
-
             children: list[str] = it.get("children", [])
             block_h = unit_h * (1.0 + 0.56 * len(children))
 
-            # Subtle left vertical accent bar ONLY when highlighting a single active section
             if (not is_all) and is_active:
                 self.add_rect(
                     slide, card_x + 0.58, cur_y + 0.04, 0.075, block_h - 0.08,
@@ -73,92 +64,210 @@ class DeckBuilderWithTOC(DeckBuilder):
                     fill="#F5F8FC", border=None,
                 )
 
-            # Main chapter heading row
             row_h = min(unit_h * 0.92, 0.54)
-            main_text = f"{bullet_main}  {it.get('title', '')}"
-            tb = self.add_textbox(
+            self.add_textbox(
                 slide,
-                card_x + 0.92,
-                cur_y + 0.02,
-                card_w - 2.60,
-                row_h,
-                main_text,
-                pt=19.5,
-                bold=is_active,
-                color=main_color,
-                valign=MSO_ANCHOR.MIDDLE,
-                is_title=True,
-                line_spacing=1.10,
+                card_x + 0.92, cur_y + 0.02, card_w - 2.60, row_h,
+                f"➢  {it.get('title', '')}",
+                pt=19.5, bold=is_active, color=main_color,
+                valign=MSO_ANCHOR.MIDDLE, is_title=True, line_spacing=1.10,
             )
 
-            # Optional right-side page/tag badge
             tag = it.get("tag", "")
             if tag:
                 self.add_textbox(
                     slide,
-                    card_x + card_w - 2.15,
-                    cur_y + 0.04,
-                    1.28,
-                    row_h - 0.04,
+                    card_x + card_w - 2.15, cur_y + 0.04, 1.28, row_h - 0.04,
                     tag,
-                    pt=11.5,
-                    bold=is_active,
+                    pt=11.5, bold=is_active,
                     color=self.C["primary"] if is_active else "#D0D7E2",
-                    align=PP_ALIGN.RIGHT,
-                    valign=MSO_ANCHOR.MIDDLE,
+                    align=PP_ALIGN.RIGHT, valign=MSO_ANCHOR.MIDDLE,
                 )
 
-            # Sub-items
             sub_y = cur_y + row_h + 0.04
             sub_h = min(unit_h * 0.52, 0.34)
             for child in children:
                 self.add_textbox(
                     slide,
-                    card_x + 1.56,
-                    sub_y,
-                    card_w - 2.60,
-                    sub_h,
-                    f"{bullet_sub}  {child}",
-                    pt=13.5,
-                    bold=is_active,
-                    color=sub_color,
-                    valign=MSO_ANCHOR.MIDDLE,
-                    is_title=False,
-                    line_spacing=1.12,
+                    card_x + 1.56, sub_y, card_w - 2.60, sub_h,
+                    f"▸  {child}",
+                    pt=13.5, bold=is_active, color=sub_color,
+                    valign=MSO_ANCHOR.MIDDLE, is_title=False, line_spacing=1.12,
                 )
                 sub_y += unit_h * 0.56
 
             cur_y += block_h + unit_h * 0.35
 
-        # Optional bottom hint strip
         hint = spec.get("hint", "")
         if hint:
             self.add_textbox(
                 slide,
-                card_x + 0.92,
-                card_y + card_h - 0.42,
-                card_w - 1.84,
-                0.28,
+                card_x + 0.92, card_y + card_h - 0.42, card_w - 1.84, 0.28,
                 hint,
-                pt=9.8,
-                bold=False,
-                color=self.C["text_muted"],
-                align=PP_ALIGN.RIGHT,
-                valign=MSO_ANCHOR.MIDDLE,
+                pt=9.8, bold=False, color=self.C["text_muted"],
+                align=PP_ALIGN.RIGHT, valign=MSO_ANCHOR.MIDDLE,
             )
 
-    def render_P3_table_mech_fig(self, slide, spec: dict[str, Any], pnum: int) -> None:
-        if not spec.get("left_fig_path"):
-            super().render_P3_table_mech_fig(slide, spec, pnum)
+    def _add_blue_bullets(self, slide, x: float, y: float, w: float, h: float,
+                          items: list[dict[str, Any]], pt: float = 9.4, line_sp: float = 1.18):
+        n = max(len(items), 1)
+        slot_h = h / n
+        blue_shades = [self.C["primary_dark"], self.C["primary"], "#2B74B9"]
+        for i, item in enumerate(items):
+            yy = y + i * slot_h
+            tone = item.get("tone")
+            if tone == "primary_dark":
+                c_hex = self.C["primary_dark"]
+            elif tone == "primary":
+                c_hex = self.C["primary"]
+            elif tone and str(tone).startswith("#"):
+                c_hex = tone
+            else:
+                c_hex = blue_shades[i % len(blue_shades)]
+            prefix = f"{i+1}. " if item.get("numbered", True) else "• "
+            self.add_textbox(slide, x, yy, w, 0.26, prefix + item.get("title", ""),
+                             pt=pt + 0.8, bold=True, color=c_hex, is_title=True, line_spacing=1.10)
+            self.add_textbox(slide, x, yy + 0.25, w, slot_h - 0.28, item.get("body", ""),
+                             pt=pt, color=self.C["text_main"], line_spacing=line_sp)
+
+    # ── P10: Top blue KPI strip + Left 1/3 blue numbered points + Right 2/3 warm EDA
+    def render_P1_kpi_bullets_fig(self, slide, spec: dict[str, Any], pnum: int) -> None:
+        self.add_chrome(slide, spec.get("section", ""), spec.get("title", ""), pnum)
+        self.add_card(slide, 0.38, 0.92, 12.573, 1.15, title=spec.get("overview_title", "核心概览"))
+        kpis = spec.get("kpis", [])[:3]
+        for i, k in enumerate(kpis):
+            kx = 0.54 + i * 1.44
+            self.add_rect(slide, kx, 1.32, 1.32, 0.62, fill=self.C["primary_light"], border=self.C["blue_border"], border_pt=0.7)
+            self.add_textbox(slide, kx, 1.36, 1.32, 0.30, str(k.get("value", "")), pt=13.5, bold=True, color=self.C["primary"], align=PP_ALIGN.CENTER, is_title=True)
+            self.add_textbox(slide, kx, 1.67, 1.32, 0.24, str(k.get("label", "")), pt=8.8, color=self.C["text_sub"], align=PP_ALIGN.CENTER)
+        self.add_textbox(slide, 4.92, 1.26, 7.80, 0.72, spec.get("overview_text", ""), pt=10.5, color=self.C["text_main"], valign=MSO_ANCHOR.MIDDLE, line_spacing=1.22)
+
+        # Left 1/3 card with blue-only numbered points
+        self.add_card(slide, 0.38, 2.20, 4.36, 4.82, title=spec.get("points_title", "核心发现"))
+        pts = spec.get("points", [])
+        n = max(len(pts), 1)
+        slot_h = 4.18 / n
+        blue_cols = [self.C["primary_dark"], self.C["primary"], "#2B74B9"]
+        for i, item in enumerate(pts):
+            yy = 2.66 + i * slot_h
+            c_hex = blue_cols[i % len(blue_cols)]
+            badge = slide.shapes.add_shape(1, 0, 0, 0, 0)  # placeholder replaced below
+            badge._element.getparent().remove(badge._element)
+            from pptx.enum.shapes import MSO_SHAPE
+            from pptx.util import Inches
+            ov = slide.shapes.add_shape(MSO_SHAPE.OVAL, Inches(0.54), Inches(yy + 0.04), Inches(0.30), Inches(0.30))
+            ov.fill.solid()
+            ov.fill.fore_color.rgb = self._hex_rgb(c_hex)
+            ov.line.fill.background()
+            ov.shadow.inherit = False
+            tf_b = ov.text_frame
+            tf_b.vertical_anchor = MSO_ANCHOR.MIDDLE
+            tf_b.margin_left = tf_b.margin_right = tf_b.margin_top = tf_b.margin_bottom = Inches(0)
+            pb = tf_b.paragraphs[0]
+            pb.alignment = PP_ALIGN.CENTER
+            rb = pb.add_run()
+            rb.text = str(i + 1)
+            self.set_run_font(rb, pt=10.5, bold=True, color="#FFFFFF")
+            self.add_textbox(slide, 0.94, yy + 0.01, 3.64, 0.30, item.get("title", ""),
+                             pt=11.4, bold=True, color=c_hex, is_title=True, line_spacing=1.12)
+            self.add_textbox(slide, 0.94, yy + 0.32, 3.64, slot_h - 0.38, item.get("body", ""),
+                             pt=9.6, color=self.C["text_main"], line_spacing=1.22)
+
+        # Right 2/3 warm non-blue hero EDA card
+        self.add_card(slide, 4.94, 2.20, 8.013, 4.82, title=spec.get("fig_title", "结果与分布总览"))
+        self.add_image_fit(slide, spec.get("fig_path"), 5.08, 2.60, 7.74, 4.30)
+
+    def _hex_rgb(self, val: str):
+        from build_deck import hex_rgb
+        return hex_rgb(val)
+
+    # ── P07: Left 1/3 blue cards + table + Right 2/3 warm Q2 pipeline hero
+    def render_P2_pipeline_table_cards(self, slide, spec: dict[str, Any], pnum: int) -> None:
+        if not spec.get("right_fig_path"):
+            super().render_P2_pipeline_table_cards(slide, spec, pnum)
             return
 
         self.add_chrome(slide, spec.get("section", ""), spec.get("title", ""), pnum)
-        # Left 1/3 column: compact table + real-data chart + Agentic Workflow summary (blue-only)
-        self.add_card(slide, 0.38, 0.92, 4.24, 2.48, title=spec.get("table_title", "任务与数据设置"))
+        cards = spec.get("right_cards", [])
+
+        # Top-left blue text card combining method roles & evaluation rules
+        self.add_card(slide, 0.38, 0.92, 4.36, 2.76, title="三种方法与统一评测口径")
+        y_cur = 1.32
+        if len(cards) >= 1:
+            self.add_textbox(slide, 0.54, y_cur, 4.04, 0.24, cards[0].get("title", ""),
+                             pt=10.2, bold=True, color=self.C["primary_dark"], is_title=True)
+            self.add_textbox(slide, 0.54, y_cur + 0.24, 4.04, 1.06, cards[0].get("body", ""),
+                             pt=9.0, color=self.C["text_main"], line_spacing=1.20)
+            y_cur += 1.34
+        if len(cards) >= 2:
+            self.add_rect(slide, 0.54, y_cur - 0.04, 4.04, 0.012, fill="#DCE6F2")
+            self.add_textbox(slide, 0.54, y_cur + 0.02, 4.04, 0.24, cards[1].get("title", ""),
+                             pt=10.2, bold=True, color=self.C["primary"], is_title=True)
+            self.add_textbox(slide, 0.54, y_cur + 0.26, 4.04, 0.74, cards[1].get("body", ""),
+                             pt=9.0, color=self.C["text_main"], line_spacing=1.18)
+
+        # Bottom-left table + calm blue callout card
+        self.add_card(slide, 0.38, 3.80, 4.36, 3.22, title=spec.get("table_title", "关键统计"))
         tbl = spec.get("table", {})
         if tbl.get("headers"):
             self.add_booktabs_table(
-                slide, 0.48, 1.36, 4.04, 1.94,
+                slide, 0.48, 4.20, 4.16, 1.66,
+                tbl["headers"], tbl.get("rows", []),
+                col_widths=tbl.get("col_widths"),
+                row_highlights=tbl.get("row_highlights"),
+                cell_colors=tbl.get("cell_colors"),
+                font_pt=tbl.get("font_pt", 9.0),
+            )
+        co = spec.get("callout", {})
+        if co:
+            self.add_callout(slide, 0.48, 5.98, 4.16, 0.90,
+                             co.get("title", ""), co.get("body", ""),
+                             style="info", body_pt=8.9)
+
+        # Right 2/3 full-height warm non-blue hero Pipeline
+        self.add_card(slide, 4.94, 0.92, 8.013, 6.10, title=spec.get("right_fig_title", "第二题分层比较与回溯流程"))
+        self.add_image_fit(slide, spec.get("right_fig_path"), 5.08, 1.34, 7.74, 5.56)
+
+    # ── P04 (left_fig_path) & P11 (no left_fig_path): Left 1/3 blue + Right 2/3 warm pipeline
+    def render_P3_table_mech_fig(self, slide, spec: dict[str, Any], pnum: int) -> None:
+        self.add_chrome(slide, spec.get("section", ""), spec.get("title", ""), pnum)
+
+        if spec.get("left_fig_path"):
+            # P04 (preserved exactly)
+            self.add_card(slide, 0.38, 0.92, 4.24, 2.48, title=spec.get("table_title", "任务与数据设置"))
+            tbl = spec.get("table", {})
+            if tbl.get("headers"):
+                self.add_booktabs_table(
+                    slide, 0.48, 1.36, 4.04, 1.94,
+                    tbl["headers"], tbl.get("rows", []),
+                    col_widths=tbl.get("col_widths"),
+                    row_highlights=tbl.get("row_highlights"),
+                    cell_colors=tbl.get("cell_colors"),
+                    font_pt=tbl.get("font_pt", 9.0),
+                )
+
+            lf_title = spec.get("left_fig_title", "")
+            self.add_card(slide, 0.38, 3.52, 4.24, 1.94, title=lf_title)
+            if lf_title:
+                self.add_image_fit(slide, spec.get("left_fig_path"), 0.44, 3.88, 4.12, 1.52)
+            else:
+                self.add_image_fit(slide, spec.get("left_fig_path"), 0.44, 3.58, 4.12, 1.82)
+
+            extra = spec.get("note_card", {})
+            self.add_card(slide, 0.38, 5.58, 4.24, 1.44, title=extra.get("title", "Agentic Workflow 三阶段机制"))
+            self.add_textbox(slide, 0.50, 5.96, 4.00, 0.98, extra.get("body", ""),
+                             pt=9.0, color=self.C["text_main"], line_spacing=1.22)
+
+            self.add_card(slide, 4.82, 0.92, 8.133, 6.10, title=spec.get("fig_title", "Agentic Workflow：训练调参 → 验证选型 → 测试评估"))
+            self.add_image_fit(slide, spec.get("fig_path"), 4.96, 1.34, 7.853, 5.56)
+            return
+
+        # P11: Same 1/3 blue-only left + 2/3 full-height warm non-blue hero Q3 pipeline
+        self.add_card(slide, 0.38, 0.92, 4.24, 2.76, title=spec.get("table_title", "模型参数与检验"))
+        tbl = spec.get("table", {})
+        if tbl.get("headers"):
+            self.add_booktabs_table(
+                slide, 0.48, 1.36, 4.04, 2.20,
                 tbl["headers"], tbl.get("rows", []),
                 col_widths=tbl.get("col_widths"),
                 row_highlights=tbl.get("row_highlights"),
@@ -166,26 +275,225 @@ class DeckBuilderWithTOC(DeckBuilder):
                 font_pt=tbl.get("font_pt", 9.0),
             )
 
-        # Middle-left real-data visualization card
-        lf_title = spec.get("left_fig_title", "")
-        self.add_card(slide, 0.38, 3.52, 4.24, 1.94, title=lf_title)
-        if lf_title:
-            self.add_image_fit(slide, spec.get("left_fig_path"), 0.44, 3.88, 4.12, 1.52)
-        else:
-            self.add_image_fit(slide, spec.get("left_fig_path"), 0.44, 3.58, 4.12, 1.82)
+        co = spec.get("callout", {})
+        if co:
+            self.add_callout(slide, 0.38, 3.80, 4.24, 1.56,
+                             co.get("title", ""), co.get("body", ""),
+                             style="info", body_pt=9.0)
 
-        # Bottom-left text explanation card
         extra = spec.get("note_card", {})
-        self.add_card(slide, 0.38, 5.58, 4.24, 1.44, title=extra.get("title", "Agentic Workflow 三阶段机制"))
-        self.add_textbox(
-            slide, 0.50, 5.96, 4.00, 0.98,
-            extra.get("body", ""),
-            pt=9.0, color=self.C["text_main"], line_spacing=1.22,
-        )
+        self.add_card(slide, 0.38, 5.48, 4.24, 1.54, title=extra.get("title", "关键细节"))
+        self.add_textbox(slide, 0.50, 5.88, 4.00, 1.04, extra.get("body", ""),
+                         pt=9.0, color=self.C["text_main"], line_spacing=1.20)
 
-        # Right 2/3 column (full height): hero non-blue warm Pipeline diagram
-        self.add_card(slide, 4.82, 0.92, 8.133, 6.10, title=spec.get("fig_title", "Agentic Workflow：训练调参 → 验证选型 → 测试评估"))
+        self.add_card(slide, 4.82, 0.92, 8.133, 6.10, title=spec.get("fig_title", "三态隐马尔可夫生成模型与单参数平滑推理流程"))
         self.add_image_fit(slide, spec.get("fig_path"), 4.96, 1.34, 7.853, 5.56)
+
+    # ── P05 (split_1_2) & P12 (wide table + bottom blue-left / warm-right)
+    def render_P4_main_table_findings(self, slide, spec: dict[str, Any], pnum: int) -> None:
+        self.add_chrome(slide, spec.get("section", ""), spec.get("title", ""), pnum)
+
+        if spec.get("layout_mode") == "split_1_2":
+            # P05: Left 1/3 blue table + findings; Right 2/3 warm hero May 14 curve
+            self.add_card(slide, 0.38, 0.92, 4.24, 2.20, title=spec.get("table_title", "评测结果"))
+            tbl = spec.get("table", {})
+            if tbl.get("headers"):
+                self.add_booktabs_table(
+                    slide, 0.48, 1.36, 4.04, 1.62,
+                    tbl["headers"], tbl.get("rows", []),
+                    col_widths=tbl.get("col_widths"),
+                    row_highlights=tbl.get("row_highlights"),
+                    cell_colors=tbl.get("cell_colors"),
+                    font_pt=tbl.get("font_pt", 9.0),
+                )
+            self.add_card(slide, 0.38, 3.24, 4.24, 3.78, title=spec.get("findings_title", "结果分析"))
+            self._add_blue_bullets(slide, 0.54, 3.68, 3.92, 3.16, spec.get("findings", []), pt=9.8, line_sp=1.24)
+
+            self.add_card(slide, 4.82, 0.92, 8.133, 6.10, title=spec.get("fig_title", "指标对比图"))
+            self.add_image_fit(slide, spec.get("fig_path"), 4.96, 1.36, 7.853, 5.48)
+            return
+
+        # P12: Full-width calm blue table + Bottom Left 1/3 blue findings + Bottom Right 2/3 warm forest plot
+        self.add_card(slide, 0.38, 0.90, 12.573, 3.16, title=spec.get("table_title", ""))
+        tbl = spec.get("table", {})
+        if tbl.get("headers"):
+            self.add_booktabs_table(
+                slide, 0.54, 1.38, 12.253, 2.52,
+                tbl["headers"], tbl.get("rows", []),
+                col_widths=tbl.get("col_widths"),
+                row_highlights=tbl.get("row_highlights"),
+                cell_colors=tbl.get("cell_colors"),
+                font_pt=tbl.get("font_pt", 9.3),
+            )
+        self.add_card(slide, 0.38, 4.18, 4.36, 2.84, title=spec.get("findings_title", "主要发现"))
+        self._add_blue_bullets(slide, 0.52, 4.58, 4.08, 2.34, spec.get("findings", []), pt=9.1, line_sp=1.16)
+
+        self.add_card(slide, 4.94, 4.18, 8.013, 2.84, title=spec.get("fig_title", "消融对比图"))
+        self.add_image_fit(slide, spec.get("fig_path"), 5.08, 4.56, 7.74, 2.34)
+
+    # ── P08: Left 38% blue table + callout + notes; Right 62% warm maxerr + strat bars
+    def render_P5_gallery_confusion(self, slide, spec: dict[str, Any], pnum: int) -> None:
+        self.add_chrome(slide, spec.get("section", ""), spec.get("title", ""), pnum)
+
+        # Left column (blue-only structure)
+        self.add_card(slide, 0.38, 0.92, 4.82, 3.16, title=spec.get("table_title", "分组误差对比"))
+        tbl = spec.get("table", {})
+        if tbl.get("headers"):
+            self.add_booktabs_table(
+                slide, 0.48, 1.36, 4.62, 2.58,
+                tbl["headers"], tbl.get("rows", []),
+                col_widths=tbl.get("col_widths"),
+                row_highlights=tbl.get("row_highlights"),
+                cell_colors=tbl.get("cell_colors"),
+                font_pt=tbl.get("font_pt", 9.0),
+            )
+
+        self.add_card(slide, 0.38, 4.20, 4.82, 2.82, title="大误差成因与适用条件")
+        co = spec.get("callout", {})
+        if co:
+            self.add_callout(slide, 0.50, 4.58, 4.58, 1.04,
+                             co.get("title", ""), co.get("body", ""),
+                             style="info", body_pt=8.9)
+        notes_cards = spec.get("note_cards", [])[:2]
+        if notes_cards:
+            self._add_blue_bullets(
+                slide, 0.52, 5.70, 4.54, 1.24,
+                [{"title": nc.get("title", ""), "body": nc.get("body", ""), "numbered": False,
+                  "tone": "primary_dark" if i == 0 else "primary"} for i, nc in enumerate(notes_cards)],
+                pt=8.9, line_sp=1.12,
+            )
+
+        # Right column (warm non-blue hero charts)
+        self.add_card(slide, 5.38, 0.92, 7.573, 3.74, title=spec.get("left_fig_title", "最大误差窗口对照"))
+        self.add_image_fit(slide, spec.get("left_fig_path"), 5.52, 1.32, 7.30, 3.22)
+
+        self.add_card(slide, 5.38, 4.78, 7.573, 2.24, title=spec.get("right_fig_title", "小变化组 vs 大变化组对比"))
+        self.add_image_fit(slide, spec.get("right_fig_path"), 5.52, 5.18, 7.30, 1.72)
+
+    # ── P13: Left 41% blue table + bullets; Right 59% full-height warm 2-panel hero
+    def render_P6_ablation_curves(self, slide, spec: dict[str, Any], pnum: int) -> None:
+        self.add_chrome(slide, spec.get("section", ""), spec.get("title", ""), pnum)
+
+        self.add_card(slide, 0.38, 0.92, 5.12, 3.58, title=spec.get("table_title", "替代模型对比"))
+        tbl = spec.get("table", {})
+        if tbl.get("headers"):
+            self.add_booktabs_table(
+                slide, 0.48, 1.36, 4.92, 3.00,
+                tbl["headers"], tbl.get("rows", []),
+                col_widths=tbl.get("col_widths"),
+                row_highlights=tbl.get("row_highlights"),
+                cell_colors=tbl.get("cell_colors"),
+                font_pt=tbl.get("font_pt", 9.0),
+            )
+
+        self.add_card(slide, 0.38, 4.62, 5.12, 2.40, title=spec.get("findings_title", "假设 H2 检验与融合退化分析"))
+        self._add_blue_bullets(slide, 0.52, 5.00, 4.84, 1.92, spec.get("findings", []), pt=9.0, line_sp=1.15)
+
+        self.add_card(slide, 5.68, 0.92, 7.273, 6.10, title=spec.get("fig_title", "替代随机过程相对误差增幅与理论误差下界"))
+        self.add_image_fit(slide, spec.get("fig_path"), 5.82, 1.34, 7.00, 5.56)
+
+    # ── P14: Left 41% blue table + findings; Right 59% warm heatmap/chips + warm drift/chips
+    def render_P7_dashboard_2x2(self, slide, spec: dict[str, Any], pnum: int) -> None:
+        self.add_chrome(slide, spec.get("section", ""), spec.get("title", ""), pnum)
+
+        # Left top: 12-month check table (calm blue)
+        self.add_card(slide, 0.38, 0.92, 5.18, 2.68, title=spec.get("table_title", "12 月检查与偏置对比"))
+        tbl = spec.get("table", {})
+        if tbl.get("headers"):
+            self.add_booktabs_table(
+                slide, 0.48, 1.36, 4.98, 2.10,
+                tbl["headers"], tbl.get("rows", []),
+                col_widths=tbl.get("col_widths"),
+                row_highlights=tbl.get("row_highlights"),
+                cell_colors=tbl.get("cell_colors"),
+                font_pt=tbl.get("font_pt", 9.0),
+            )
+
+        # Left bottom: findings (calm blue)
+        self.add_card(slide, 0.38, 3.72, 5.18, 2.70, title=spec.get("findings_title", "接口自测、失败日与适用范围"))
+        self._add_blue_bullets(slide, 0.52, 4.10, 4.90, 2.22, spec.get("findings", []), pt=9.1, line_sp=1.18)
+
+        # Right top: Warm caramel transition heatmap + 3 warm consistency chips (zero blue!)
+        self.add_card(slide, 5.74, 0.92, 7.213, 2.68, title=spec.get("top_left_title", "全年 365 天状态转移与一致性检验"))
+        self.add_image_fit(slide, spec.get("top_left_fig"), 5.86, 1.30, 3.05, 2.20)
+        self.add_textbox(slide, 9.04, 1.34, 3.76, 0.52, spec.get("top_left_text", ""),
+                         pt=9.1, color="#4B4039", line_spacing=1.18)
+        warm_diag = [
+            ("#FAF4F5", "#D9BFC3", "#8C525C"),
+            ("#F2F7F3", "#B9D1C0", "#4E7D5E"),
+            ("#FCF6EF", "#E2C9AE", "#B8733E"),
+        ]
+        for i, kv in enumerate(spec.get("diag_kpis", [])[:3]):
+            ky = 1.94 + i * 0.52
+            bg, bd, fg = warm_diag[i % 3]
+            self.add_rect(slide, 9.04, ky, 3.74, 0.44, fill=bg, border=bd, border_pt=0.8)
+            self.add_textbox(slide, 9.16, ky, 2.10, 0.44, kv.get("label", ""),
+                             pt=9.2, bold=True, color="#2E2623", valign=MSO_ANCHOR.MIDDLE)
+            self.add_textbox(slide, 11.24, ky, 1.44, 0.44, kv.get("value", ""),
+                             pt=9.8, bold=True, color=fg, align=PP_ALIGN.RIGHT, valign=MSO_ANCHOR.MIDDLE)
+
+        # Right bottom: Warm drift chart + 3 warm semantic KPI chips (zero blue!)
+        self.add_card(slide, 5.74, 3.72, 7.213, 2.70, title=spec.get("right_fig_title", "平滑权重 α 跨季轨迹"))
+        self.add_image_fit(slide, spec.get("right_fig_path"), 5.86, 4.10, 4.20, 2.22)
+        warm_kpis = {
+            "success": ("#F2F7F3", "#B9D1C0", "#4E7D5E"),
+            "info": ("#FCF6EF", "#E2C9AE", "#B8733E"),
+            "danger": ("#FAECE8", "#E3BDB2", "#C25134"),
+        }
+        for i, kc in enumerate(spec.get("right_kpis", [])[:3]):
+            ky = 4.12 + i * 0.74
+            bg, bd, fg = warm_kpis.get(kc.get("tone", "info"), warm_kpis["info"])
+            self.add_rect(slide, 10.18, ky, 2.62, 0.65, fill=bg, border=bd, border_pt=0.85)
+            self.add_textbox(slide, 10.26, ky + 0.04, 1.12, 0.57, str(kc.get("value", "")),
+                             pt=14.2, bold=True, color=fg, valign=MSO_ANCHOR.MIDDLE, is_title=True)
+            self.add_textbox(slide, 11.40, ky + 0.05, 1.32, 0.55, str(kc.get("label", "")),
+                             pt=8.7, color="#2E2623", valign=MSO_ANCHOR.MIDDLE, line_spacing=1.15)
+
+        if spec.get("banner"):
+            self.add_rect(slide, 0.38, 6.56, 12.573, 0.46, fill=self.C["primary_light"], border=self.C["blue_border"], border_pt=0.75)
+            self.add_textbox(slide, 0.56, 6.56, 12.22, 0.46, spec["banner"], pt=10.3, bold=True, color=self.C["primary_dark"], valign=MSO_ANCHOR.MIDDLE)
+
+    # ── P16: Calm cohesive Tongji Blue monochrome 3-column summary
+    def render_P8_three_column_summary(self, slide, spec: dict[str, Any], pnum: int) -> None:
+        self.add_chrome(slide, spec.get("section", ""), spec.get("title", ""), pnum)
+        cols = spec.get("columns", [])[:3]
+        palette = [
+            ("#0A2F5C", "#EEF4FB", "#B9D1EC"),
+            ("#1D5FA7", "#F2F6FA", "#C4D8EE"),
+            ("#005BAC", "#EBF3FC", "#B3CFEE"),
+        ]
+        cw = 3.98
+        gap = 0.316
+        for i, col in enumerate(cols):
+            cx = 0.38 + i * (cw + gap)
+            fg, bg, bd = palette[i % 3]
+            self.add_card(slide, cx, 1.00, cw, 5.92)
+            self.add_rect(slide, cx, 1.00, cw, 0.56, fill=fg)
+            self.add_textbox(slide, cx + 0.22, 1.00, cw - 0.44, 0.56, col.get("title", ""),
+                             pt=15.0, bold=True, color="#FFFFFF", valign=MSO_ANCHOR.MIDDLE, is_title=True)
+            self.add_rect(slide, cx + 0.20, 1.78, cw - 0.40, 1.06, fill=bg, border=bd, border_pt=0.9)
+            self.add_textbox(slide, cx + 0.26, 1.90, cw - 0.52, 0.48, col.get("kpi", ""),
+                             pt=20.0, bold=True, color=fg, align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.MIDDLE, is_title=True)
+            self.add_textbox(slide, cx + 0.26, 2.40, cw - 0.52, 0.34, col.get("kpi_sub", ""),
+                             pt=9.8, color=self.C["text_sub"], align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.MIDDLE)
+            items = col.get("items", [])
+            n = max(len(items), 1)
+            ih = min(1.22, 3.70 / n) if n <= 2 else 3.70 / n
+            for j, it in enumerate(items):
+                iy = 3.06 + j * ih
+                from pptx.util import Inches
+                tb = slide.shapes.add_textbox(Inches(cx + 0.22), Inches(iy), Inches(cw - 0.44), Inches(ih - 0.08))
+                tf = tb.text_frame
+                tf.word_wrap = True
+                tf.margin_left = tf.margin_right = tf.margin_top = tf.margin_bottom = Inches(0.01)
+                p = tf.paragraphs[0]
+                p.line_spacing = 1.25
+                rb = p.add_run()
+                rb.text = f"●  {it.get('title', '')}："
+                self.set_run_font(rb, pt=10.6, bold=True, color=fg)
+                rt = p.add_run()
+                rt.text = it.get("body", "")
+                self.set_run_font(rt, pt=10.4, bold=False, color=self.C["text_main"])
 
 
 def main() -> int:

@@ -208,15 +208,16 @@ def icon_sun(ax, cx: float, cy: float, s: float = 1.45, color="#C88A2E", fill="#
     _sq_e(ax, cx, cy, s * 0.48, fc=fill, ec=color, lw=0.8, zorder=zorder + 1)
 
 
-def icon_partly_cloudy(ax, cx: float, cy: float, s: float = 1.5, zorder=6):
+def icon_partly_cloudy(ax, cx: float, cy: float, s: float = 1.5, zorder=6,
+                       cloud_color: str = "#4A6A94", cloud_fill: str = "#E6EDF5"):
     """Sun peeking behind a cloud."""
     icon_sun(ax, cx + s * 0.34 * ASPECT, cy + s * 0.30, s * 0.68, zorder=zorder)
-    icon_cloud(ax, cx - s * 0.14 * ASPECT, cy - s * 0.10, s * 0.88, color="#4A6A94", fill="#E6EDF5", zorder=zorder + 2)
+    icon_cloud(ax, cx - s * 0.14 * ASPECT, cy - s * 0.10, s * 0.88, color=cloud_color, fill=cloud_fill, zorder=zorder + 2)
 
 
-def icon_moon(ax, cx: float, cy: float, s: float = 1.25, color="#4A6A94", fill="#DCE6F2", zorder=6):
+def icon_moon(ax, cx: float, cy: float, s: float = 1.25, color="#4A6A94", fill="#DCE6F2", bg_cut="#E1ECE4", zorder=6):
     _sq_e(ax, cx, cy, s * 0.72, fc=fill, ec=color, lw=0.75, zorder=zorder)
-    _sq_e(ax, cx + s * 0.32 * ASPECT, cy + s * 0.18, s * 0.56, fc="#E1ECE4", ec="none", zorder=zorder + 1)
+    _sq_e(ax, cx + s * 0.32 * ASPECT, cy + s * 0.18, s * 0.56, fc=bg_cut, ec="none", zorder=zorder + 1)
 
 
 def icon_solar(ax, cx: float, cy: float, s: float = 1.6, color="#4E7D5E", fill="#DCECE1", zorder=6):
