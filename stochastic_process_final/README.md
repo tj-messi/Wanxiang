@@ -48,9 +48,10 @@ uv run python examples/pvod_models_pipeline.py dataset/PVOD/station00.csv --mode
 ## 第三题研究设计、验证结果与接口自测
 
 - **研究问题与假设**：已知次日天气预报后，过去 7 天历史观测能否借天气隐状态持续性降低误差？**假设 H1**：三态 HMM 优于仅预报模型；**假设 H2**：离散三态优于连续高斯（卡尔曼滤波）及 4/5 态。
+- **天气信息利用**：充分利用接口提供的全部气象变量——过去 7 天实测与预报的辐照、温度（`lmd_ghi/temp`、`nwp_ghi/temp`）及预测日 `nwp_ghi/temp`，贯穿三参数物理映射、晴空包络去周期与 4 维三态 HMM 前向滤波。
 - **文献借鉴与独立工作**：借鉴 Rabiner (1989) HMM 前向滤波/EM、Antonanzas et al. (2016) 光伏物理映射、Koenker & Bassett (1978) L1 中位数回归；本组独立完成 1–11 月数据分析、折内 z-score 标准化共享 EM、混合后验中位数与单参数平滑推导及全部代码实现。
 - **核心算法与接口**：三参数光照-温度物理映射 + 晴空包络去周期 + 折内 z-score 标准化三态共享一阶 HMM（7 步前向滤波 + 次日预报似然求条件中位数）+ 单参数平滑。按学生包 `README.md` 实现 `Wanxiang_PV_Student/solution.py` 的 `fit/predict` 接口（所有盲测样本共用同一套算法，未改 `run.py`）。
-- **1–11 月滚动验证与假设检验**：7 折扩窗主验证（175 天）误差 **`2.7651%`**（7/7 折胜岭回归基线 `3.2488%`，降 `0.4837 pp`，胜仅预报树 `2.9977%`），**H1 获支持**；连续卡尔曼与 L1 样条落后 `0.21–0.24 pp`、4/5 态变差，**H2 获支持**。12 天短窗冻结测试 `2.8661%`，89 天长窗冻结回测 `2.3970%`。
+- **1–11 月滚动验证、Q2 直搬对照与假设检验**：7 折扩窗主验证（175 天）误差 **`2.7651%`**（7/7 折胜岭回归基线 `3.2488%`，降 `0.4837 pp`，胜仅预报树 `2.9977%`），**H1 获支持**；连续卡尔曼与 L1 样条落后 `0.21–0.24 pp`、4/5 态变差，**H2 获支持**。串联对照（`q3_hmm/eval_q2_transfer.py`）：直接迁移第二题模型到第三题后，纯历史 `AutoRidge` 为 `4.9073%`，天气融合 `RidgeNWP` / `LGBMNWP` 为 `3.3399%` / `3.3815%`（因缺少晴空去季节化导致春夏 F1–F3 误差达 `3.73%–4.58%` 且无 7 天预报偏差滤波）；12 月 12 例冬季小样本上 `LGBMNWP` 为 `1.5298%`（仅 4 天不代表跨全年泛化）。12 天短窗冻结测试 `2.8661%`，89 天长窗冻结回测 `2.3970%`。
 - **消融、退化案例与适用范围**：单参数平滑相对无平滑降低 `0.0128 pp`（`62.75%` 来自 8 月单折，秋窗基本持平）；分档平滑 95% 区间均跨 0；退化案例中 HMM+树融合主验证反而升高 `0.0156 pp`（早期树拖高 25 MW C 站 `+0.0802 pp`）。适用范围：平滑权重存在夏降冬升季节变化（`0.90 → 0.60 → 0.75 → 0.85`）。
 - **运行耗时与 12 月本地自测**：全年 365 天拟合加 36 次预测 **`10.90 s`**（单线程 **`11.07 s`**），实验与打包代码最大差 `7.105×10⁻¹⁵ MW`，防泄漏与光照单调性 21/21 均通过；12 月 4 天 12 例自测 `SeasonalNaive validation nMAE = 2.4727%`、`solution validation nMAE = 1.9778%`（误差集中于 `12-07` B/C 站正偏，样本较少不代表正式冬季盲测表现）。
 
@@ -85,20 +86,27 @@ solution validation nMAE = 1.9778%
 ## 从头复现实验与文档
 
 ```powershell
-# 1. 第三题 1-11 月探索性分析、滚动验证与打包测试
+# 1. 第二题 5 方法 × 双场景复现（需在 q1_q2_pvod\.cpu 环境运行）
+python -X utf8 q1_q2_pvod\run_q2_v2.py
+
+# 2. 第三题 1-11 月探索性分析、滚动验证、Q2 直搬对照与打包测试
 python q3_hmm\eda_stochastic.py
 python q3_hmm\run_experiments.py
+python -X utf8 q3_hmm\eval_q2_transfer.py
 python q3_hmm\verify_solution.py --step 2a
 python q3_hmm\verify_solution.py --step 2b-default
 python q3_hmm\verify_solution.py --step 2b-single
 python q3_hmm\verify_solution.py --step 2c
 
-# 2. 重新生成图表、报告与 PPT
+# 3. 重新生成图表、报告与 PPT
 python -X utf8 q3_hmm\make_figures.py
+python -X utf8 report\make_fig2_q2_v2.py
 python -X utf8 report\build_report.py
-python -X utf8 slides\make_charts_universal.py
+python -X utf8 slides\make_chart_q1_data.py
+python -X utf8 slides\make_charts_mas.py
+python -X utf8 slides\make_charts_warm_deck.py
 python -X utf8 slides\build_deck_with_toc.py slides\deck_spec.json -o "slides\随机过程期末汇报.pptx" --theme tongji_academic
-python -X utf8 slides\render_pptx_wps.py "slides\随机过程期末汇报.pptx" --outdir "slides\preview_slides_v2" --dpi 150 --keep-pdf --engine wps
+python -X utf8 slides\render_pptx_wps.py "slides\随机过程期末汇报.pptx" --outdir "slides\preview_slides_v19" --dpi 150 --keep-pdf --engine wps
 ```
 
 - **核心依赖（纯 CPU）**：`numpy`、`pandas`、`scipy`、`scikit-learn`

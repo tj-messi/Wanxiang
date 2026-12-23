@@ -1,0 +1,375 @@
+{
+  "description": "Direct transfer of Q2 models (nwp_workflow_models.py + pure-history AutoRidge) onto Q3 data",
+  "fold_starts": [
+    109,
+    141,
+    173,
+    205,
+    237,
+    269,
+    301
+  ],
+  "eval_offset": 7,
+  "eval_len": 25,
+  "december_cutoff": "2025-11-30 00:00:00",
+  "runtime_seconds": 106.81,
+  "table_a_7fold_175d": {
+    "B0_Naive_check": {
+      "n_days": 175,
+      "nMAE_pct": 4.628505,
+      "site_nMAE_pct": {
+        "A": 4.19425,
+        "B": 5.058321,
+        "C": 4.632945
+      },
+      "per_fold_nMAE_pct": {
+        "F1": 5.083608,
+        "F2": 6.553689,
+        "F3": 4.845268,
+        "F4": 3.402843,
+        "F5": 4.769824,
+        "F6": 4.573441,
+        "F7": 3.170863
+      }
+    },
+    "AutoRidge_pure": {
+      "n_days": 175,
+      "nMAE_pct": 4.907292,
+      "site_nMAE_pct": {
+        "A": 4.436368,
+        "B": 5.224557,
+        "C": 5.06095
+      },
+      "per_fold_nMAE_pct": {
+        "F1": 5.173384,
+        "F2": 6.389379,
+        "F3": 5.307189,
+        "F4": 4.150713,
+        "F5": 5.027488,
+        "F6": 4.621571,
+        "F7": 3.681318
+      }
+    },
+    "RidgeNWP_Q2": {
+      "n_days": 175,
+      "nMAE_pct": 3.339856,
+      "site_nMAE_pct": {
+        "A": 3.027989,
+        "B": 3.656628,
+        "C": 3.334952
+      },
+      "per_fold_nMAE_pct": {
+        "F1": 4.143494,
+        "F2": 4.298754,
+        "F3": 3.733095,
+        "F4": 2.610271,
+        "F5": 3.069969,
+        "F6": 2.928138,
+        "F7": 2.595272
+      }
+    },
+    "LGBMNWP_Q2": {
+      "n_days": 175,
+      "nMAE_pct": 3.381458,
+      "site_nMAE_pct": {
+        "A": 3.158937,
+        "B": 3.584656,
+        "C": 3.400781
+      },
+      "per_fold_nMAE_pct": {
+        "F1": 4.579625,
+        "F2": 4.512693,
+        "F3": 3.725071,
+        "F4": 2.398465,
+        "F5": 3.0,
+        "F6": 2.95313,
+        "F7": 2.501221
+      }
+    }
+  },
+  "december_12case": {
+    "B0_Naive_check": {
+      "n_cases": 12,
+      "nMAE_pct": 2.472688,
+      "site_nMAE_pct": {
+        "A": 1.953833,
+        "B": 2.078011,
+        "C": 3.38622
+      }
+    },
+    "AutoRidge_pure": {
+      "n_cases": 12,
+      "nMAE_pct": 3.277461,
+      "site_nMAE_pct": {
+        "A": 2.26169,
+        "B": 3.275323,
+        "C": 4.295369
+      }
+    },
+    "RidgeNWP_Q2": {
+      "n_cases": 12,
+      "nMAE_pct": 2.184642,
+      "site_nMAE_pct": {
+        "A": 2.129424,
+        "B": 2.037887,
+        "C": 2.386615
+      }
+    },
+    "LGBMNWP_Q2": {
+      "n_cases": 12,
+      "nMAE_pct": 1.529798,
+      "site_nMAE_pct": {
+        "A": 1.582893,
+        "B": 1.397302,
+        "C": 1.609199
+      }
+    }
+  },
+  "tuned_params": {
+    "F1": {
+      "A": {
+        "ridge": {
+          "alpha": 500.0
+        },
+        "lgbm": {
+          "num_leaves": 31,
+          "learning_rate": 0.05,
+          "min_child_samples": 40,
+          "n_estimators": 220
+        }
+      },
+      "B": {
+        "ridge": {
+          "alpha": 500.0
+        },
+        "lgbm": {
+          "num_leaves": 31,
+          "learning_rate": 0.03,
+          "min_child_samples": 80,
+          "n_estimators": 220
+        }
+      },
+      "C": {
+        "ridge": {
+          "alpha": 100.0
+        },
+        "lgbm": {
+          "num_leaves": 31,
+          "learning_rate": 0.05,
+          "min_child_samples": 40,
+          "n_estimators": 220
+        }
+      }
+    },
+    "F2": {
+      "A": {
+        "ridge": {
+          "alpha": 100.0
+        },
+        "lgbm": {
+          "num_leaves": 31,
+          "learning_rate": 0.03,
+          "min_child_samples": 80,
+          "n_estimators": 220
+        }
+      },
+      "B": {
+        "ridge": {
+          "alpha": 100.0
+        },
+        "lgbm": {
+          "num_leaves": 31,
+          "learning_rate": 0.03,
+          "min_child_samples": 80,
+          "n_estimators": 220
+        }
+      },
+      "C": {
+        "ridge": {
+          "alpha": 100.0
+        },
+        "lgbm": {
+          "num_leaves": 15,
+          "learning_rate": 0.05,
+          "min_child_samples": 40,
+          "n_estimators": 220
+        }
+      }
+    },
+    "F3": {
+      "A": {
+        "ridge": {
+          "alpha": 100.0
+        },
+        "lgbm": {
+          "num_leaves": 31,
+          "learning_rate": 0.05,
+          "min_child_samples": 40,
+          "n_estimators": 220
+        }
+      },
+      "B": {
+        "ridge": {
+          "alpha": 0.1
+        },
+        "lgbm": {
+          "num_leaves": 31,
+          "learning_rate": 0.03,
+          "min_child_samples": 80,
+          "n_estimators": 220
+        }
+      },
+      "C": {
+        "ridge": {
+          "alpha": 100.0
+        },
+        "lgbm": {
+          "num_leaves": 31,
+          "learning_rate": 0.03,
+          "min_child_samples": 80,
+          "n_estimators": 220
+        }
+      }
+    },
+    "F4": {
+      "A": {
+        "ridge": {
+          "alpha": 10.0
+        },
+        "lgbm": {
+          "num_leaves": 31,
+          "learning_rate": 0.03,
+          "min_child_samples": 80,
+          "n_estimators": 220
+        }
+      },
+      "B": {
+        "ridge": {
+          "alpha": 0.1
+        },
+        "lgbm": {
+          "num_leaves": 15,
+          "learning_rate": 0.05,
+          "min_child_samples": 40,
+          "n_estimators": 220
+        }
+      },
+      "C": {
+        "ridge": {
+          "alpha": 100.0
+        },
+        "lgbm": {
+          "num_leaves": 31,
+          "learning_rate": 0.03,
+          "min_child_samples": 80,
+          "n_estimators": 220
+        }
+      }
+    },
+    "F5": {
+      "A": {
+        "ridge": {
+          "alpha": 0.1
+        },
+        "lgbm": {
+          "num_leaves": 31,
+          "learning_rate": 0.03,
+          "min_child_samples": 80,
+          "n_estimators": 220
+        }
+      },
+      "B": {
+        "ridge": {
+          "alpha": 10.0
+        },
+        "lgbm": {
+          "num_leaves": 31,
+          "learning_rate": 0.03,
+          "min_child_samples": 80,
+          "n_estimators": 220
+        }
+      },
+      "C": {
+        "ridge": {
+          "alpha": 10.0
+        },
+        "lgbm": {
+          "num_leaves": 31,
+          "learning_rate": 0.03,
+          "min_child_samples": 80,
+          "n_estimators": 220
+        }
+      }
+    },
+    "F6": {
+      "A": {
+        "ridge": {
+          "alpha": 10.0
+        },
+        "lgbm": {
+          "num_leaves": 31,
+          "learning_rate": 0.03,
+          "min_child_samples": 80,
+          "n_estimators": 220
+        }
+      },
+      "B": {
+        "ridge": {
+          "alpha": 0.1
+        },
+        "lgbm": {
+          "num_leaves": 31,
+          "learning_rate": 0.03,
+          "min_child_samples": 80,
+          "n_estimators": 220
+        }
+      },
+      "C": {
+        "ridge": {
+          "alpha": 0.1
+        },
+        "lgbm": {
+          "num_leaves": 31,
+          "learning_rate": 0.03,
+          "min_child_samples": 80,
+          "n_estimators": 220
+        }
+      }
+    },
+    "F7": {
+      "A": {
+        "ridge": {
+          "alpha": 0.1
+        },
+        "lgbm": {
+          "num_leaves": 15,
+          "learning_rate": 0.05,
+          "min_child_samples": 40,
+          "n_estimators": 220
+        }
+      },
+      "B": {
+        "ridge": {
+          "alpha": 10.0
+        },
+        "lgbm": {
+          "num_leaves": 31,
+          "learning_rate": 0.03,
+          "min_child_samples": 80,
+          "n_estimators": 220
+        }
+      },
+      "C": {
+        "ridge": {
+          "alpha": 0.1
+        },
+        "lgbm": {
+          "num_leaves": 31,
+          "learning_rate": 0.03,
+          "min_child_samples": 80,
+          "n_estimators": 220
+        }
+      }
+    }
+  }
+}
