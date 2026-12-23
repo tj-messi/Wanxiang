@@ -1,230 +1,82 @@
-> **随机过程期末作业：次日光伏功率预测** · [作业目录与复现说明](stochastic_process_final/) · [实验报告 PDF](stochastic_process_final/report/随机过程期末作业报告.pdf) · [课堂汇报 PPTX](stochastic_process_final/slides/随机过程期末汇报.pptx)  
-> **小组成员与分工**：朱俊泽（2351114，复现/误差分析/第三题自主建模与报告汇报主笔）、项文涛（2251928，部分可视化）、程嘉豪（2553573，部分 Review）
+# 《随机过程》课程期末小组作业
 
-[中文](README.md) | [English](README.en.md)
+**基于随机过程建模的光伏功率预测与分析**
 
-<div align="center">
-
-# 🌙 明月 · 万象
-
-### 新能源出力预测 Agent：Harness 与 Agentic Workflow 两条并行路线
-
-[![Python 3.10–3.13](https://img.shields.io/badge/python-3.10%20%7C%203.13-blue.svg)](https://www.python.org/downloads/)
-[![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
-[![Renewable Energy Forecasting](https://img.shields.io/badge/task-renewable%20energy%20forecasting-blue.svg)](docs/architecture.md)
-
-**明月·万象** 用**两条并行技术路线**探索同一个问题：如何让 Agent 真正承担新能源场站的出力预测。
- `energy-tsf` 走 **Harness 路线**，`energy-expert` 走
-**Agentic Workflow 路线**。两者不是上下游，而是并列的两套解法。
-
-</div>
+- **提交日期**：2026-12-23
+- **GitHub 账号**：[tj-messi](https://github.com/tj-messi)
+- **本组仓库**：[tj-messi/Wanxiang](https://github.com/tj-messi/Wanxiang)（Fork 自 [SLAI-wanxiang-automl/Wanxiang](https://github.com/SLAI-wanxiang-automl/Wanxiang)）
 
 ---
 
-## 两条并行路线
+## 小组成员与分工
 
-同一个目标，两种 Agent 架构范式。
-
-```
-                    新能源出力预测（同一问题）
-                              │
-            ┌─────────────────┴─────────────────┐
-            │                                   │
-    路线 A · Harness                   路线 B · Agentic Workflow
-    packages/energy-tsf                packages/energy-expert
-    ──────────────────────              ────────────────────────────
-    Agent 在仓库外                       Agent 在仓库内
-    宿主 Codex / Claude / Pi …           agent.py + llm_reports.py
-             │                                   │
-             ▼                                   ▼
-    读 SKILL 契约理解意图                  LLM 工具调用：时序特征分析 /
-             │                            交叉验证 / 预测
-             ▼                                   │
-    自然语言 → 结构化 Request → TOML                ▼
-             │                          train_validation_test()
-             ▼                          训练内调参 → 验证选型 → 测试报告
-    确定性 CLI 工作流                              │
-    数值计算全部由代码完成                           ▼
-             │                          LLM 生成《训练经验报告》《最终测试报告》
-             ▼                          （排名仍由验证集指标决定）
-    四类任务轨道
-    建模 / 预测 / 回测 / 更新
-             │
-             ▼
-    轨道权限 → Candidate → 发布门禁 → Active
-    资产库 · 审计日志 · 有界更新
-```
-
-| | 路线 A · **Harness** | 路线 B · **Agentic Workflow** |
+| 姓名 | 学号 | 分工 |
 |---|---|---|
-| 组件 | `energy-tsf` | `energy-expert` |
-| Agent 位置 | 仓库外，宿主 Agent | 仓库内，`agent.py` |
-| 编排方式 | SKILL 契约 + 确定性 CLI | LLM 工具调用 + 流水线 |
-| 数值决策 | 全部由确定性代码完成 | 验证集指标（LLM 只做解释） |
-| 模型谱系 | 8 个 Provider，聚焦 | 宽：统计 / ML / 深度 / Prophet / sktime / 基础模型 |
-| 长期运行 | ✅ 预测 / 回测 / 受约束更新 | ❌ 评测完即止 |
-| 发布治理 | ✅ 门禁 / 分轨权限 / 审计日志 | ❌ |
-| 可复现性 | 强（配置哈希 + 输入指纹） | 中（依赖锁定，LLM 环节有随机性） |
-| 依赖重量 | 轻（pandas / sklearn / lgbm / xgb） | 重（torch / ray / prophet / …） |
-| 更适合 | 要长期跑、要出事能追责 | 要横向比、要出实验结论 |
-
-> 两条路线的能力覆盖有重叠也有差异。我们同时保留两者，用于对照与取长补短。
-> 选型建议见 [为什么是两条路线](docs/why-two-routes.md)。
+| 朱俊泽 | 2351114 | 第一题工作流复现、第二题多方法对比与误差分析、第三题自主建模与算法实现、实验报告与汇报主笔 |
+| 项文涛 | 2251928 | 部分实验结果与展示可视化 |
+| 程嘉豪 | 2553573 | 部分代码复核、实验结果与文档 Review |
 
 ---
 
-## 30 秒上手
+## 核心交付材料
 
-```bash
-git clone https://github.com/SLAI-wanxiang-automl/Wanxiang.git
-cd Wanxiang
-```
-
-**① 路线 B · Agentic Workflow**：跑通一次滚动评测（自带 PVOD 光伏数据）
-
-```bash
-cd packages/energy-expert
-uv sync --locked --group dev
-uv run python examples/quickstart.py          # 合成数据，验证环境
-uv run python examples/pvod_models_pipeline.py dataset/PVOD/station00.csv \
-  --models SeasonalNaive AutoRidge --h 96 --step 96 \
-  --season-length 96 --num-samples 3 --top-k 2 --plot
-```
-
-**② 路线 A · Harness**：安装并查看四类任务
-
-```bash
-cd ../energy-tsf
-pip install -e .
-energy-tsf --help
-```
-
-> 路线 A 设计为不由仓库自己注册 Agent，而是由外部宿主（Codex / Claude Code / Pi / DeepSeek 等）
-> 通过自然语言驱动，详见 [`packages/energy-tsf/AGENTS.md`](packages/energy-tsf/AGENTS.md)。
+- **实验报告（PDF）**：[随机过程期末作业报告.pdf](stochastic_process_final/report/随机过程期末作业报告.pdf)
+- **实验报告（DOCX）**：[随机过程期末作业报告.docx](stochastic_process_final/report/随机过程期末作业报告.docx)
+- **课堂汇报 PPT（17 页）**：[随机过程期末汇报.pptx](stochastic_process_final/slides/随机过程期末汇报.pptx)
+- **汇报讲稿**：[口语化讲稿](stochastic_process_final/slides/speech_8min_oral.md) · [零基础解释讲稿](stochastic_process_final/slides/speech_8min_glossary_guide.md)
+- **第三题定稿代码**：[solution.py](stochastic_process_final/Wanxiang_PV_Student/solution.py)
+- **完整实验与复现说明**：[stochastic_process_final/README.md](stochastic_process_final/README.md)
 
 ---
 
-## 单独使用某个组件
+## 三题内容与核心结果
 
-不需要 clone 整个仓库，也不需要装另一半的依赖。
+> 注：第一、二题相对误差以训练集历史峰值（`5.125781`）为分母；第三题误差以各站装机容量（`8/15/25 MW`）为分母，两类百分比不跨题混比。
 
-### 方式一：pip 直接安装（推荐）
+1. **第一题：基线模型复现与时间序列滚动预测**  
+   基于 PVOD `station00.csv`（截断缺口后保留 `15,802` 个连续点，每 15 分钟采样，按时间 `6:2:2` 切分，仅使用过去 7 天纯历史功率预测未来 96 步），复现 `SeasonalNaive` / `AutoRidge` / `AutoLGBM`。`AutoRidge` 在验证集与测试集均排第一，测试 MAE 为 **`0.350358`**（较 `SeasonalNaive` 降 **`6.0%`**），测试 RMSE 为 **`0.697265`**。
 
-```bash
-# 路线 A · Harness（Python 3.12+，依赖轻：pandas/sklearn/lightgbm/xgboost）
-pip install "git+https://github.com/SLAI-wanxiang-automl/Wanxiang.git#subdirectory=packages/energy-tsf"
+2. **第二题：多方法比较与误差分析**  
+   严格沿用第一题的 32 个冻结测试窗口，以训练集相邻两日预报光照总和绝对差中位数 `709.28` 分组（小变化组 8 窗 / 大变化组 24 窗，预报数据仅用于事后分组、不输入模型）。小变化组按 MAE 出现反转，`SeasonalNaive` 更低（`0.1359` vs `0.1481`），但按 RMSE 仍由 `AutoRidge` 领先（`0.2995`）；大变化组 `AutoRidge` 双指标全胜（MAE `0.4178`、RMSE `0.7863`）。典型突变日 `2019-06-07`（光照骤增，真实均值 `1.421` vs 纯历史预测 `0.695`）清晰揭示了纯历史外推的天花板。
 
-# 路线 B · Agentic Workflow（Python 3.10+，依赖较重：torch/neuralforecast/prophet 等）
-pip install "git+https://github.com/SLAI-wanxiang-automl/Wanxiang.git#subdirectory=packages/energy-expert"
-```
-
-可钉版本或提交：`...Wanxiang.git@<tag-or-sha>#subdirectory=packages/energy-tsf`。
-
-`uv` 项目里同样可用：
-
-```toml
-dependencies = [
-  "energy-tsf-harness @ git+https://github.com/SLAI-wanxiang-automl/Wanxiang.git@v0.1.0#subdirectory=packages/energy-tsf",
-]
-```
-
-### 方式二：只检出该目录（需要读源码或改代码）
-
-```bash
-git clone --filter=blob:none --sparse https://github.com/SLAI-wanxiang-automl/Wanxiang.git
-cd Wanxiang
-git sparse-checkout set packages/energy-tsf
-```
-
-`--filter=blob:none` 表示文件内容按需拉取，`sparse-checkout` 只把指定目录写进工作区。
-需要另一个组件时随时补上：
-
-```bash
-git sparse-checkout add packages/energy-expert
-```
-
-> cone 模式下仓库根目录的少量文件（README、LICENSE 等）仍会检出，这是正常行为。
-
-### 方式三：按需求选依赖，避免互相拖累
-
-| 需求 | 做法 | 不会引入 |
-|---|---|---|
-| 走 Harness 路线 | 只装 `energy-tsf` | torch / prophet / ray / pyspark |
-| 走 Agentic Workflow 路线 | 只装 `energy-expert` | — |
-| 两条都要对比着用 | clone 整仓，各自 `pip install -e` | — |
-
-这也是两条路线保持独立包的核心理由之一：Harness 路线要部署到场站侧，
-装一套 torch + ray 是不现实的。详见 [为什么是两条路线](docs/why-two-routes.md)。
-
-> **注意**：GitHub 网页端没有「下载单个文件夹」的官方入口。第三方 DownGit 类工具会丢失提交历史，
-> 不建议用于生产环境，请用上述三种方式之一。
->
+3. **第三题：引入次日预报的自主建模与验证**  
+   在模拟三站数据（`8 / 15 / 25 MW`）上全程隔离 12 月，仅在 1–11 月（333 天）做数据分析与滚动验证，构建零黑箱树的纯生成式方案：**三参数物理转换函数 + 折内 z-score 标准化三态共享一阶隐马尔可夫模型（7 步因果前向滤波） + 单参数平滑**。
+   - **7 折扩窗主验证（175 天）**：误差 **`2.7651%`**，7/7 折胜岭回归基线（`3.2488%`，净降 `0.4837` 个百分点，相对降 **`14.9%`**）；89 天长期冻结回测 **`2.3970%`**。
+   - **工程效率与稳定性**：全年 365 天拟合加 36 次预测默认耗时 **`10.90 s`**（单线程 **`11.07 s`**）；篡改目标日实测与乱序调用输出差严格为 **`0.0 MW`**，21/21 组物理单调性零违背。
+   - **12 月单次工程检查（非正式盲测）**：仅含 4 天 12 例已接触样本，`solution validation nMAE = 1.9778%`（较 `SeasonalNaive` `2.4727%` 降 `20.0%`），不参与调参或改选。
 
 ---
 
-## 核心能力
+## 目录结构
 
-**两条路线共有**
-
-- 🧩 **新能源场景的数据协议**：统一目标 `y`、历史协变量 `H`、未来已知协变量 `F`；未来协变量必须是预测时点可获得的预报，不能用事后实测冒充。
-- 📊 **时序严格的评测**：按时间顺序切分，超参只在训练集内搜索，验证集只做排名，测试集只做报告。
-- 🤖 **LLM 不参与数值决策**：只负责意图理解与结果解释，排行榜与发布由指标和门禁决定。
-
-**路线 A · Harness（energy-tsf）**
-
-- 🔁 **面向长期运行**：重复预测、滚动回测校准集成权重、受 `SearchPool` 约束的模型更新。
-- 🛡️ **受控发布**：候选方案必须过发布门禁才会原子替换 Active；预测轨道只读 Active。
-- 🧾 **可追溯执行**：配置哈希、输入指纹、计划、资产与门禁记录全量落盘，便于复核每次运行。
-- 🔒 **分轨权限**：每条轨道能做什么由配置写死，例如回测轨道 `allow_fit=false`，禁止借回测之名重训模型。
-
-**路线 B · Agentic Workflow（energy-expert）**
-
-- 🧩 **宽模型谱系**：统计 / 机器学习 / 深度学习 / Prophet / sktime / 时间序列基础模型，支持 Ray / Dask / Spark 分布式。
-- 🔬 **多窗口滚动评测**：`step_size` 推进预测起点，逐窗口出预测、指标与图表，三种集成方式。
-- 📝 **LLM 实验报告**：读取 `experiment_log.json` 生成《训练经验报告》《最终测试报告》，给出调参与选型建议。
-- 🗂️ **自带真实数据**：PVOD 光伏场站数据（15 分钟粒度，含实测气象 `lmd_*` 与 NWP 预报 `nwp_*`）。
+| 路径 | 说明 |
+|---|---|
+| `stochastic_process_final/Wanxiang_PV_Student/` | 课程原版评估入口 `run.py` 与第三题定稿 `solution.py`（补入 `train.csv` 即可运行） |
+| `stochastic_process_final/q1_q2_pvod/` | 第一、二题复现脚本、场景分层与误差分析结果 |
+| `stochastic_process_final/q3_agy/` | 第三题完整实验脚本、统计验证 JSON/CSV、健康审计与工程验收脚本 |
+| `stochastic_process_final/report/` | 11 页同济模板实验报告源码、DOCX 与 PDF |
+| `stochastic_process_final/slides/` | 17 页通用术语版 PPTX、配图、构建脚本及口语/解释双份讲稿 |
+| `stochastic_process_final/figures/` | 实验报告配图（PNG / PDF） |
 
 ---
 
-## 项目结构
+## 运行环境与快速复现
+
+- **核心依赖（纯 CPU）**：Python 3.10+、`numpy`、`pandas`、`scipy`、`scikit-learn`
+- **文档构建依赖（可选）**：`matplotlib`、`python-docx`、`python-pptx`、`lxml`、`Pillow`、`PyMuPDF`、`pywin32`（配合桌面 WPS）
+
+将课程提供的 `train.csv` 放入 `stochastic_process_final/Wanxiang_PV_Student/` 后运行：
+
+```bash
+cd stochastic_process_final/Wanxiang_PV_Student
+python run.py
+```
+
+预期输出：
 
 ```text
-Wanxiang/
-├── packages/
-│   ├── energy-expert/     路线 B · Agentic Workflow：库内 Agent、滚动评测、宽模型谱系、LLM 报告
-│   └── energy-tsf/        路线 A · Harness：外部宿主 Agent、任务轨道、发布门禁、审计日志
-├── docs/
-│   ├── architecture.md           两条路线的架构对照
-│   ├── why-two-routes.md          为什么并行保留两条路线
-│   ├── terminology.md             两条路线之间的术语映射
-│   └── roadmap.md                 路线图
-├── examples/              两条路线的对照流程
-└── scripts/               上游同步脚本（subtree pull / push）
+SeasonalNaive validation nMAE = 2.4727%
+solution validation nMAE = 1.9778%
 ```
 
----
-
-## 文档
-
-- [架构设计](docs/architecture.md) — 两条路线各自的控制流与对照
-- [为什么是两条路线](docs/why-two-routes.md) — 主动回答最常见的质疑
-- [术语映射表](docs/terminology.md) — 两条路线的概念对照
-- [路线图](docs/roadmap.md) — 近期与中长期计划
-
----
-
-## 许可证与署名
-
-- 本项目：[MIT](LICENSE)，Copyright © 2026 Shenzhen Loop Area Institute。
-- `packages/energy-expert` 基于 [TimeCopilot](https://github.com/TimeCopilot/timecopilot) 扩展，
-  保留上游 MIT 版权声明（Copyright © Azul Garza）。
-- 第三方依赖、基础模型权重与数据集适用各自许可证，本项目 MIT 不替代其授权条件。
-
----
-
-<div align="center">
-
-**明月 · 万象** · Mingyue Wanxiang
-*Two parallel routes — Harness and Agentic Workflow — for agentic renewable energy forecasting.*
-
-</div>
+> 完整从头复现步骤见 [stochastic_process_final/README.md](stochastic_process_final/README.md)。
