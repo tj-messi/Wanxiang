@@ -1,4 +1,0 @@
-model,gate1,gate2,gate3,gate4,gate5,gate6,table_A_delta_pp,folds_won,early_mean_better,late_mean_better,all_six
-P1,True,False,False,False,True,True,-0.10590607260481955,5,True,False,False
-P2,True,True,True,False,True,True,-0.10195508070657144,7,True,True,False
-P3,True,True,True,True,True,True,-0.10442206913953145,7,True,True,True

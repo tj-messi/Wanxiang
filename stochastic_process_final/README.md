@@ -1,54 +1,42 @@
-# 随机过程期末作业：次日光伏功率预测
+# 随机过程期末小组作业：光伏功率预测与分析
 
-## 第三题最终交付模型：纯生成式三态 HMM（`A2`）
+- **日期**：2026-12-23
+- **GitHub 账号**：[tj-messi](https://github.com/tj-messi)
+- **仓库地址**：[tj-messi/Wanxiang](https://github.com/tj-messi/Wanxiang)
 
-本版本正式采用完全从零重做、经独立审计与红队门禁放行的纯生成式模型 **`A2 = HMM3_D4_GlobalWiener`**（**零树模型、零监督特征回填、零旧代码导入**），并逐字节写入 `Wanxiang_PV_Student/solution.py`。核心链路：`P_phys_3p` 三参数光伏电池热物理律 + 天文晴空包络 `G_clear` → 折内 z-score 标准化 `D4` 共享参数三态一阶 HMM（三站独立序列 Baum–Welch）→ 7 步因果前向滤波 + 目标日 2 维 NWP 边缘似然求 3 分量高斯混合条件中位数 `k_bayes_med` → 功率域 1 参数因果全局维纳收缩 `α_global`。
-
-- `solution.py` / `solution_agy.py` SHA-256：`85a6dd23cf8979e12c7727d5222ecfa0541049745c2a3833a2d3bd5b84da37ac`
-- `run.py` SHA-256：`707fcc7cef9b00340715a107bdee42982b26ab0ae95f6ff0ac5e788cb762108d`；`train.csv` SHA-256：`31688eb558c9122e65b9626cdd1c464d13d767d589b6823dc4428dcb6df8b30a`（均保持原字节未改动）。
-- **1–11 月内部验证（`december_rows_read=false`）**：表 A `2.7651%`（7/7 折胜 `B1_Ridge −0.4837 pp`、胜 `B3_F_Only −0.2326 pp`）、`B1_12d` `2.8661%`、`B2_89d` `2.3970%`；表 A 525 例（50,400 点）与 B2 267 例（25,632 点）全量逐点等价最大差 **`7.105×10⁻¹⁵ MW ≤ 10⁻⁹ MW`**。
-- **全年 365 天工程硬验收**：默认 BLAS **`10.90 s`**、单线程 BLAS **`11.07 s`**（均 `≤ 30.0 s`）；36/36 例 `(96,)` 有限、`[0, C]` 裁剪、夜间严格 `0.0 MW`、输入不可变、打乱行序与逆序差 **`0.0 MW`**、`hmm_audit`（`raw_min_eig = 0.00248 > 10⁻³`、`raw_max_cond = 327.1 ≤ 10³`）与 3 站 `P_phys_3p` 单调复验（`0` 违背）全部通过；全年 `α_global = 0.85`。
-- **12 月唯一一次未改 `run.py` 工程终检**：`SeasonalNaive validation nMAE = 2.4727%`、`solution validation nMAE = 1.9778%`（A `1.4250%` / B `1.9992%` / C `2.5091%`，误差主要源于 `12-07` B/C 正偏 `+4.58% / +5.15%`）。**仅作已接触数据上的工程终检，不参与调参或改选，正式盲测结果未知。**
-
-### 诚实归因与边界披露
-
-1. `A2` 的精确定义为“拟合 HMM 后验下 `k_day` 条件中位数经线性维纳收缩与热物理映射得到的纯生成式预测”，不宣称“功率槽级精确 L1 贝叶斯最优”。
-2. `A2 − A1` 表 A 净降 `−0.0128 pp`（95% CI 不跨 0）中有 **`62.75%`** 来自单折 `F4`（`−0.0561 pp`），冻结秋窗 `B1/B2` 略逊纯缩放 `A1`（`+0.0021 / +0.0006 pp`），正文保留 `A1` 作精确消融行。
-3. `A3 − A2`（`+0.000038 pp`）、`A3 − Diag_StateWiener`（`+0.002450 pp`）、`A6 − A5`（`−0.000163 pp`）的 95% 区间全部跨 0，属**未证实/零结论**。
-4. `A4`（`0.5·A2 + 0.5·T_pool`）在 `F1/F5/F7/B1/B2` 数值更低，但表 A 劣于 `A2` `+0.0156 pp`（C 站 `+0.0802 pp`）且 `M10–M11` 负偏更大（`−0.4235%` vs `−0.3004%`），严守预注册纪律保留 `A2`。
-5. `α_global` 呈现夏秋下滑、秋冬回升（`0.90 → 0.60 → 0.75 → 0.85`），提示单一全局权重存在跨季漂移风险。
-
----
-
-汇报日期：2026-12-23  
-小组 GitHub 账号：[tj-messi](https://github.com/tj-messi)  
-Fork 仓库：[tj-messi/Wanxiang](https://github.com/tj-messi/Wanxiang)
-
-### 小组成员与分工
+## 小组成员与分工
 
 | 姓名 | 学号 | 分工 |
 |---|---|---|
-| 朱俊泽 | 2351114 | 路线 B 工作流复现、PVOD 多方法对比与误差分析、第三题自主建模与算法实现、实验报告与汇报主笔 |
+| 朱俊泽 | 2351114 | 第一题工作流复现、第二题多方法对比与误差分析、第三题建模与实现、实验报告与汇报主笔 |
 | 项文涛 | 2251928 | 部分实验结果与展示可视化 |
 | 程嘉豪 | 2553573 | 部分代码复核、实验结果与文档 Review |
 
-[实验报告 PDF](report/随机过程期末作业报告.pdf) · [可编辑 DOCX](report/随机过程期末作业报告.docx) · [课堂汇报 PPTX](slides/随机过程期末汇报.pptx) · [第三题定稿代码](Wanxiang_PV_Student/solution.py)
+[实验报告 PDF](report/随机过程期末作业报告.pdf) · [DOCX 源文件](report/随机过程期末作业报告.docx) · [课堂汇报 PPTX（17 页）](slides/随机过程期末汇报.pptx) · [第三题定稿代码](Wanxiang_PV_Student/solution.py)
 
-课堂汇报 PPT 共 **17 页通用术语版**（含 1 页总目录与 4 页章节高亮导引，面向人工智能与随机过程通用视角），配套 [口语化讲稿](slides/speech_8min_oral.md) 与 [零基础解释讲稿](slides/speech_8min_glossary_guide.md)。
+## 第三题方法与主要结果
+
+第三题采用**纯概率与物理结合**的预测方案：三参数光照-温度到功率物理映射 + 晴空包络去周期 + 折内 z-score 标准化三态共享一阶隐马尔可夫模型（EM 训练，7 步前向滤波与次日预报似然求条件中位数）+ 单参数曲线平滑。
+
+- **1–11 月滚动验证（333 天）**：7 折扩窗主验证（175 天）误差 **`2.7651%`**（7 折均优于岭回归基线 `3.2488%`，降低 `0.4837` 个百分点）；12 天短窗冻结测试 `2.8661%`，89 天长窗冻结回测 `2.3970%`。
+- **消融与季节变化观察**：单参数平滑相对无平滑在 175 天主验证上降低 `0.0128` 个百分点，但 `62.75%` 的收益集中在 8 月单折，秋季长窗基本持平；三组对比分档平滑的 95% 置信区间均跨过 0，说明分档权重相比单参数没有明显优势；平滑权重存在夏降冬升的季节变化（`0.90 → 0.60 → 0.75 → 0.85`）。
+- **运行耗时与检查**：全年 365 天拟合加 36 次预测默认耗时 **`10.90 s`**（单线程 **`11.07 s`**）；实验代码与打包代码在 792 例上的最大差值为 `7.105×10⁻¹⁵ MW`；防未来信息泄漏测试与光照单调性检查均通过。
+- **12 月单独测试**：未改动 `run.py`，4 天 12 个样本上 `SeasonalNaive validation nMAE = 2.4727%`，`solution validation nMAE = 1.9778%`（仅作跑通测试，因样本较少不代表正式冬季盲测表现）。
 
 ## 目录结构
 
 | 目录 | 说明 |
 |---|---|
-| `Wanxiang_PV_Student/` | 课程原版 `run.py` 与正式交付的纯生成式 `A2` `solution.py`（补入课程 `train.csv` 即可运行）。 |
-| `q1_q2_pvod/` | 第一、二题 PVOD 路线 B 复现脚本、上游输出、场景分层与配对误差表。 |
-| `q3_agy/` | 第三题自主研究完整证据链：`eda_stochastic.py` / `eda_summary.json`、`exp_agy.py` / `summary_agy.json` / `decision_agy.json` 与 9 份 CSV、`solution_agy.py`、`verify_stage2_agy.py`、`stage2_*.json`、`hmm_matrix_agy.json`、`make_figures_agy.py`、`audit_delivery_agy.py`（发布包与仓库排除 `stage2_sandbox/`）。 |
-| `figures/` | `fig1` / `fig2`（Q1/Q2 保留未改）与 `fig3` / `fig4`（纯 `q3_agy/` JSON 驱动，300 DPI PNG + 矢量 PDF）。 |
-| `report/`、`slides/` | 11 页同济模板报告（含原生 OMML 公式）与 17 页通用术语版 WPS 演示文稿（含目录导引构建脚本、6 张通用科研配图及配套口语/解释讲稿）。 |
+| `Wanxiang_PV_Student/` | 课程原版评估入口 `run.py` 与第三题定稿 `solution.py` |
+| `q1_q2_pvod/` | 第一、二题 PVOD 数据切分、复现脚本、场景分组与误差分析表 |
+| `q3_hmm/` | 第三题完整实验脚本、统计结果 JSON/CSV、健康检查与画图脚本 |
+| `figures/` | 实验报告配图（PNG / PDF） |
+| `report/` | 11 页同济模板实验报告源码、DOCX 与 PDF |
+| `slides/` | 17 页汇报 PPTX、10 张配图、构建脚本及口语/术语解释讲稿 |
 
-## 只验定稿（无需重跑实验）
+## 快速运行第三题定稿
 
-先将课程学生包 `train.csv`（105,120 行，SHA-256 `31688eb558c9122e65b9626cdd1c464d13d767d589b6823dc4428dcb6df8b30a`）放入 `Wanxiang_PV_Student/`，再在 PowerShell 执行：
+将课程提供的 `train.csv`（105,120 行）放入 `Wanxiang_PV_Student/` 后运行：
 
 ```powershell
 Push-Location Wanxiang_PV_Student
@@ -57,6 +45,7 @@ Pop-Location
 ```
 
 预期输出：
+
 ```text
 SeasonalNaive validation nMAE = 2.4727%
 solution validation nMAE = 1.9778%
@@ -65,26 +54,21 @@ solution validation nMAE = 1.9778%
 ## 从头复现实验与文档
 
 ```powershell
-# Step 1: 1–11 月从零随机过程法医级 EDA（严禁读 12 月）
-python q3_agy\eda_stochastic.py
+# 1. 第三题 1-11 月探索性分析、滚动验证与打包测试
+python q3_hmm\eda_stochastic.py
+python q3_hmm\run_experiments.py
+python q3_hmm\verify_solution.py --step 2a
+python q3_hmm\verify_solution.py --step 2b-default
+python q3_hmm\verify_solution.py --step 2b-single
+python q3_hmm\verify_solution.py --step 2c
 
-# Step 2: 1–11 月全量预注册实验、7 折与冻结回放、同步块自助法与硬审计
-python q3_agy\exp_agy.py
-
-# Step 3: Stage 2 全量等价（2A）、双环境 365 天验收（2B）与单次沙箱终检（2C）
-python q3_agy\verify_stage2_agy.py --step 2a
-python q3_agy\verify_stage2_agy.py --step 2b-default
-python q3_agy\verify_stage2_agy.py --step 2b-single
-python q3_agy\verify_stage2_agy.py --step 2c
-
-# Step 4: 纯 JSON/CSV 重建 Q3 图表、11 页报告与 17 页 WPS PPTX
-python -X utf8 q3_agy\make_figures_agy.py
+# 2. 重新生成图表、报告与 PPT
+python -X utf8 q3_hmm\make_figures.py
 python -X utf8 report\build_report.py
 python -X utf8 slides\make_charts_universal.py
 python -X utf8 slides\build_deck_with_toc.py slides\deck_spec.json -o "slides\随机过程期末汇报.pptx" --theme tongji_academic
 python -X utf8 slides\render_pptx_wps.py "slides\随机过程期末汇报.pptx" --outdir "slides\preview_slides_v2" --dpi 150 --keep-pdf --engine wps
-python -X utf8 q3_agy\audit_delivery_agy.py --zip
 ```
 
-> 依赖：实验仅需 `numpy / pandas / scipy / scikit-learn`（纯 CPU）；文档构建另需 `matplotlib / python-docx / python-pptx / lxml / Pillow / PyMuPDF / pywin32` 与桌面 WPS（`Kwps` / `KWPP` COM）。
-> 早期历史探索目录均不在本次交付结论与发布范围内，仅在本机留档。
+- **核心依赖（纯 CPU）**：`numpy`、`pandas`、`scipy`、`scikit-learn`
+- **文档构建依赖（可选）**：`matplotlib`、`python-docx`、`python-pptx`、`lxml`、`Pillow`、`PyMuPDF`、`pywin32`（配合桌面 WPS）

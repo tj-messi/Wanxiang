@@ -274,12 +274,12 @@ def summary_legacy():
 
 def study_agy():
     """Four Q3 report pages for the locked generative A2 delivery."""
-    s = json.loads((ROOT / "q3_agy/summary_agy.json").read_text(encoding="utf-8"))
-    d = json.loads((ROOT / "q3_agy/decision_agy.json").read_text(encoding="utf-8"))
-    lock = json.loads((ROOT / "q3_agy/stage2_lock_agy.json").read_text(encoding="utf-8"))
-    b_def = json.loads((ROOT / "q3_agy/stage2_2b_default.json").read_text(encoding="utf-8"))
-    b_sgl = json.loads((ROOT / "q3_agy/stage2_2b_single.json").read_text(encoding="utf-8"))
-    res = json.loads((ROOT / "q3_agy/stage2_result_agy.json").read_text(encoding="utf-8"))
+    s = json.loads((ROOT / "q3_hmm/summary.json").read_text(encoding="utf-8"))
+    d = json.loads((ROOT / "q3_hmm/decision.json").read_text(encoding="utf-8"))
+    lock = json.loads((ROOT / "q3_hmm/stage2_lock.json").read_text(encoding="utf-8"))
+    b_def = json.loads((ROOT / "q3_hmm/stage2_2b_default.json").read_text(encoding="utf-8"))
+    b_sgl = json.loads((ROOT / "q3_hmm/stage2_2b_single.json").read_text(encoding="utf-8"))
+    res = json.loads((ROOT / "q3_hmm/stage2_result.json").read_text(encoding="utf-8"))
 
     ta = s["table_a_summary"]
     b1 = s["b1_12d_summary"]
@@ -386,7 +386,7 @@ def study_agy():
 
     head("4.8　全年 365 天独立子进程工程硬验收与哈希锁")
     eng_rows = [
-        ["交付文件 SHA-256", f"solution.py / solution_agy.py = {lock['solution_sha256'][:16]}…（逐字节一致）"],
+        ["交付文件 SHA-256", f"solution.py / solution_hmm.py = {lock['solution_sha256'][:16]}…（逐字节一致）"],
         ["受保护原件 SHA-256", "run.py = 707fcc7c…；train.csv = 31688eb5…（零变动）"],
         ["全年默认 BLAS 环境", f"fit = {b_def['fit_seconds']:.2f} s + 36×predict = {b_def['predict_36_seconds']:.2f} s = {b_def['total_seconds']:.2f} s (≤ 30.0 s)"],
         ["全年单线程 BLAS 环境", f"fit = {b_sgl['fit_seconds']:.2f} s + 36×predict = {b_sgl['predict_36_seconds']:.2f} s = {b_sgl['total_seconds']:.2f} s (≤ 30.0 s)"],
@@ -416,7 +416,7 @@ def summary_agy():
     para("第三题（自主从零建模与验证）：基于 3 参数热物理律、天文晴空去趋势、标准化 D4 三态共享一阶 HMM 7 日因果滤波与功率域 1 参维纳收缩，按预注册六道硬门槛与平局规则锁定纯生成式 A2（零树模型）。表 A 2.7651%（7/7 折胜 B1_Ridge −0.4837 pp、胜 B3_F_Only −0.2326 pp）、B1 2.8661%、B2 2.3970%；全年双环境耗时 10.90 / 11.07 s；12 月单次工程终检 1.9778%（较 SeasonalNaive 2.4727% 降 −0.4949 pp）。")
     head("5.2　边界披露与后续实验")
     para("本文严格遵守四项诚实边界：① A2 − A1 的表 A 净降（−0.0128 pp）有 62.75% 来自单折 F4，冻结秋窗基本持平；② A3、StateWiener 及 A6 − A5 均跨 0，未证实 3 档维纳增量；③ A4 在 F1/F5/F7/B1/B2 数值更低，但在预注册下保留 A2（秋末 M10–M11 负偏更小）；④ α_global 呈现夏秋下滑、秋冬回升（0.90 → 0.60 → 0.85），后续可在新预注册冬季盲测上检验随季节因果滚动更新 α 或 A2/A4 自适应加权。")
-    note("复现入口：q1_q2_pvod/run_pvod.py、analyze.py；q3_agy/eda_stochastic.py、exp_agy.py、verify_stage2_agy.py、make_figures_agy.py；Wanxiang_PV_Student/run.py。完整命令见 README.md。")
+    note("复现入口：q1_q2_pvod/run_pvod.py、analyze.py；q3_hmm/eda_stochastic.py、run_experiments.py、verify_solution.py、make_figures.py；Wanxiang_PV_Student/run.py。完整命令见 README.md。")
     head("参考文献")
     refs = [
         "Antonanzas J, Osorio N, Escobar R, Urraca R, Martinez-de-Pison F J, Antonanzas-Torres F. Review of photovoltaic power forecasting. Solar Energy, 2016, 136: 78–111. DOI: 10.1016/j.solener.2016.06.069.",

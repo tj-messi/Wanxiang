@@ -1,23 +1,16 @@
-"""Locked Q3 Solution: A2 (HMM3_D4_GlobalWiener).
+"""Third-question forecasting model: physics mapping + 3-state HMM + smoothing.
 
-Model summary:
-  1. Per-site 3-parameter photovoltaic thermophysical law (P_phys_3p) with
-     derivative monotonicity check and SLSQP constrained fallback.
-  2. Per-site astronomical clear-sky envelope G_clear(doy, slot) via daylight
-     edges and 0.95 pinball regression on training observed irradiance.
-  3. Standardized 4-D (D4) K=3 shared-parameter 1st-order Gaussian HMM fitted
-     across independent per-site daily series (no cross-site concatenation).
-  4. Causal 7-day forward filter + target-day 2-D NWP marginal likelihood to
-     obtain mixture posterior median k_bayes_med on the original k_day scale.
-  5. Single power-domain causal global Wiener blending weight alpha_global
-     fitted on training days (day >= 7) minimizing equal-site-weight nMAE.
-
-Strict contract:
-  - numpy / pandas / scipy / sklearn + stdlib only; ZERO legacy imports.
-  - ZERO disk I/O; ZERO mutable cross-call state.
-  - predict() reads ONLY the 5 forecast columns (time, site, capacity_mw,
-    nwp_ghi, nwp_temp) and 8 history columns; never mutates caller inputs;
-    handles arbitrary row ordering and returns shape (96,) in caller order.
+Pipeline:
+  1. Fit a 3-parameter irradiance/temperature-to-power mapping per site with
+     monotonicity checks and a constrained SLSQP fallback.
+  2. Estimate a clear-sky envelope G_clear(doy, slot) via 0.95 quantile
+     regression on training observed irradiance to remove diurnal/seasonal cycles.
+  3. Fit a standardized 4-D, 3-state shared-transition Gaussian HMM across
+     per-site daily series using Baum-Welch (EM).
+  4. Run a 7-day forward filter with target-day forecast likelihood to compute
+     the posterior median clear-sky index k_bayes_med.
+  5. Blend the scaled forecast curve and smooth profile with a single weight
+     alpha_global fitted on training days to minimize equal-site-weight nMAE.
 """
 from __future__ import annotations
 

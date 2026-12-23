@@ -1,7 +1,7 @@
 {
   "model_locked": "A2_HMM3_D4_GlobalWiener",
   "solution_path": "q3_agy/solution_agy.py",
-  "solution_sha256": "85a6dd23cf8979e12c7727d5222ecfa0541049745c2a3833a2d3bd5b84da37ac",
+  "solution_sha256": "71133fcb6666d8073a1330a64c732cdce257bb40136a24db7dc130d91a9ec0a7",
   "static_audit": {
     "forbidden_hits": [],
     "bytes": 27723,
