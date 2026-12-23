@@ -1,0 +1,251 @@
+{
+  "train_peak": 5.125781,
+  "weather_threshold": 709.28,
+  "models": [
+    "AutoRidge",
+    "Theta",
+    "AutoLGBM",
+    "RidgeNWP",
+    "LGBMNWP"
+  ],
+  "pure_models": [
+    "AutoRidge",
+    "Theta",
+    "AutoLGBM"
+  ],
+  "nwp_models": [
+    "RidgeNWP",
+    "LGBMNWP"
+  ],
+  "horizons": [
+    96,
+    192,
+    288
+  ],
+  "wanxiang_val": {
+    "h96": [
+      {
+        "model": "AutoRidge",
+        "weight_policy": "frozen",
+        "n_origins": 32,
+        "n_predictions": 3072,
+        "mae": 0.4992903166600395,
+        "rmse": 0.9613810578474544,
+        "mean_mase": 1.97280465278333
+      },
+      {
+        "model": "Theta",
+        "weight_policy": "state_update",
+        "n_origins": 32,
+        "n_predictions": 3072,
+        "mae": 0.5586093624218816,
+        "rmse": 0.91837655069588,
+        "mean_mase": 2.142726762963214
+      },
+      {
+        "model": "AutoLGBM",
+        "weight_policy": "frozen",
+        "n_origins": 32,
+        "n_predictions": 3072,
+        "mae": 0.745220699277375,
+        "rmse": 1.216012401055809,
+        "mean_mase": 2.84293377573372
+      },
+      {
+        "model": "RidgeNWP",
+        "weight_policy": "frozen",
+        "n_origins": 32,
+        "n_predictions": 3072,
+        "mae": 0.365586694098801,
+        "rmse": 0.7430545221727332,
+        "mean_mase": 1.4470297358979858
+      },
+      {
+        "model": "LGBMNWP",
+        "weight_policy": "frozen",
+        "n_origins": 32,
+        "n_predictions": 3072,
+        "mae": 0.3582384893158963,
+        "rmse": 0.7483235656690855,
+        "mean_mase": 1.4179991805117607
+      }
+    ],
+    "h192": [
+      {
+        "model": "AutoRidge",
+        "weight_policy": "frozen",
+        "n_origins": 31,
+        "n_predictions": 5952,
+        "mae": 0.8573676041449216,
+        "rmse": 1.233831287691333,
+        "mean_mase": 3.307812022993874
+      },
+      {
+        "model": "Theta",
+        "weight_policy": "state_update",
+        "n_origins": 31,
+        "n_predictions": 5952,
+        "mae": 0.5603053051758403,
+        "rmse": 0.9196726952431459,
+        "mean_mase": 2.1561032882780724
+      },
+      {
+        "model": "AutoLGBM",
+        "weight_policy": "frozen",
+        "n_origins": 31,
+        "n_predictions": 5952,
+        "mae": 0.5377507695809527,
+        "rmse": 1.0613904575423379,
+        "mean_mase": 2.12021202363333
+      },
+      {
+        "model": "RidgeNWP",
+        "weight_policy": "frozen",
+        "n_origins": 31,
+        "n_predictions": 5952,
+        "mae": 0.34857582885793725,
+        "rmse": 0.7311688199035,
+        "mean_mase": 1.3898070776174543
+      },
+      {
+        "model": "LGBMNWP",
+        "weight_policy": "frozen",
+        "n_origins": 31,
+        "n_predictions": 5952,
+        "mae": 0.33684075108543826,
+        "rmse": 0.7213876278696553,
+        "mean_mase": 1.3381566074702902
+      }
+    ],
+    "h288": [
+      {
+        "model": "AutoRidge",
+        "weight_policy": "frozen",
+        "n_origins": 30,
+        "n_predictions": 8640,
+        "mae": 0.9180970025010688,
+        "rmse": 1.2833230824987116,
+        "mean_mase": 3.538124804291179
+      },
+      {
+        "model": "Theta",
+        "weight_policy": "state_update",
+        "n_origins": 30,
+        "n_predictions": 8640,
+        "mae": 0.5562433085655999,
+        "rmse": 0.9126724471531752,
+        "mean_mase": 2.1440809076725533
+      },
+      {
+        "model": "AutoLGBM",
+        "weight_policy": "frozen",
+        "n_origins": 30,
+        "n_predictions": 8640,
+        "mae": 0.5192021232305309,
+        "rmse": 1.0265006002937231,
+        "mean_mase": 2.049686618146845
+      },
+      {
+        "model": "RidgeNWP",
+        "weight_policy": "frozen",
+        "n_origins": 30,
+        "n_predictions": 8640,
+        "mae": 0.31662011846440086,
+        "rmse": 0.678094517197976,
+        "mean_mase": 1.2675455395624637
+      },
+      {
+        "model": "LGBMNWP",
+        "weight_policy": "frozen",
+        "n_origins": 30,
+        "n_predictions": 8640,
+        "mae": 0.3240621091662022,
+        "rmse": 0.6981212398195874,
+        "mean_mase": 1.2847547652229707
+      }
+    ]
+  },
+  "nwp_tuning": {
+    "h96_RidgeNWP": {
+      "best_params": {
+        "alpha": 10.0
+      },
+      "inner_score": 0.218889,
+      "metric": "mae"
+    },
+    "h96_LGBMNWP": {
+      "best_params": {
+        "num_leaves": 31,
+        "learning_rate": 0.05,
+        "min_child_samples": 40,
+        "n_estimators": 220
+      },
+      "inner_score": 0.185353,
+      "metric": "mae"
+    },
+    "h192_RidgeNWP": {
+      "best_params": {
+        "alpha": 100.0
+      },
+      "inner_score": 0.253084,
+      "metric": "mae"
+    },
+    "h192_LGBMNWP": {
+      "best_params": {
+        "num_leaves": 31,
+        "learning_rate": 0.03,
+        "min_child_samples": 80,
+        "n_estimators": 220
+      },
+      "inner_score": 0.204272,
+      "metric": "mae"
+    },
+    "h288_RidgeNWP": {
+      "best_params": {
+        "alpha": 500.0
+      },
+      "inner_score": 0.277647,
+      "metric": "mae"
+    },
+    "h288_LGBMNWP": {
+      "best_params": {
+        "num_leaves": 31,
+        "learning_rate": 0.05,
+        "min_child_samples": 40,
+        "n_estimators": 220
+      },
+      "inner_score": 0.203471,
+      "metric": "mae"
+    }
+  },
+  "worst_autoridge_window": {
+    "origin": "2019-06-07 17:30:00",
+    "start": "2019-06-07 17:45:00",
+    "weather": "large",
+    "delta_nwp": 14394.16,
+    "delta_lmd": 12843.0,
+    "mean_y": 1.4210082395833334,
+    "nwp_irrad_sum": 29897.55,
+    "lmd_irrad_sum": 30463.0,
+    "mae_AutoRidge": 0.7259488957101987,
+    "mae_Theta": 0.591389860924683,
+    "mae_AutoLGBM": 1.2174084900170639,
+    "mae_RidgeNWP": 0.22963877613639805,
+    "mae_LGBMNWP": 0.2679162603499062
+  },
+  "worst_lgbmnwp_window": {
+    "origin": "2019-06-06 17:30:00",
+    "start": "2019-06-06 17:45:00",
+    "weather": "large",
+    "delta_nwp": 12078.009999999998,
+    "delta_lmd": 9321.0,
+    "mean_y": 0.8975463333333332,
+    "nwp_irrad_sum": 15503.39,
+    "lmd_irrad_sum": 17620.0,
+    "mae_AutoRidge": 0.6412313320413849,
+    "mae_Theta": 0.33722156355286065,
+    "mae_AutoLGBM": 0.858936160380723,
+    "mae_RidgeNWP": 0.709221303961434,
+    "mae_LGBMNWP": 0.756793075903763
+  }
+}

@@ -191,7 +191,7 @@ class DeckBuilderWithTOC(DeckBuilder):
         cards = spec.get("right_cards", [])
 
         # Top-left blue text card combining method roles & evaluation rules
-        self.add_card(slide, 0.38, 0.92, 4.36, 2.76, title="三种方法与统一评测口径")
+        self.add_card(slide, 0.38, 0.92, 4.36, 2.76, title="五种方法与统一评测口径")
         y_cur = 1.32
         if len(cards) >= 1:
             self.add_textbox(slide, 0.54, y_cur, 4.04, 0.24, cards[0].get("title", ""),
