@@ -1,0 +1,171 @@
+{
+  "model_name": "TimeXer_HMM_Joint_CrossModal",
+  "parity_b2_max_abs_diff_mw": 1.27613475342514e-10,
+  "night_violations": 0,
+  "bound_violations": 0,
+  "future_leak_max_diff_mw": 0.0,
+  "forecast_shuffle_max_diff_mw": 0.0,
+  "mono_violations_21grid": 0,
+  "runtime_single_thread": {
+    "f5_fit_s": 3.6827264999737963,
+    "b2_267_pred_s": 2.565583899966441,
+    "full_365_fit_s": 3.7634966999758035,
+    "full_36_pred_s": 0.324011699995026,
+    "full_total_s": 4.0875083999708295
+  },
+  "full_365_hmm_audit": {
+    "all_finite": true,
+    "overall_share": [
+      0.33175130070477704,
+      0.34402389505117387,
+      0.32422480424404904
+    ],
+    "mu0_orig": [
+      0.29558443869408507,
+      0.6353361868782973,
+      0.9115215393127212
+    ],
+    "trans_diag": [
+      0.7562461844475933,
+      0.6459898528365818,
+      0.7792387062186179
+    ],
+    "raw_min_eig": 0.0024784608245952237,
+    "raw_max_cond": 327.1041964551054,
+    "ll_first": -2963.654009958176,
+    "ll_last": -2409.266887633231,
+    "n_iter": 30,
+    "train_causal_mean_entropy": 0.38508311700470027,
+    "train_causal_high_conf_ge_060": 0.8752327746741154
+  },
+  "full_365_A": [
+    [
+      0.7562461844475933,
+      0.19993704147208344,
+      0.04381677408032338
+    ],
+    [
+      0.1908877006862536,
+      0.6459898528365818,
+      0.16312244647716465
+    ],
+    [
+      0.04967834303794282,
+      0.17108295074343927,
+      0.7792387062186179
+    ]
+  ],
+  "full_365_mu0_orig": [
+    0.29558443869408507,
+    0.6353361868782973,
+    0.9115215393127212
+  ],
+  "full_365_theta_l2": 0.3976560172475393,
+  "dec_run_py_stdout": "SeasonalNaive validation nMAE = 2.4727%\nsolution validation nMAE = 1.9959%",
+  "dec_overall_naive_pct": 2.4726878428819443,
+  "dec_overall_solution_pct": 1.995928140245752,
+  "dec_by_site": {
+    "A": {
+      "naive_nMAE_pct": 1.9538330078125,
+      "solution_nMAE_pct": 1.3729035541481374,
+      "cases": [
+        {
+          "case_id": "A01",
+          "date": "2025-12-07",
+          "naive_nMAE_pct": 4.847015625,
+          "solution_nMAE_pct": 2.4933398167446112,
+          "solution_bias_pct": -2.2154203876193477
+        },
+        {
+          "case_id": "A02",
+          "date": "2025-12-15",
+          "naive_nMAE_pct": 0.32767578124999996,
+          "solution_nMAE_pct": 0.6890431885492422,
+          "solution_bias_pct": -0.6872740384674644
+        },
+        {
+          "case_id": "A03",
+          "date": "2025-12-23",
+          "naive_nMAE_pct": 0.45204687499999985,
+          "solution_nMAE_pct": 0.3414664658989665,
+          "solution_bias_pct": -0.07094759873150251
+        },
+        {
+          "case_id": "A04",
+          "date": "2025-12-31",
+          "naive_nMAE_pct": 2.18859375,
+          "solution_nMAE_pct": 1.9677647453997291,
+          "solution_bias_pct": 1.6792154195626514
+        }
+      ]
+    },
+    "B": {
+      "naive_nMAE_pct": 2.0780109374999998,
+      "solution_nMAE_pct": 2.0520110774140163,
+      "cases": [
+        {
+          "case_id": "B01",
+          "date": "2025-12-07",
+          "naive_nMAE_pct": 1.823575,
+          "solution_nMAE_pct": 4.786973673598579,
+          "solution_bias_pct": 4.786973673598579
+        },
+        {
+          "case_id": "B02",
+          "date": "2025-12-15",
+          "naive_nMAE_pct": 1.325240972222222,
+          "solution_nMAE_pct": 1.326106399117782,
+          "solution_bias_pct": -1.1480811448718093
+        },
+        {
+          "case_id": "B03",
+          "date": "2025-12-23",
+          "naive_nMAE_pct": 4.620236111111111,
+          "solution_nMAE_pct": 1.1533679235340262,
+          "solution_bias_pct": 1.0158176563652141
+        },
+        {
+          "case_id": "B04",
+          "date": "2025-12-31",
+          "naive_nMAE_pct": 0.5429916666666663,
+          "solution_nMAE_pct": 0.9415963134056787,
+          "solution_bias_pct": -0.8827308365985008
+        }
+      ]
+    },
+    "C": {
+      "naive_nMAE_pct": 3.386219583333333,
+      "solution_nMAE_pct": 2.5628697891751027,
+      "cases": [
+        {
+          "case_id": "C01",
+          "date": "2025-12-07",
+          "naive_nMAE_pct": 1.9037916666666665,
+          "solution_nMAE_pct": 5.4023181794128625,
+          "solution_bias_pct": 5.4023181794128625
+        },
+        {
+          "case_id": "C02",
+          "date": "2025-12-15",
+          "naive_nMAE_pct": 1.8509054166666663,
+          "solution_nMAE_pct": 2.7064880246620517,
+          "solution_bias_pct": 2.7064880246620517
+        },
+        {
+          "case_id": "C03",
+          "date": "2025-12-23",
+          "naive_nMAE_pct": 7.883841666666666,
+          "solution_nMAE_pct": 0.9022452560737967,
+          "solution_bias_pct": -0.6791540796285883
+        },
+        {
+          "case_id": "C04",
+          "date": "2025-12-31",
+          "naive_nMAE_pct": 1.9063395833333334,
+          "solution_nMAE_pct": 1.2404276965516992,
+          "solution_bias_pct": 1.2212660539719036
+        }
+      ]
+    }
+  }
+}

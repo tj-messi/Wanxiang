@@ -374,30 +374,33 @@ def make_p8_strat() -> None:
     _save(fig, "fig_p5_q2_strat.png")
 
 
-# 5. P10: fig_u_q3_eda.png (7.74 x 4.30 in)
+# 5. P11: fig_u_q3_eda.png (7.74 x 4.30 in) — 动机诊断：正午偏置 + 天气持续性 + 三态波动差异
 def make_q3_eda() -> None:
     eda = json.loads((Q3 / "eda_summary.json").read_text(encoding="utf-8"))
+    js = json.loads((Q3 / "summary_q3_joint.json").read_text(encoding="utf-8"))
     fig = plt.figure(figsize=(7.74, 4.30), facecolor=CREAM)
 
-    ax1 = fig.add_axes([0.085, 0.56, 0.38, 0.34])
+    # a: 日内 96 时刻平均偏置（两阶段正午低估 -1.48% vs TimeXer-HMM 收敛 -1.10%）
+    ax1 = fig.add_axes([0.085, 0.56, 0.405, 0.34])
     _style_axes(ax1, grid_axis="y")
-    sites = ["电站 A\n(8 MW)", "电站 B\n(15 MW)", "电站 C\n(25 MW)"]
-    xs = np.arange(3)
-    v3p = [eda["q1_photovoltaic_physics"][s]["models"]["3p"]["nMAE_pct"] for s in ("A", "B", "C")]
-    vhgb = [eda["q1_photovoltaic_physics"][s]["nonparametric_hgb_5fold_nMAE_pct"] for s in ("A", "B", "C")]
-    w = 0.34
-    ax1.bar(xs - w / 2, v3p, w, color=SAGE, label="三参数物理模型")
-    ax1.bar(xs + w / 2, vhgb, w, color=TAUPE, label="梯度提升树 (5 折)")
-    for i, (a, b) in enumerate(zip(v3p, vhgb)):
-        ax1.text(i - w / 2, a + 0.012, f"{a:.3f}", ha="center", va="bottom", fontsize=7.6, color=SAGE, fontweight="bold")
-        ax1.text(i + w / 2, b + 0.012, f"{b:.3f}", ha="center", va="bottom", fontsize=7.3, color=SUB)
-    ax1.set_xticks(xs, sites, fontsize=8.3, color=INK)
-    ax1.set_ylabel("归一化误差 (%)", fontsize=8.6, color=INK, fontweight="bold")
-    ax1.set_ylim(0, 0.56)
-    ax1.legend(loc="upper right", fontsize=7.3, ncol=2, columnspacing=0.6, handlelength=1.0, frameon=True, facecolor="white", edgecolor=BORDER_WARM)
-    ax1.set_title("a  物理转换模型优于非参数树模型", fontsize=9.8, color=INK, fontweight="bold", loc="left", pad=6)
+    hrs = np.arange(96) * 0.25
+    b_ts = np.array(js["diurnal_bias_profile_pct"]["two_stage"])
+    b_pr = np.array(js["diurnal_bias_profile_pct"]["proposed"])
+    ax1.axvspan(12.0, 14.0, color=CARAMEL_CHIP, alpha=0.62, zorder=1)
+    ax1.axhline(0.0, color=SPINE, lw=0.9, ls="--", zorder=2)
+    ax1.plot(hrs, b_ts, color=TERRA, lw=1.7, ls="--", label="两阶段条件 HMM", zorder=3)
+    ax1.plot(hrs, b_pr, color=SAGE, lw=2.0, label="TimeXer-HMM 联合", zorder=4)
+    ax1.text(13.0, -2.02, "正午低估\n−1.48%→−1.10%", ha="center", va="top",
+             fontsize=6.6, color=TERRA, fontweight="bold")
+    ax1.set_xlim(5.0, 19.5)
+    ax1.set_xticks([6, 9, 12, 15, 18], ["6时", "9时", "12时", "15时", "18时"], fontsize=7.8, color=INK)
+    ax1.set_ylim(-2.55, 0.95)
+    ax1.set_ylabel("有符号偏置 (%)", fontsize=8.4, color=INK, fontweight="bold")
+    ax1.legend(loc="upper left", fontsize=6.9, frameon=True, facecolor="white", edgecolor=BORDER_WARM)
+    ax1.set_title("a  两阶段正午系统性低估（联合预测收窄 25.6%）", fontsize=9.1, color=INK, fontweight="bold", loc="left", pad=6)
 
-    ax2 = fig.add_axes([0.555, 0.56, 0.415, 0.34])
+    # b: 天气状态强持续性 vs 预报误差零记忆
+    ax2 = fig.add_axes([0.565, 0.56, 0.405, 0.34])
     _style_axes(ax2, grid_axis="y")
     ac = eda["q5_cross_day_memory"]["daily_autocorr_lag1_7"]
     e_key = [k for k in ac.keys() if "e_k" in k][0]
@@ -408,152 +411,171 @@ def make_q3_eda() -> None:
     ax2.bar(lags + 0.18, ve, 0.34, color=TERRA, label="天气预报误差")
     ax2.axhline(0, color=SPINE, lw=0.9)
     for l, a, b in zip(lags, vk, ve):
-        ax2.text(l - 0.18, a + 0.02, f"{a:.2f}", ha="center", va="bottom", fontsize=7.4, color=CARAMEL, fontweight="bold")
+        ax2.text(l - 0.18, a + 0.02, f"{a:.2f}", ha="center", va="bottom", fontsize=7.3, color=CARAMEL, fontweight="bold")
         ax2.text(l + 0.18, b + (0.02 if b >= 0 else -0.02), f"{b:.2f}", ha="center",
-                 va="bottom" if b >= 0 else "top", fontsize=7.4, color=TERRA)
-    ax2.set_xticks(lags, [f"滞后 {l} 天" for l in lags], fontsize=8.2, color=INK)
-    ax2.set_ylabel("自相关系数", fontsize=8.6, color=INK, fontweight="bold")
+                 va="bottom" if b >= 0 else "top", fontsize=7.3, color=TERRA)
+    ax2.set_xticks(lags, [f"滞后 {l} 天" for l in lags], fontsize=8.0, color=INK)
+    ax2.set_ylabel("自相关系数", fontsize=8.4, color=INK, fontweight="bold")
     ax2.set_ylim(-0.12, 0.78)
-    ax2.legend(loc="upper right", fontsize=7.5, frameon=True, facecolor="white", edgecolor=BORDER_WARM)
-    ax2.set_title("b  天气状态强持续，预报误差几乎无记忆", fontsize=9.8, color=INK, fontweight="bold", loc="left", pad=6)
+    ax2.legend(loc="upper right", fontsize=7.2, frameon=True, facecolor="white", edgecolor=BORDER_WARM)
+    ax2.set_title("b  天气隐状态强持续，预报误差几乎无记忆", fontsize=9.1, color=INK, fontweight="bold", loc="left", pad=6)
 
+    # c: 阴/多云/晴三态下预报波动率与两阶段误差对比（解释为何需要状态门控）
     ax3 = fig.add_axes([0.085, 0.105, 0.885, 0.285])
     _style_axes(ax3, grid_axis="y")
-    wi = eda["q3_within_day_and_wiener"]
-    ow = wi["wiener_exact_unit_oracle"]
-    pw = wi["pooled_wiener_summary"]
-    names = ["电站 A", "电站 B", "电站 C", "三站均值"]
-    sm_vals = [ow[s]["Oracle_Smooth_nMAE_pct"] for s in ("A", "B", "C")] + [pw["Oracle_Smooth_nMAE_pct"]]
-    sc_vals = [ow[s]["Oracle_Scale_nMAE_pct"] for s in ("A", "B", "C")] + [pw["Oracle_Scale_nMAE_pct"]]
-    wn_vals = [ow[s]["global_opt_nMAE_pct"] for s in ("A", "B", "C")] + [pw["global_opt_nMAE_pct"]]
-    xx = np.arange(4); bw = 0.24
-    ax3.bar(xx - bw, sm_vals, bw, color=TAUPE, label="纯平滑曲线")
-    ax3.bar(xx, sc_vals, bw, color=CARAMEL, label="纯比例缩放曲线")
-    ax3.bar(xx + bw, wn_vals, bw, color=SAGE, label="最优加权混合（去噪 + 留细节）")
-    for i, (sm, sc, wn) in enumerate(zip(sm_vals, sc_vals, wn_vals)):
-        ax3.text(i - bw, sm + 0.025, f"{sm:.3f}", ha="center", va="bottom", fontsize=7.3, color=SUB)
-        ax3.text(i, sc + 0.025, f"{sc:.3f}", ha="center", va="bottom", fontsize=7.3, color=CARAMEL)
-        ax3.text(i + bw, wn + 0.025, f"{wn:.3f}", ha="center", va="bottom", fontsize=7.6, color=SAGE, fontweight="bold")
-    ax3.set_xticks(xx, names, fontsize=8.8, color=INK)
-    ax3.set_ylabel("理想日均下误差 (%)", fontsize=8.5, color=INK, fontweight="bold")
-    ax3.set_ylim(1.30, 2.24)
-    ax3.legend(loc="upper right", ncol=3, fontsize=7.5, columnspacing=1.0, frameon=True, facecolor="white", edgecolor=BORDER_WARM)
-    ax3.set_title("c  日内曲线加权平滑可进一步降低波动误差（三站均值再降 0.043 个百分点）",
-                  fontsize=9.6, color=INK, fontweight="bold", loc="left", pad=6)
+    sb = js["state_breakdown_175d"]
+    rw = js["nwp_ramp_by_state_175d"]
+    skeys = ["overcast", "cloudy", "sunny"]
+    snames = [
+        f"阴天\n(n={sb['overcast']['n_site_days']}站日)",
+        f"多云（波动最剧烈）\n(n={sb['cloudy']['n_site_days']}站日)",
+        f"晴朗\n(n={sb['sunny']['n_site_days']}站日)",
+    ]
+    xs = np.arange(3)
+    ts_err = [sb[k]["two_stage_nMAE_pct"] for k in skeys]
+    pr_err = [sb[k]["proposed_nMAE_pct"] for k in skeys]
+    bw = 0.26
+    ax3.bar(xs - bw / 2, ts_err, bw, color=TAUPE, label="两阶段条件 HMM 误差")
+    ax3.bar(xs + bw / 2, pr_err, bw, color=SAGE, label="TimeXer-HMM 联合误差")
+    for i, (k, a, b) in enumerate(zip(skeys, ts_err, pr_err)):
+        ax3.text(i - bw / 2, a + 0.08, f"{a:.2f}%", ha="center", va="bottom", fontsize=7.8, color=SUB)
+        ax3.text(i + bw / 2, b + 0.08, f"{b:.2f}%", ha="center", va="bottom", fontsize=7.9, color=SAGE, fontweight="bold")
+        ramp_txt = f"预报波动 {rw[k]['mean_norm_ramp']:.3f}"
+        ax3.text(i, max(a, b) + 0.56, ramp_txt, ha="center", va="bottom", fontsize=7.0,
+                 color=PLUM if k == "cloudy" else SUB, fontweight="bold" if k == "cloudy" else "normal")
+    ax3.set_xticks(xs, snames, fontsize=8.5, color=INK)
+    ax3.set_ylabel("归一化误差 (%)", fontsize=8.4, color=INK, fontweight="bold")
+    ax3.set_ylim(0, 5.75)
+    ax3.legend(loc="upper right", bbox_to_anchor=(0.995, 0.975), ncol=2, fontsize=7.3,
+               frameon=True, facecolor="white", edgecolor=BORDER_WARM, columnspacing=1.0)
+    ax3.set_title("c  三态预报波动与误差分布不均：多云态误差达晴天 2.6 倍，驱动跨模态状态门控",
+                  fontsize=9.3, color=INK, fontweight="bold", loc="left", pad=6)
     _save(fig, "fig_u_q3_eda.png")
 
 
-# 6. P12: fig_u_q3_ablation_forest.png (7.74 x 2.34 in)
+# 6. P13: fig_u_q3_ablation_forest.png (7.74 x 2.34 in) — 新 7 日块自助法 95% CI 森林图
 def make_q3_forest() -> None:
-    summary = json.loads((Q3 / "summary_agy.json").read_text(encoding="utf-8"))
-    raw = {r["pair"]: r for r in summary["pairwise_attributions"]}
+    js = json.loads((Q3 / "summary_q3_joint.json").read_text(encoding="utf-8"))
+    pw = js["pairwise_bootstrap"]
 
     selected = [
-        ("A2 - A1", "本文模型 vs 无平滑 HMM"),
-        ("A2 - Diag_Alpha05", "学习权重 α vs 固定 α=0.5"),
-        ("A3 - A2", "分档平滑 vs 单参数平滑"),
-        ("A3 - Diag_StateWiener", "按预报分档 vs 按隐状态分档"),
-        ("A5 - Diag_T_pool", "HMM+树融合 vs 纯树模型"),
+        ("Proposed_TimeXerHMM - M1_TwoStage_CondHMM", "TimeXer-HMM vs 两阶段 HMM"),
+        ("Proposed_TimeXerHMM - Abl_ConcatNoGate", "状态门控 vs 无门控拼接"),
+        ("Abl_ConcatNoGate - M1_TwoStage_CondHMM", "无门控拼接 vs 两阶段 HMM"),
+        ("Proposed_TimeXerHMM - Abl_RawPowerHMM", "隐气象令牌 vs 原始功率入 HMM"),
+        ("Proposed_TimeXerHMM - Abl_TempHistDrift", "季节不变令牌 vs 含温与滞后功率"),
     ]
 
     fig = plt.figure(figsize=(7.74, 2.34), facecolor=CREAM)
-    ax = fig.add_axes([0.30, 0.23, 0.67, 0.65])
+    ax = fig.add_axes([0.33, 0.23, 0.635, 0.65])
     _style_axes(ax, grid_axis="x")
     ax.axvline(0.0, color=SPINE, ls="--", lw=1.2, zorder=1)
     for i, (key, label) in enumerate(selected):
-        r = raw[key]
-        d, lo, hi, span0 = r["table_a_diff_pp"], r["pct_ci95_lo_pp"], r["pct_ci95_hi_pp"], r["spans_zero_pct"]
-        col = TAUPE if span0 else (SAGE if r["lhs"] == "A2" else CARAMEL)
+        r = pw[key]
+        d, lo, hi, span0 = r["mean_diff_pp"], r["ci95_lo_pp"], r["ci95_hi_pp"], r["spans_zero"]
+        col = TAUPE if span0 else SAGE
         ax.plot([lo, hi], [i, i], color=col, lw=2.8, solid_capstyle="round", zorder=2)
         ax.scatter([d], [i], color=col, s=50, zorder=3, edgecolors="white", lw=0.9)
-        tag = f"{d:+.4f}" + (" (跨 0，无定论)" if span0 else f" ({r['fold_wins_of_7']}/7 折胜)")
-        if span0 or key == "A5 - Diag_T_pool":
-            ax.text(hi + 0.004, i, tag, va="center", ha="left", fontsize=7.8,
-                    color=SUB if span0 else col, fontweight="normal" if span0 else "bold")
+        tag = f"{d:+.4f}" + (" (跨0)" if span0 else f" ({r['fold_wins_of_7']}/7折胜)")
+        if span0:
+            ax.text(hi + 0.0025, i, tag, va="center", ha="left", fontsize=7.5, color=SUB)
         else:
-            ax.text(lo - 0.004, i, tag, va="center", ha="right", fontsize=7.8, color=col, fontweight="bold")
+            ax.text(hi + 0.0025, i, tag, va="center", ha="left", fontsize=7.6, color=SAGE, fontweight="bold")
 
-    ax.set_yticks(range(len(selected)), [x[1] for x in selected], fontsize=8.4, color=INK)
+    ax.set_yticks(range(len(selected)), [x[1] for x in selected], fontsize=8.2, color=INK)
     ax.invert_yaxis()
-    ax.set_xlim(-0.165, 0.072)
-    ax.set_xlabel("主验证误差差值（百分点；负值表示左侧模型更好）", fontsize=8.4, color=INK, fontweight="bold")
-    ax.set_title("关键消融对比：95% 置信区间（按 7 天时间块自助抽样 2,000 次）",
-                 fontsize=9.4, color=INK, fontweight="bold", loc="left", pad=5)
+    ax.set_xlim(-0.072, 0.036)
+    ax.set_xlabel("主验证误差差值（百分点；负值表示左侧模型更优）", fontsize=8.3, color=INK, fontweight="bold")
+    ax.set_title("核心消融配对检验：95% 置信区间（7 日时间块自助抽样 2,000 次）",
+                 fontsize=9.3, color=INK, fontweight="bold", loc="left", pad=5)
     _save(fig, "fig_u_q3_ablation_forest.png")
 
 
-# 7. P13: fig_u_q3_counter_ceiling.png (7.00 x 5.56 in) — Full-height 2-row warm hero
+# 7. P14: fig_u_q3_counter_ceiling.png (7.00 x 5.56 in) — 上：相对 TimeXer-HMM 误差增幅；下：分状态改进 + 正午偏置
 def make_q3_counter_ceiling() -> None:
+    js = json.loads((Q3 / "summary_q3_joint.json").read_text(encoding="utf-8"))
     eda_v2 = json.loads((Q3 / "eda_v2_residual_summary.json").read_text(encoding="utf-8"))
     kd = eda_v2["2_daily_kday_models"]["A"]
     ou = eda_v2["3_three_block_ou_kf"]["A"]
-    oc = eda_v2["1_oracle_ceiling_decomposition"]["A"]
+    t175 = js["table_175d"]
+    base = t175["Proposed_TimeXerHMM"]["nMAE_pct"]
+    ts_base = t175["M1_TwoStage_CondHMM"]["nMAE_pct"]
+    ts_gap = ts_base - base
 
     fig = plt.figure(figsize=(7.00, 5.56), facecolor=CREAM)
     bg = fig.add_axes([0.0, 0.0, 1.0, 1.0], facecolor=CREAM)
     bg.set_xlim(0, 100); bg.set_ylim(0, 100); bg.axis("off")
 
-    # Top panel: alternative models error penalty
-    ax1 = fig.add_axes([0.21, 0.56, 0.74, 0.36])
+    # 上图：消融与经典替代模型相对 TimeXer-HMM 的误差增幅
+    ax1 = fig.add_axes([0.23, 0.56, 0.72, 0.36])
     _style_axes(ax1, grid_axis="x")
     models = [
-        ("4 态 HMM", kd["HMM_D4_K4"]["delta_vs_A2_pp"], CARAMEL),
-        ("5 态 HMM", kd["HMM_D4_K5"]["delta_vs_A2_pp"], CARAMEL),
-        ("平滑样条", kd["L1_Calib_nodoy"]["delta_vs_A2_pp"], TERRA),
-        ("线性卡尔曼", kd["KF_OU_lin"]["delta_vs_A2_pp"], TERRA),
-        ("对数卡尔曼", kd["KF_OU_logit"]["delta_vs_A2_pp"], TERRA),
-        ("分时段卡尔曼", ou["OU3_blk_minus_A2_pp"], TERRA),
-        ("仅用原始预报", kd["k_day_nwp"]["delta_vs_A2_pp"], TAUPE),
+        ("去日内/熵令牌", t175["Abl_PatchOnlyGated"]["nMAE_pct"] - base, OCHRE),
+        ("去门控拼接", t175["Abl_ConcatNoGate"]["nMAE_pct"] - base, CARAMEL),
+        ("两阶段条件 HMM", ts_gap, CARAMEL),
+        ("含温与滞后功率", t175["Abl_TempHistDrift"]["nMAE_pct"] - base, PLUM),
+        ("原始功率入 HMM", t175["Abl_RawPowerHMM"]["nMAE_pct"] - base, PLUM),
+        ("4 态 HMM", kd["HMM_D4_K4"]["delta_vs_A2_pp"] + ts_gap, TERRA),
+        ("连续卡尔曼滤波", kd["KF_OU_lin"]["delta_vs_A2_pp"] + ts_gap, TERRA),
+        ("分时段卡尔曼", ou["OU3_blk_minus_A2_pp"] + ts_gap, TAUPE),
     ]
     ys = np.arange(len(models))
     vals = [m[1] for m in models]
-    ax1.barh(ys, vals, height=0.60, color=[m[2] for m in models])
+    ax1.barh(ys, vals, height=0.62, color=[m[2] for m in models])
     for y, v in zip(ys, vals):
-        ax1.text(v + 0.006, y, f"+{v:.3f} pp", va="center", ha="left", fontsize=8.0, color=INK, fontweight="bold")
-    ax1.set_yticks(ys, [m[0] for m in models], fontsize=8.6, color=INK)
+        ax1.text(v + 0.004, y, f"+{v:.4f} pp" if v < 0.06 else f"+{v:.3f} pp",
+                 va="center", ha="left", fontsize=7.6, color=INK, fontweight="bold")
+    ax1.set_yticks(ys, [m[0] for m in models], fontsize=8.3, color=INK)
     ax1.invert_yaxis()
-    ax1.set_xlim(0, 0.405)
-    ax1.set_xlabel("相对三态 HMM 多出的主验证误差（百分点）", fontsize=8.6, color=INK, fontweight="bold")
-    ax1.set_title("a  其他经典随机过程相对三态 HMM 落后幅度（支持假设 H2）", fontsize=10.0, color=INK, fontweight="bold", loc="left", pad=6)
+    ax1.set_xlim(0, 0.325)
+    ax1.set_xlabel("相对 TimeXer-HMM 多出的主验证误差（百分点）", fontsize=8.4, color=INK, fontweight="bold")
+    ax1.set_title("a  消融变体与替代随机过程相对 TimeXer-HMM 误差增幅（175 天）", fontsize=9.6, color=INK, fontweight="bold", loc="left", pad=6)
 
-    # Bottom panel: 4-layer theoretical error ceiling
-    ax2 = fig.add_axes([0.11, 0.105, 0.84, 0.335])
+    # 下图左：按三态拆分增益（多云态贡献核心改进！）
+    ax2 = fig.add_axes([0.11, 0.11, 0.42, 0.32])
     _style_axes(ax2, grid_axis="y")
-    layers = [
-        ("本文\n三态 HMM", oc["A2"], PLUM),
-        ("已知\n真实温度", oc["TempOracle"], "#A67C82"),
-        ("已知\n日均光照", oc["KdayOracle_aGlob"], CARAMEL),
-        ("已知\n3时段光照", oc["Block3Oracle"], OCHRE),
-        ("物理下限\n(云团噪声)", oc["PhysFloor"], SAGE),
+    sb = js["state_breakdown_175d"]
+    skeys = ["overcast", "cloudy", "sunny"]
+    slbls = ["阴天\n(201站日)", "多云\n(171站日)", "晴朗\n(153站日)"]
+    diffs = [sb[k]["diff_pp"] for k in skeys]
+    cols2 = [TAUPE, SAGE, TAUPE]
+    ax2.bar(np.arange(3), diffs, width=0.52, color=cols2, zorder=3)
+    ax2.axhline(0.0, color=SPINE, lw=1.0, zorder=2)
+    for i, v in enumerate(diffs):
+        ax2.text(i, v - 0.0022, f"{v:+.4f} pp", ha="center", va="top",
+                 fontsize=7.6, color=SAGE if i == 1 else SUB, fontweight="bold")
+    ax2.set_xticks(np.arange(3), slbls, fontsize=8.0, color=INK)
+    ax2.set_ylim(-0.056, 0.008)
+    ax2.set_ylabel("相对两阶段差值 (pp)", fontsize=8.0, color=INK, fontweight="bold")
+    ax2.set_title("b  分天气状态改进（负值更好）", fontsize=9.1, color=INK, fontweight="bold", loc="left", pad=5)
+
+    # 下图右：正午 12–14 点系统低估偏置收窄对比
+    ax3 = fig.add_axes([0.62, 0.11, 0.34, 0.32])
+    _style_axes(ax3, grid_axis="y")
+    nlabels = ["岭回归\n基线", "两阶段\n条件HMM", "TimeXer\n联合HMM"]
+    nvals = [
+        -2.0495,
+        t175["M1_TwoStage_CondHMM"]["noon_12_14_bias_pct"],
+        t175["Proposed_TimeXerHMM"]["noon_12_14_bias_pct"],
     ]
-    xs = np.arange(len(layers))
-    lvals = [x[1] for x in layers]
-    ax2.bar(xs, lvals, width=0.52, color=[x[2] for x in layers], zorder=3)
-    for x, v in zip(xs, lvals):
-        ax2.text(x, v + 0.07, f"{v:.3f}%", ha="center", va="bottom", fontsize=8.5, color=INK, fontweight="bold")
-    # Clean drop annotations (zero overlap with value labels)
-    ax2.annotate("−1.054 pp\n不可测天气冲击",
-                 xy=(2.0, 2.02), xytext=(2.25, 2.98),
-                 ha="center", va="center", fontsize=7.5, fontweight="bold", color=CARAMEL,
-                 bbox=dict(boxstyle="round,pad=0.26", fc=CARAMEL_BG, ec=CARAMEL, lw=0.75),
-                 arrowprops=dict(arrowstyle="-|>", color=CARAMEL, lw=1.05))
-    ax2.annotate("−1.094 pp\n高频云团噪声",
-                 xy=(4.0, 0.68), xytext=(3.88, 2.22),
-                 ha="center", va="center", fontsize=7.5, fontweight="bold", color=SAGE,
-                 bbox=dict(boxstyle="round,pad=0.26", fc=SAGE_BG, ec=SAGE, lw=0.75),
-                 arrowprops=dict(arrowstyle="-|>", color=SAGE, lw=1.05))
-    ax2.set_xticks(xs, [x[0] for x in layers], fontsize=8.4, color=INK)
-    ax2.set_ylim(0, 3.60)
-    ax2.set_ylabel("归一化误差 (%)", fontsize=8.6, color=INK, fontweight="bold")
-    ax2.set_title("b  四层理论误差下界拆解（175 天主验证，剩余大头已属不可测随机扰动）", fontsize=9.8, color=INK, fontweight="bold", loc="left", pad=6)
+    ncols = [TAUPE, CARAMEL, SAGE]
+    ax3.bar(np.arange(3), nvals, width=0.52, color=ncols, zorder=3)
+    ax3.axhline(0.0, color=SPINE, lw=1.0, zorder=2)
+    for i, v in enumerate(nvals):
+        ax3.text(i, v - 0.08, f"{v:+.2f}%", ha="center", va="top",
+                 fontsize=7.8, color=SAGE if i == 2 else INK, fontweight="bold")
+    ax3.set_xticks(np.arange(3), nlabels, fontsize=7.9, color=INK)
+    ax3.set_ylim(-2.55, 0.25)
+    ax3.set_ylabel("12–14 时偏置 (%)", fontsize=8.0, color=INK, fontweight="bold")
+    ax3.set_title("c  正午低估偏置收窄 25.6%", fontsize=9.1, color=INK, fontweight="bold", loc="left", pad=5)
     _save(fig, "fig_u_q3_counter_ceiling.png")
 
 
-# 8. P14 top-right: fig_p7_trans_matrix.png (3.05 x 2.28 in) — Warm caramel heatmap
+# 8. P15 左上: fig_p7_trans_matrix.png (3.05 x 2.28 in) — 全年 365 天三态转移矩阵（来自新 stage2_joint_result.json）
 def make_p14_trans() -> None:
-    hm = json.loads((Q3 / "hmm_matrix_agy.json").read_text(encoding="utf-8"))
-    A = np.array(hm["A_365d"], float)
-    mu0 = hm["mu0_orig_365d"]
+    s2 = json.loads((Q3 / "stage2_joint_result.json").read_text(encoding="utf-8"))
+    A = np.array(s2["full_365_A"], float)
+    mu0 = s2["full_365_mu0_orig"]
 
     fig = plt.figure(figsize=(3.05, 2.28), facecolor=CREAM)
     ax = fig.add_axes([0.27, 0.16, 0.68, 0.69], facecolor=CREAM)
@@ -574,35 +596,30 @@ def make_p14_trans() -> None:
     _save(fig, "fig_p7_trans_matrix.png")
 
 
-# 9. P14 bottom-right: fig_u_q3_alpha_drift.png (4.20 x 2.22 in) — Warm plum + terracotta drift
+# 9. P15 右上: fig_u_q3_alpha_drift.png (4.20 x 2.22 in) — 7 折逐折误差轨迹（TimeXer-HMM vs 两阶段 HMM）
 def make_p14_alpha_drift() -> None:
-    summary = json.loads((Q3 / "summary_agy.json").read_text(encoding="utf-8"))
-    s2_res = json.loads((Q3 / "stage2_result_agy.json").read_text(encoding="utf-8"))
-    hm = json.loads((Q3 / "hmm_matrix_agy.json").read_text(encoding="utf-8"))
-
-    labels = ["折1", "折2", "折3", "折4", "折5", "折6", "折7", "11月", "全年"]
-    vals = [summary["per_fold_params"][f"F{i}"]["alpha_global"] for i in range(1, 8)] + [
-        s2_res["single_run_fit_info"]["alpha_global"],
-        hm["alpha_global_365d"],
-    ]
-    xs = np.arange(len(labels))
+    js = json.loads((Q3 / "summary_q3_joint.json").read_text(encoding="utf-8"))
+    pf_ts = js["per_fold_nmae_pct"]["M1_TwoStage_CondHMM"]
+    pf_pr = js["per_fold_nmae_pct"]["Proposed_TimeXerHMM"]
+    labels = [f"F{i}" for i in range(1, 8)]
+    xs = np.arange(7)
 
     fig = plt.figure(figsize=(4.20, 2.22), facecolor=CREAM)
     ax = fig.add_axes([0.145, 0.21, 0.815, 0.65])
     _style_axes(ax, grid_axis="y")
-    ax.plot(xs[:7], vals[:7], color=PLUM, marker="o", lw=2.1, markersize=5.0, label="滚动验证折（1–11月）")
-    ax.plot(xs[6:], vals[6:], color=TERRA, marker="s", lw=2.0, ls="--", markersize=5.2, label="年末扩展（333d/365d）")
-    for xi, v in zip(xs, vals):
-        dy = 0.028 if xi not in (5,) else -0.058
-        va = "bottom" if dy > 0 else "top"
-        ax.text(xi, v + dy, f"{v:.2f}", ha="center", va=va, fontsize=6.8,
-                color=TERRA if xi >= 7 else INK, fontweight="bold")
-    ax.axhline(0.50, color=TAUPE, ls=":", lw=1.0)
-    ax.set_xticks(xs, labels, fontsize=7.3, color=INK)
-    ax.set_ylabel("平滑权重 α", fontsize=8.2, color=INK, fontweight="bold")
-    ax.set_ylim(0.45, 1.05)
-    ax.legend(loc="lower left", bbox_to_anchor=(0.0, 0.14), fontsize=6.9, frameon=True, facecolor="white", edgecolor=BORDER_WARM)
-    ax.set_title("平滑权重随季节变化：夏降冬升（11月=333天拟合）", fontsize=8.8, color=INK, fontweight="bold", loc="left", pad=5)
+    ax.plot(xs, pf_ts, color=TAUPE, marker="s", lw=1.7, ls="--", markersize=4.5, label="两阶段条件 HMM")
+    ax.plot(xs, pf_pr, color=SAGE, marker="o", lw=2.1, markersize=5.0, label="TimeXer-HMM 联合 (6/7胜)")
+    for xi, (a, b) in enumerate(zip(pf_ts, pf_pr)):
+        d = b - a
+        col = SAGE if d < 0 else TERRA
+        dy = -0.18 if d < 0 else 0.16
+        va = "top" if d < 0 else "bottom"
+        ax.text(xi, b + dy, f"{d:+.3f}", ha="center", va=va, fontsize=6.2, color=col, fontweight="bold")
+    ax.set_xticks(xs, labels, fontsize=7.6, color=INK)
+    ax.set_ylabel("折验证误差 (%)", fontsize=8.0, color=INK, fontweight="bold")
+    ax.set_ylim(1.62, 4.02)
+    ax.legend(loc="upper right", fontsize=6.6, frameon=True, facecolor="white", edgecolor=BORDER_WARM)
+    ax.set_title("7 折逐折误差对比（标注联合相对两阶段差值 pp）", fontsize=8.5, color=INK, fontweight="bold", loc="left", pad=5)
     _save(fig, "fig_u_q3_alpha_drift.png")
 
 

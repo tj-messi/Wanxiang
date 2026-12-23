@@ -318,7 +318,7 @@ def make_q1_workflow() -> None:
 
 
 def make_q3_model() -> None:
-    # Warm non-blue palette ONLY (contrasts strongly with blue-only left 1/3 on P11)
+    """P12 右侧架构图（7.85 x 5.56 in）：TimeXer-HMM 跨模态联合预测（暖奶油零蓝配色）。"""
     Q3_INK = "#2E2623"
     Q3_SUB = "#6B5E57"
     Q3_A_EC = "#8C525C"
@@ -326,7 +326,6 @@ def make_q3_model() -> None:
     Q3_A_CHIP = "#EFE0E3"
     Q3_TAUPE = "#8C7B6E"
     Q3_TAUPE_BG = "#F3ECE4"
-    Q3_FROST = "#916244"
 
     fig = plt.figure(figsize=(7.85, 5.56), facecolor=CREAM_BG)
     ax = fig.add_axes([0.0, 0.0, 1.0, 1.0], facecolor=CREAM_BG)
@@ -334,167 +333,151 @@ def make_q3_model() -> None:
     ax.set_ylim(0, 100)
     ax.axis("off")
 
-    # ── Top Title & Icon Legend Strip ──────────────────────────────────
-    ax.text(2.4, 96.4, "第三题：物理先验 + 三态 HMM 生成管线",
+    # ── 顶部标题与图例芯片 ──────────────────────────────────
+    ax.text(2.4, 96.3, "TimeXer-HMM 跨模态联合预测架构",
             ha="left", va="center", fontsize=11.0, fontweight="bold", color=Q3_INK)
     q3_legend = [
-        (45.8, "物理映射", lambda cx, cy: icon_solar(ax, cx, cy, s=1.12, color=SAGE_EC, fill=SAGE_CHIP)),
-        (60.0, "三态HMM", lambda cx, cy: icon_partly_cloudy(ax, cx, cy, s=1.02, cloud_color=Q3_A_EC, cloud_fill=Q3_A_CHIP)),
-        (74.6, "单参平滑", lambda cx, cy: icon_slider(ax, cx, cy, s=1.08, color=SAGE_EC, fill=SAGE_CHIP)),
-        (88.4, "防泄漏", lambda cx, cy: icon_lock(ax, cx, cy, s=1.02, color=CORAL, fill=CORAL_BG)),
+        (43.2, "内生令牌", lambda cx, cy: icon_partly_cloudy(ax, cx, cy, s=0.95, cloud_color=Q3_A_EC, cloud_fill=Q3_A_CHIP)),
+        (58.0, "外生片元", lambda cx, cy: icon_sun(ax, cx, cy, s=0.92)),
+        (72.6, "状态门控", lambda cx, cy: icon_slider(ax, cx, cy, s=0.95, color=SAGE_EC, fill=SAGE_CHIP)),
+        (87.2, "零泄漏", lambda cx, cy: icon_lock(ax, cx, cy, s=0.92, color=CORAL, fill=CORAL_BG)),
     ]
     for lx, lbl, dfn in q3_legend:
-        ax.add_patch(FancyBboxPatch((lx - 2.1, 94.3), 12.8 if len(lbl) > 3 else 10.8, 4.1,
+        ax.add_patch(FancyBboxPatch((lx - 2.0, 94.3), 12.6 if len(lbl) > 3 else 11.2, 4.0,
                                     boxstyle="round,pad=0,rounding_size=1.2",
                                     fc=TOP_BG, ec=BORDER_WARM, lw=0.85, zorder=2))
-        dfn(lx, 96.35)
-        ax.text(lx + 1.8, 96.35, lbl, ha="left", va="center", fontsize=6.35, color=Q3_INK, fontweight="bold", zorder=3)
+        dfn(lx, 96.3)
+        ax.text(lx + 1.65, 96.3, lbl, ha="left", va="center", fontsize=6.05, color=Q3_INK, fontweight="bold", zorder=3)
 
-    # ── Module ①: Causal Input & 4-D Features (y=67.2..91.2) — Warm Plum-Rose
-    shadow_rbox(ax, 2.4, 67.2, 95.2, 24.0, fc=Q3_A_BG, ec=Q3_A_EC, lw=1.3, r=2.0)
-    pill_badge(ax, 4.4, 88.9, 30.8, 4.2, "① 因果输入与物理去周期", ec=Q3_A_EC, fc="white", fs=8.0)
-    icon_lock(ax, 74.8, 88.8, s=1.02, color=CORAL, fill=CORAL_BG)
-    ax.text(76.8, 88.8, "预测日实测严格屏蔽", ha="left", va="center", fontsize=6.5, fontweight="bold", color=CORAL)
+    # ── 第 ① 层：因果多模态输入与物理去周期 (y=72.2..91.8) ───────────
+    shadow_rbox(ax, 2.4, 72.2, 95.2, 19.6, fc=TOP_BG, ec=BORDER_WARM, lw=1.25, r=2.0)
+    pill_badge(ax, 4.4, 89.6, 33.4, 4.1, "① 因果多模态输入与物理/晴空基准", ec=Q3_A_EC, fc="white", fs=7.6)
+    icon_lock(ax, 74.6, 89.5, s=0.96, color=CORAL, fill=CORAL_BG)
+    ax.text(76.5, 89.5, "次日实测气象与功率严格屏蔽", ha="left", va="center", fontsize=6.15, fontweight="bold", color=CORAL)
 
-    # Left mini 7-day + forecast wave box
-    _token_box(ax, 4.4, 69.6, 37.6, 16.5, fc="white", ec="#D5C0C3", lw=1.0)
-    hx = np.linspace(0, 1, 56)
-    hy = np.clip(np.sin(np.pi * (hx * 7 % 1)) ** 1.4 * np.repeat([0.9, 0.85, 0.5, 0.3, 0.4, 0.7, 0.8], 8), 0, 1)
-    ax.plot(6.0 + hx * 24.6, 72.5 + hy * 8.2, color=Q3_A_EC, lw=1.35, zorder=4)
-    fx = np.linspace(0, 1, 14)
-    ax.plot(31.2 + fx * 9.0, 72.5 + np.sin(np.pi * fx) ** 1.3 * 0.74 * 8.2, color=CARAMEL_EC, lw=1.5, ls="--", zorder=4)
-    ax.plot([30.9, 30.9], [71.8, 83.2], color=CORAL, lw=1.05, ls=":", zorder=4)
-    ax.text(18.3, 84.0, "过去 7 天历史观测", ha="center", va="center", fontsize=7.15, color=Q3_INK, fontweight="bold", zorder=4)
-    ax.text(35.8, 84.0, "次日预报", ha="center", va="center", fontsize=7.0, color=CARAMEL_EC, fontweight="bold", zorder=4)
-    ax.text(18.3, 71.0, "第 d−7 至 d−1 天", ha="center", va="center", fontsize=6.3, color=Q3_SUB, zorder=4)
-    ax.text(35.8, 71.0, "实测不可见", ha="center", va="center", fontsize=6.3, color=CORAL, zorder=4)
+    # 左：7 天历史观测
+    _token_box(ax, 4.6, 74.4, 30.8, 13.0, fc="white", ec="#D5C0C3", lw=1.0)
+    hx = np.linspace(0, 1, 49)
+    hy = np.clip(np.sin(np.pi * (hx * 7 % 1)) ** 1.4 * np.repeat([0.9, 0.8, 0.45, 0.3, 0.45, 0.72, 0.85], 7), 0, 1)
+    ax.plot(6.2 + hx * 27.6, 77.6 + hy * 5.8, color=Q3_A_EC, lw=1.35, zorder=4)
+    ax.text(20.0, 85.4, "过去 7 天历史观测 (672×8)", ha="center", va="center", fontsize=6.7, fontweight="bold", color=Q3_INK)
+    ax.text(20.0, 75.8, "lmd/nwp 辐照温度 + 实测功率", ha="center", va="center", fontsize=5.65, color=Q3_SUB)
 
-    _arrow(ax, 42.4, 77.8, 45.6, 77.8, Q3_A_EC, 1.2)
+    # 中：次日预报
+    _token_box(ax, 37.6, 74.4, 26.8, 13.0, fc="white", ec="#DEC4AA", lw=1.0)
+    fx = np.linspace(0, 1, 24)
+    fy = np.sin(np.pi * fx) ** 1.25 * (0.76 + 0.16 * np.sin(9 * fx))
+    ax.plot(39.4 + fx * 23.2, 77.6 + fy * 5.8, color=CARAMEL_EC, lw=1.5, ls="--", zorder=4)
+    ax.text(51.0, 85.4, "次日预报曲线 (96×5)", ha="center", va="center", fontsize=6.7, fontweight="bold", color=CARAMEL_EC)
+    ax.text(51.0, 75.8, "nwp_ghi · nwp_temp（无未来实测）", ha="center", va="center", fontsize=5.6, color=Q3_SUB)
 
-    # Right physics + 4 feature token pills
-    _token_box(ax, 46.0, 69.6, 49.4, 16.5, fc="white", ec=Q3_A_EC, lw=1.05)
-    icon_solar(ax, 50.8, 82.0, s=1.78, color=SAGE_EC, fill=SAGE_CHIP)
-    ax.text(72.6, 83.2, "三参数物理映射 + 晴空去周期", ha="center", va="center", fontsize=7.8, fontweight="bold", color=Q3_INK, zorder=4)
-    ax.text(72.6, 80.1, "误差仅 0.307%（优于 5 折树模型）· 剥离昼夜季节", ha="center", va="center", fontsize=6.4, color=Q3_SUB, zorder=4)
+    # 右：三参数物理 + 晴空包络
+    _token_box(ax, 66.6, 74.4, 28.8, 13.0, fc="white", ec=SAGE_EC, lw=1.05)
+    icon_solar(ax, 70.6, 82.8, s=1.35, color=SAGE_EC, fill=SAGE_CHIP)
+    ax.text(83.2, 83.2, "物理公式 + 晴空包络", ha="center", va="center", fontsize=6.65, fontweight="bold", color=SAGE_EC)
+    ax.text(81.0, 79.4, "P_phys 误差 0.307% · 单调零违背", ha="center", va="center", fontsize=5.55, color=Q3_INK)
+    ax.text(81.0, 76.2, "剥离昼夜与季节周期 → 归一化指数", ha="center", va="center", fontsize=5.4, color=Q3_SUB)
 
-    feat_pills = [
-        (47.8, "日均实", Q3_A_CHIP, Q3_A_EC),
-        (59.6, "波动实", Q3_A_CHIP, Q3_A_EC),
-        (71.4, "日均报", CARAMEL_CHIP, CARAMEL_EC),
-        (83.2, "波动报", CARAMEL_CHIP, CARAMEL_EC),
-    ]
-    for fx0, flbl, ffc, fec in feat_pills:
-        _token_box(ax, fx0, 71.0, 10.6, 4.3, fc=ffc, ec=fec, lw=0.95, zorder=4)
-        ax.text(fx0 + 5.3, 73.15, flbl, ha="center", va="center", fontsize=6.65, fontweight="bold", color=fec, zorder=5)
-    ax.text(70.7, 77.2, "构造 4 维日级特征向量", ha="center", va="center", fontsize=6.35, color=Q3_A_EC, fontweight="bold", zorder=4)
+    _arrow(ax, 35.6, 80.9, 37.4, 80.9, Q3_A_EC, 1.05)
+    _arrow(ax, 64.6, 80.9, 66.4, 80.9, SAGE_EC, 1.05)
 
-    _arrow(ax, 50.0, 66.9, 50.0, 63.0, CARAMEL_EC, 1.3)
+    # 分支箭头：下达两条并行模态路径
+    _arrow(ax, 25.5, 71.9, 25.5, 67.6, Q3_A_EC, 1.35)
+    _arrow(ax, 74.5, 71.9, 74.5, 67.6, CARAMEL_EC, 1.35)
 
-    # ── Module ②: Standardized 3-state HMM (y=29.2..61.0) — Warm Caramel
-    shadow_rbox(ax, 2.4, 29.2, 95.2, 31.8, fc=CARAMEL_BG, ec=CARAMEL_EC, lw=1.3, r=2.0)
-    pill_badge(ax, 4.4, 58.7, 34.4, 4.2, "② 标准化三态 HMM 前向推断", ec=CARAMEL_EC, fc="white", fs=8.0)
-    ax.text(95.4, 58.5, "EM 无监督学习 · 三站共享转移", ha="right", va="center", fontsize=6.5, fontweight="bold", color=CARAMEL_EC)
+    # ── 第 ② 层左：内生模态路径（HMM 全局隐状态令牌） (x=2.4..48.6, y=35.2..66.6) ─
+    shadow_rbox(ax, 2.4, 35.2, 46.2, 31.4, fc=Q3_A_BG, ec=Q3_A_EC, lw=1.3, r=2.0)
+    pill_badge(ax, 4.2, 64.4, 34.4, 4.1, "②A 内生路径：三态共享 HMM", ec=Q3_A_EC, fc="white", fs=7.4)
 
-    # Left: Weather-pictogram HMM transition graph
-    _token_box(ax, 4.4, 31.6, 51.0, 24.4, fc="white", ec="#DEC4AA", lw=1.0)
-    ax.text(29.9, 54.0, "隐天气状态转移矩阵（对角停留率均 ≥ 0.64）", ha="center", va="center",
-            fontsize=7.2, fontweight="bold", color=Q3_INK, zorder=4)
-
+    # 小三态转移图
+    _token_box(ax, 4.4, 46.8, 42.2, 15.6, fc="white", ec="#D5C0C3", lw=1.0)
+    ax.text(25.5, 60.4, "折内 z-score 标准化 4 维特征 → 共享转移 EM", ha="center", va="center",
+            fontsize=6.15, fontweight="bold", color=Q3_INK)
     nodes = [
-        (13.2, 43.0, "阴天", "0.30", Q3_TAUPE, Q3_TAUPE_BG, "0.756", lambda cx, cy: icon_cloud(ax, cx, cy, s=1.25, color=Q3_TAUPE, fill="#EAE2D8")),
-        (29.9, 43.0, "多云", "0.64", Q3_A_EC, Q3_A_CHIP, "0.646", lambda cx, cy: icon_partly_cloudy(ax, cx, cy, s=1.25, cloud_color=Q3_A_EC, cloud_fill="#F7ECEE")),
-        (46.6, 43.0, "晴天", "0.91", SAGE_EC, SAGE_CHIP, "0.779", lambda cx, cy: icon_sun(ax, cx, cy, s=1.20)),
+        (11.6, 52.8, "阴天", Q3_TAUPE, Q3_TAUPE_BG, "0.75", lambda cx, cy: icon_cloud(ax, cx, cy, s=0.92, color=Q3_TAUPE, fill="#EAE2D8")),
+        (25.5, 52.8, "多云", Q3_A_EC, Q3_A_CHIP, "0.64", lambda cx, cy: icon_partly_cloudy(ax, cx, cy, s=0.92, cloud_color=Q3_A_EC, cloud_fill="#F7ECEE")),
+        (39.4, 52.8, "晴朗", SAGE_EC, SAGE_CHIP, "0.78", lambda cx, cy: icon_sun(ax, cx, cy, s=0.88)),
     ]
-    for nx, ny, nname, nmu, ec, fc, stay, draw_w in nodes:
-        ax.add_patch(Ellipse((nx, ny), 10.2, 11.4, facecolor=fc, edgecolor=ec, lw=1.4, zorder=3))
-        draw_w(nx, ny + 2.2)
-        ax.text(nx, ny - 1.2, nname, ha="center", va="center", fontsize=7.05, fontweight="bold", color=Q3_INK, zorder=4)
-        ax.text(nx, ny - 3.6, f"μ={nmu}", ha="center", va="center", fontsize=5.95, color=Q3_SUB, zorder=4)
-        ax.add_patch(FancyArrowPatch((nx - 1.9, ny + 5.4), (nx + 1.9, ny + 5.4),
-                                     arrowstyle="-|>,head_length=2.8,head_width=1.7",
-                                     connectionstyle="arc3,rad=-0.85", color=ec, lw=1.1, zorder=4))
-        ax.text(nx, ny + 8.7, stay, ha="center", va="center", fontsize=6.45, fontweight="bold", color=ec, zorder=4)
+    for nx, ny, nname, ec, fc, stay, draw_w in nodes:
+        ax.add_patch(Ellipse((nx, ny), 8.2, 8.2, facecolor=fc, edgecolor=ec, lw=1.3, zorder=3))
+        draw_w(nx, ny + 1.55)
+        ax.text(nx, ny - 1.55, nname, ha="center", va="center", fontsize=6.1, fontweight="bold", color=Q3_INK, zorder=4)
+        ax.text(nx, ny - 4.95, f"留 {stay}", ha="center", va="center", fontsize=5.2, color=ec, fontweight="bold")
+    _arrow(ax, 15.9, 53.6, 21.2, 53.6, Q3_SUB, 0.9, rad=-0.2)
+    _arrow(ax, 21.2, 52.0, 15.9, 52.0, Q3_SUB, 0.9, rad=-0.2)
+    _arrow(ax, 29.8, 53.6, 35.1, 53.6, Q3_SUB, 0.9, rad=-0.2)
+    _arrow(ax, 35.1, 52.0, 29.8, 52.0, Q3_SUB, 0.9, rad=-0.2)
 
-    _arrow(ax, 18.5, 44.3, 24.6, 44.3, Q3_SUB, 1.0, rad=-0.22)
-    ax.text(21.55, 46.8, "0.20", ha="center", va="center", fontsize=6.05, color=Q3_SUB)
-    _arrow(ax, 24.6, 41.7, 18.5, 41.7, Q3_SUB, 1.0, rad=-0.22)
-    ax.text(21.55, 39.2, "0.19", ha="center", va="center", fontsize=6.05, color=Q3_SUB)
-    _arrow(ax, 35.2, 44.3, 41.3, 44.3, Q3_SUB, 1.0, rad=-0.22)
-    ax.text(38.25, 46.8, "0.16", ha="center", va="center", fontsize=6.05, color=Q3_SUB)
-    _arrow(ax, 41.3, 41.7, 35.2, 41.7, Q3_SUB, 1.0, rad=-0.22)
-    ax.text(38.25, 39.2, "0.17", ha="center", va="center", fontsize=6.05, color=Q3_SUB)
+    # 输出：全局隐状态令牌（借鉴 TimeXer Global Token）
+    _token_box(ax, 4.4, 37.2, 42.2, 8.0, fc=Q3_A_CHIP, ec=Q3_A_EC, lw=1.1)
+    ax.text(25.5, 43.2, "全局内生令牌（借鉴 TimeXer Global Token）", ha="center", va="center",
+            fontsize=6.25, fontweight="bold", color=Q3_A_EC)
+    gtoks = [(5.8, "w_d (3态后验)", 13.0), (19.6, "k_med 中位", 9.6), (30.0, "偏度 skew", 7.6), (38.4, "熵 H", 6.8)]
+    for gx, gl, gw in gtoks:
+        _token_box(ax, gx, 38.4, gw, 3.4, fc="white", ec=Q3_A_EC, lw=0.8)
+        ax.text(gx + gw / 2, 40.1, gl, ha="center", va="center", fontsize=5.15, fontweight="bold", color=Q3_INK)
 
-    # Bottom z-score standardization badge (warm plum)
-    _token_box(ax, 7.0, 32.5, 45.8, 3.4, fc=Q3_A_BG, ec=Q3_A_EC, lw=0.85, zorder=4)
-    icon_scale(ax, 9.8, 34.2, s=1.02, color=Q3_A_EC, zorder=5)
-    ax.text(31.2, 34.2, "折内 z-score 标准化 → 防止方差差百倍压扁波动特征", ha="center", va="center",
-            fontsize=6.15, fontweight="bold", color=Q3_A_EC, zorder=5)
+    # ── 第 ② 层右：外生模态路径（10 维多尺度片元） (x=51.4..97.6, y=35.2..66.6) ─
+    shadow_rbox(ax, 51.4, 35.2, 46.2, 31.4, fc=CARAMEL_BG, ec=CARAMEL_EC, lw=1.3, r=2.0)
+    pill_badge(ax, 53.2, 64.4, 35.4, 4.1, "②B 外生路径：10 维季节不变片元", ec=CARAMEL_EC, fc="white", fs=7.4)
 
-    _arrow(ax, 55.8, 43.8, 58.6, 43.8, CARAMEL_EC, 1.2)
+    _token_box(ax, 53.4, 37.2, 42.2, 25.2, fc="white", ec="#DEC4AA", lw=1.0)
+    ax.text(74.5, 60.4, "基于物理缩放先验 p_raw 构造零均值差分片元", ha="center", va="center",
+            fontsize=6.05, fontweight="bold", color=Q3_INK)
 
-    # Right: Gaussian mixture posterior median card
-    _token_box(ax, 59.0, 31.6, 36.4, 24.4, fc="white", ec=CARAMEL_EC, lw=1.1)
-    ax.text(77.2, 54.0, "7 步前向滤波 + 预报似然 → 后验中位数", ha="center", va="center",
-            fontsize=7.0, fontweight="bold", color=Q3_INK, zorder=4)
-    kx = np.linspace(0.05, 1.05, 140)
-    g0 = 0.25 * np.exp(-0.5 * ((kx - 0.30) / 0.08) ** 2)
-    g1 = 0.48 * np.exp(-0.5 * ((kx - 0.63) / 0.09) ** 2)
-    g2 = 0.30 * np.exp(-0.5 * ((kx - 0.91) / 0.06) ** 2)
-    gsum = g0 + g1 + g2
-    px = 61.8 + (kx - 0.05) * 30.8
-    ax.fill_between(px, 38.8, 38.8 + gsum * 18.8, color=CARAMEL_CHIP, alpha=0.84, zorder=3)
-    ax.plot(px, 38.8 + g0 * 18.8, color=Q3_TAUPE, lw=0.95, ls=":", zorder=3)
-    ax.plot(px, 38.8 + g1 * 18.8, color=Q3_A_EC, lw=0.95, ls=":", zorder=3)
-    ax.plot(px, 38.8 + g2 * 18.8, color=SAGE_EC, lw=0.95, ls=":", zorder=3)
-    ax.plot(px, 38.8 + gsum * 18.8, color=Q3_INK, lw=1.5, zorder=4)
-    ax.plot([61.8, 92.8], [38.8, 38.8], color="#B5A698", lw=0.95, zorder=3)
-    med_x = 61.8 + (0.66 - 0.05) * 30.8
-    ax.plot([med_x, med_x], [38.8, 50.8], color=CORAL, lw=1.5, ls="--", zorder=5)
-    ax.text(med_x + 0.95, 50.0, "中位数", ha="left", va="center", fontsize=6.6, color=CORAL, fontweight="bold", zorder=5)
+    patch_groups = [
+        (53.4, "多尺度平滑片元 (4)", "d_ma5 · d_ma13 · d_ma25 · d_sm", CARAMEL_CHIP, CARAMEL_EC),
+        (48.2, "局地云团波动项 (1)", "p_vol = |p_raw − p_ma13|", "#FAECE8", CORAL),
+        (43.0, "日内时段几何基 (3)", "s_am（晨） · s_noon（午） · s_pm（昏）", SAGE_CHIP, SAGE_EC),
+        (37.8, "不确定性交互项 (2)", "skew_tok · ent_tok = H(w_d)·d_sm", Q3_A_CHIP, Q3_A_EC),
+    ]
+    for gy, gt, gd, gfc, gec in patch_groups:
+        _token_box(ax, 55.2, gy, 38.6, 4.4, fc=gfc, ec=gec, lw=0.85)
+        ax.text(56.6, gy + 2.2, gt, ha="left", va="center", fontsize=5.8, fontweight="bold", color=gec)
+        ax.text(92.4, gy + 2.2, gd, ha="right", va="center", fontsize=5.35, color=Q3_INK)
 
-    # Bottom two crisp badges
-    _token_box(ax, 61.0, 33.0, 15.6, 3.8, fc=CORAL_BG, ec=CORAL, lw=0.85, zorder=4)
-    ax.text(68.8, 34.9, "MAE → 条件中位数", ha="center", va="center", fontsize=6.05, fontweight="bold", color=CORAL, zorder=5)
-    _token_box(ax, 77.8, 33.0, 15.6, 3.8, fc=SAGE_CHIP, ec=SAGE_EC, lw=0.85, zorder=4)
-    icon_snowflake(ax, 79.8, 34.9, s=0.82, color=Q3_FROST, zorder=5)
-    ax.text(86.8, 34.9, "仅前向无泄漏", ha="center", va="center", fontsize=6.0, fontweight="bold", color=SAGE_EC, zorder=5)
+    # 双路汇聚进入跨模态门控交互层
+    _arrow(ax, 25.5, 34.9, 34.0, 29.8, Q3_A_EC, 1.35)
+    _arrow(ax, 74.5, 34.9, 66.0, 29.8, CARAMEL_EC, 1.35)
 
-    _arrow(ax, 50.0, 28.9, 50.0, 25.0, SAGE_EC, 1.3)
+    # ── 第 ③ 层：跨模态状态门控交互与端到端 L1 解码 (y=2.6..29.4) ────────
+    shadow_rbox(ax, 2.4, 2.6, 95.2, 26.8, fc=SAGE_BG, ec=SAGE_EC, lw=1.35, r=2.0)
+    pill_badge(ax, 4.4, 27.1, 41.2, 4.2, "③ 跨模态 FiLM 门控交互与端到端 L1 解码", ec=SAGE_EC, fc="white", fs=7.55)
+    ax.text(95.4, 27.0, "取消启发式 α 网格 · 40 维分层参数", ha="right", va="center", fontsize=6.1, fontweight="bold", color=SAGE_EC)
 
-    # ── Module ③: Smoothing & Physical Output (y=2.4..23.0) — Warm Sage
-    shadow_rbox(ax, 2.4, 2.4, 95.2, 20.6, fc=SAGE_BG, ec=SAGE_EC, lw=1.3, r=2.0)
-    pill_badge(ax, 4.4, 20.8, 30.8, 4.2, "③ 单参数平滑与物理输出", ec=SAGE_EC, fc="white", fs=8.0)
-    ax.text(95.4, 20.6, "全样本统一算法 · 仅 1 个权重 α", ha="right", va="center", fontsize=6.5, fontweight="bold", color=SAGE_EC)
+    # 左对比小卡：旧法两阶段 vs 本文联合预测
+    _token_box(ax, 4.4, 5.2, 27.4, 19.6, fc="white", ec="#C9B9A5", lw=1.0)
+    ax.text(18.1, 22.8, "范式对比（为什么更优）", ha="center", va="center", fontsize=6.55, fontweight="bold", color=Q3_INK)
+    _token_box(ax, 6.0, 15.0, 24.2, 6.0, fc="#F3ECE4", ec=Q3_TAUPE, lw=0.85)
+    ax.text(18.1, 19.1, "旧法：两阶段条件预测", ha="center", va="center", fontsize=5.85, fontweight="bold", color=Q3_TAUPE)
+    ax.text(18.1, 16.7, "天气标量 k → 物理公式 (2.765%)", ha="center", va="center", fontsize=5.15, color=Q3_SUB)
+    _token_box(ax, 6.0, 6.8, 24.2, 6.6, fc=SAGE_CHIP, ec=SAGE_EC, lw=1.0)
+    ax.text(18.1, 11.4, "新法：TimeXer-HMM 联合预测", ha="center", va="center", fontsize=5.85, fontweight="bold", color=SAGE_EC)
+    ax.text(18.1, 8.7, "门控交互直接解码功率 (2.744% ★)", ha="center", va="center", fontsize=5.2, color=Q3_INK, fontweight="bold")
 
-    # Left smoothing blend card with slider icon
-    _token_box(ax, 4.4, 4.8, 36.2, 13.9, fc="white", ec="#B4CABB", lw=1.0)
-    icon_slider(ax, 8.2, 16.0, s=1.3, color=SAGE_EC, fill=SAGE_CHIP)
-    ax.text(24.6, 16.0, "α·比例缩放 + (1−α)·平滑曲线", ha="center", va="center", fontsize=6.9, fontweight="bold", color=Q3_INK, zorder=4)
-    tx = np.linspace(0, 1, 60)
-    gs = np.sin(np.pi * tx) ** 1.25 * 0.72
-    gl = gs * (1 + 0.22 * np.sin(9 * tx))
-    gb = 0.85 * gl + 0.15 * gs
-    ax.plot(6.8 + tx * 31.4, 7.2 + gs * 6.8, color="#A8998B", lw=1.15, ls="--", zorder=3)
-    ax.plot(6.8 + tx * 31.4, 7.2 + gl * 6.8, color=Q3_A_EC, lw=1.2, alpha=0.88, zorder=3)
-    ax.plot(6.8 + tx * 31.4, 7.2 + gb * 6.8, color=SAGE_EC, lw=1.75, zorder=4)
-    ax.text(22.5, 5.9, "紫:保留细节   灰虚:平滑   绿:融合输出", ha="center", va="center", fontsize=6.1, color=Q3_SUB, zorder=4)
+    _arrow(ax, 32.1, 15.0, 34.8, 15.0, SAGE_EC, 1.2)
 
-    _arrow(ax, 41.0, 11.75, 44.2, 11.75, SAGE_EC, 1.2)
+    # 中核心公式与 L1 优化卡
+    _token_box(ax, 35.2, 5.2, 37.6, 19.6, fc="white", ec=SAGE_EC, lw=1.15)
+    icon_slider(ax, 39.2, 21.8, s=1.15, color=SAGE_EC, fill=SAGE_CHIP)
+    ax.text(56.0, 21.8, "分层 FiLM 状态门控残差解码", ha="center", va="center", fontsize=6.85, fontweight="bold", color=SAGE_EC)
+    _token_box(ax, 37.2, 13.8, 33.6, 5.6, fc=TOP_BG, ec=BORDER_WARM, lw=0.9)
+    ax.text(54.0, 16.6, r"$\hat{p} = p_{\mathrm{raw}} + \theta_0^{\top} z + \sum_k w_{d,k}\,\theta_k^{\top} z$",
+            ha="center", va="center", fontsize=7.0, fontweight="bold", color=Q3_INK)
+    ax.text(54.0, 10.7, r"Charbonnier 光滑 L1 + L2 ($10^{-3}$) 正则", ha="center", va="center",
+            fontsize=5.85, fontweight="bold", color=Q3_A_EC)
+    ax.text(54.0, 7.6, "L-BFGS-B 解析梯度 · 白天点端到端训练", ha="center", va="center",
+            fontsize=5.4, color=Q3_SUB)
 
-    # Middle physics conversion card
-    _token_box(ax, 44.6, 4.8, 24.4, 13.9, fc="white", ec=SAGE_EC, lw=1.05)
-    icon_solar(ax, 56.8, 15.0, s=1.72, color=SAGE_EC, fill=SAGE_CHIP)
-    ax.text(56.8, 10.6, "物理公式转换", ha="center", va="center", fontsize=7.8, fontweight="bold", color=SAGE_EC, zorder=4)
-    ax.text(56.8, 7.4, "结合次日预报温度 → MW", ha="center", va="center", fontsize=6.3, color=Q3_SUB, zorder=4)
+    _arrow(ax, 73.1, 15.0, 75.8, 15.0, SAGE_EC, 1.2)
 
-    _arrow(ax, 69.4, 11.75, 72.6, 11.75, SAGE_EC, 1.2)
-
-    # Right output card with check & moon icons
-    _token_box(ax, 73.0, 4.8, 22.4, 13.9, fc=SAGE_CHIP, ec=SAGE_EC, lw=1.15)
-    icon_check(ax, 79.6, 15.0, s=1.22, color=SAGE_EC, fill="white")
-    icon_moon(ax, 88.2, 15.0, s=1.18, color=Q3_A_EC, fill=Q3_A_CHIP, bg_cut=SAGE_CHIP)
-    ax.text(84.2, 10.6, "输出 96 点功率", ha="center", va="center", fontsize=7.75, fontweight="bold", color=SAGE_EC, zorder=4)
-    ax.text(84.2, 7.4, "[0, 装机容量] · 夜间=0", ha="center", va="center", fontsize=6.35, color=Q3_INK, zorder=4)
+    # 右输出卡
+    _token_box(ax, 76.2, 5.2, 19.2, 19.6, fc=SAGE_CHIP, ec=SAGE_EC, lw=1.15)
+    icon_check(ax, 81.8, 20.6, s=1.15, color=SAGE_EC, fill="white")
+    icon_moon(ax, 89.8, 20.6, s=1.08, color=Q3_A_EC, fill=Q3_A_CHIP, bg_cut=SAGE_CHIP)
+    ax.text(85.8, 15.2, "输出 96 点\n功率 (MW)", ha="center", va="center", fontsize=7.4, fontweight="bold", color=SAGE_EC)
+    ax.text(85.8, 9.6, "[0, 容量] · 夜=0", ha="center", va="center", fontsize=5.65, color=Q3_INK, fontweight="bold")
+    ax.text(85.8, 6.9, "单线程仅 4.09 s", ha="center", va="center", fontsize=5.5, color=CORAL, fontweight="bold")
 
     fig.savefig(OUT / "fig_u_q3_model.png", dpi=300, facecolor=CREAM_BG, bbox_inches=None, pad_inches=0)
     plt.close(fig)
