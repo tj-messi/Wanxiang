@@ -14,6 +14,20 @@
 
 [实验报告 PDF](report/随机过程期末作业报告.pdf) · [DOCX 源文件](report/随机过程期末作业报告.docx) · [课堂汇报 PPTX（17 页）](slides/随机过程期末汇报.pptx) · [第三题定稿代码](Wanxiang_PV_Student/solution.py)
 
+## 第一题 Agentic Workflow 滚动评测机制与复现参数
+
+- **可用信息**：仅读取目标站过去 7 天纯历史功率（`672` 步，每 15 分钟采样，去缺口后 `15,802` 连续点，零插值），不使用任何未来气象预报。
+- **三阶段评测流程（`packages/energy-expert/eneygyexpert/pipeline.py` 的 `train_validation_test()`）**：
+  1. **训练集内调参**：仅在训练集 `9,481` 点（`60%`）内划分 `91` 个内层滚动窗（`h=96, step=96`），执行 `num_samples=3` 次自动超参搜索（优化目标 MAE），锁定 `AutoRidge` 最优配置（`lag=96, α=4.562`）；`SeasonalNaive` 为零超参固定基准。
+  2. **验证集误差选型**：保持超参冻结，在验证集 `3,160` 点（`20%`，`32` 个滚动窗）上按验证 MAE 排序选型：`AutoRidge` `0.499290`（第 1）优于 `SeasonalNaive` `0.508167`（第 2）。
+  3. **测试集冻结评估**：在训练+验证历史段上重拟合一次后彻底冻结模型权重，在测试集 `3,161` 点（`20%`，`32` 个滚动窗）上仅随时间滑动更新可见历史输入，输出测试 MAE（`0.350358` vs `0.372719`，降 `6.0%`）与 RMSE（`0.697265` vs `0.775818`）。整个数值计算与排名过程完全由确定性代码执行，LLM 仅负责编排调用与生成总结报告，不干预模型排名。
+- **版本、环境与复现命令**：基于上游提交 `065315cc`，Python 3.10，`seed=42`，`context=672`，误差归一化分母为训练集峰值 `5.125781`：
+
+```bash
+cd packages/energy-expert
+uv run python examples/pvod_models_pipeline.py dataset/PVOD/station00.csv --models SeasonalNaive AutoRidge --h 96 --step 96 --season-length 96 --num-samples 3 --top-k 2 --plot
+```
+
 ## 第三题方法与主要结果
 
 第三题采用**纯概率与物理结合**的预测方案：三参数光照-温度到功率物理映射 + 晴空包络去周期 + 折内 z-score 标准化三态共享一阶隐马尔可夫模型（EM 训练，7 步前向滤波与次日预报似然求条件中位数）+ 单参数曲线平滑。

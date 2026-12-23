@@ -26,8 +26,14 @@
 
 > 第一、二题相对误差按训练集峰值（`5.125781`）归一化；第三题按各站装机容量（`8 / 15 / 25 MW`）归一化，两类百分比不直接混比。
 
-1. **第一题：基线模型复现与滚动预测**  
-   使用 PVOD `station00.csv`（去缺口后 `15,802` 个连续点，15 分钟间隔，按时间 `6:2:2` 切分，只用过去 7 天功率预测未来 96 步）。按题目要求复现 `SeasonalNaive` 与 `AutoRidge` 两种基线；`AutoRidge` 在验证和测试集均排第一，测试 MAE 为 **`0.350358`**（比 `SeasonalNaive` 低 **`6.0%`**），RMSE 为 **`0.697265`**。
+1. **第一题：基线模型复现与滚动预测（Agentic Workflow）**  
+   使用 PVOD `station00.csv`（去缺口后 `15,802` 个连续点，15 分钟间隔，按时间 `6:2:2` 切分，仅使用过去 7 天纯历史功率 `672` 步预测未来 `96` 步，无未来天气预报）。按题目要求复现 `SeasonalNaive` 与 `AutoRidge` 两种基线；`AutoRidge` 在验证和测试集均排第一，测试 MAE 为 **`0.350358`**（比 `SeasonalNaive` 低 **`6.0%`**），RMSE 为 **`0.697265`**。
+   - **三阶段评测机制（`train_validation_test()`）**：① **训练集内调参**：仅在训练集 `9,481` 点内用 `91` 个滚动窗（`h=96, step=96`）做 `num_samples=3` 次超参搜索，锁定 `AutoRidge` 为 `lag=96, α=4.562`（`SeasonalNaive` 无超参）；② **验证集误差选型**：冻结超参，在验证集 `32` 窗逐日滚动计算 MAE 排序选出冠军（`AutoRidge 0.499290` vs `SeasonalNaive 0.508167`）；③ **测试集冻结评估**：在训练+验证历史上重拟合一次后权重彻底冻结，测试集 `32` 窗仅滑动更新可见历史输入并计算 MAE/RMSE。数值计算与排名全部由确定性代码完成，LLM 仅负责流程编排与报告总结。
+   - **版本、环境与命令**：项目提交 `065315cc`，Python 3.10，`seed=42`，`context=672`，训练峰值分母 `5.125781`：
+     ```bash
+     cd packages/energy-expert
+     uv run python examples/pvod_models_pipeline.py dataset/PVOD/station00.csv --models SeasonalNaive AutoRidge --h 96 --step 96 --season-length 96 --num-samples 3 --top-k 2 --plot
+     ```
 
 2. **第二题：多方法对比与误差分析**  
    沿用第一题的 32 个冻结测试窗，新增 `AutoLGBM` 构成 3 种预测方法对比，用训练集相邻两日预报光照总和绝对差中位数 `709.28` 分为小变化组（8 窗）和大变化组（24 窗），预报信息仅用于事后分组。小变化组按 MAE 是 `SeasonalNaive` 更低（`0.1359` vs `0.1481`），但 RMSE 仍由 `AutoRidge` 领先（`0.2995`）；大变化组 `AutoRidge` 两项指标均领先（MAE `0.4178`、RMSE `0.7863`）；`AutoLGBM` 默认配置未做非负截断，整体测试 MAE 为 `0.902125`（置零参考 `0.841281`）。`2019-06-07` 的突变日说明只看历史功率很难应对骤晴/骤阴。

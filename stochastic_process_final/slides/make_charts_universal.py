@@ -50,111 +50,192 @@ def save_exact(fig: plt.Figure, name: str) -> None:
     plt.close(fig)
 
 
-# 1. fig_u_q1_workflow.png (5.45 x 3.86 in)
+# 1. fig_u_q1_workflow.png (5.45 x 3.86 in) — Cream academic palette (Agentic Workflow)
 def make_q1_workflow() -> None:
-    fig = plt.figure(figsize=(5.45, 3.86), facecolor="white")
-    ax = fig.add_axes([0.0, 0.0, 1.0, 1.0])
+    CREAM_BG = "#FFFDF9"
+    TOP_BG = "#FAF5ED"
+    BORDER_WARM = "#D9CEC0"
+    INK = "#2B2D42"
+    INK_SUB = "#5C6370"
+
+    # Muted cream-compatible accents matching reference diagram
+    SLATE_EC = "#4A6A94"
+    SLATE_BG = "#F3F6FA"
+    SLATE_CHIP = "#E6EDF5"
+
+    CARAMEL_EC = "#B8733E"
+    CARAMEL_BG = "#FCF6EF"
+    CARAMEL_CHIP = "#F4E6D6"
+
+    SAGE_EC = "#4E7D5E"
+    SAGE_BG = "#F2F7F3"
+    SAGE_CHIP = "#E1ECE4"
+
+    fig = plt.figure(figsize=(5.45, 3.86), facecolor=CREAM_BG)
+    ax = fig.add_axes([0.0, 0.0, 1.0, 1.0], facecolor=CREAM_BG)
     ax.set_xlim(0, 100)
     ax.set_ylim(0, 100)
     ax.axis("off")
 
-    def sec_box(x, y, w, h, label, color=NAVY):
-        ax.add_patch(FancyBboxPatch((x, y), w, h, boxstyle="square,pad=0",
-                                    facecolor="#FAFCFE", edgecolor="#CBD5E1", lw=0.75, ls="--"))
-        ax.text(x + 1.4, y + h - 2.3, label, ha="left", va="center",
-                fontsize=6.9, fontweight="bold", color=color,
-                bbox=dict(boxstyle="square,pad=0.18", fc="white", ec="none"))
+    def rbox(x, y, w, h, fc="white", ec=BORDER_WARM, lw=0.95, r=1.8, zorder=1):
+        ax.add_patch(FancyBboxPatch(
+            (x, y), w, h,
+            boxstyle=f"round,pad=0,rounding_size={r}",
+            facecolor=fc, edgecolor=ec, linewidth=lw, zorder=zorder,
+        ))
 
-    def arrow(x1, y1, x2, y2, color="#475569", lw=0.9):
-        ax.add_patch(FancyArrowPatch((x1, y1), (x2, y2),
-                                     arrowstyle="-|>,head_length=3.5,head_width=2.1",
-                                     color=color, lw=lw, mutation_scale=1.0))
+    def pill(x, y, w, h, text, ec, fc="white", tc=None, fs=6.6, zorder=4):
+        ax.add_patch(FancyBboxPatch(
+            (x, y), w, h,
+            boxstyle=f"round,pad=0,rounding_size={h/2}",
+            facecolor=fc, edgecolor=ec, linewidth=1.05, zorder=zorder,
+        ))
+        ax.text(x + w / 2, y + h / 2, text, ha="center", va="center",
+                fontsize=fs, fontweight="bold", color=tc or ec, zorder=zorder + 1)
 
-    ax.text(2.5, 96.3, "第一题：时间序列滚动预测实验流程（仅用历史功率）",
-            ha="left", va="center", fontsize=8.4, fontweight="bold", color=NAVY)
-    ax.plot([2.5, 97.5], [93.2, 93.2], color=NAVY, lw=1.0)
+    def arrow(x1, y1, x2, y2, color=INK_SUB, lw=0.95, zorder=5):
+        ax.add_patch(FancyArrowPatch(
+            (x1, y1), (x2, y2),
+            arrowstyle="-|>,head_length=3.3,head_width=2.0",
+            color=color, lw=lw, mutation_scale=1.0, zorder=zorder,
+        ))
 
-    # Layer A
-    sec_box(2.5, 65.5, 95.0, 25.2, "A  数据清洗与按时间顺序切分（每 15 分钟采样，零插值）", NAVY)
-    for x0, w0, title, sub, ec, fc in [
-        (5.0, 26.5, "单站原始序列", "28,896 条记录 · 含缺口", "#64748B", "white"),
-        (38.4, 27.5, "保留最后连续段", "15,802 点（约 165 天）", NAVY, "white"),
-        (72.8, 22.2, "自回归输入输出", "过去 7 天 → 次日 96 点", "#64748B", "#F1F5F9"),
-    ]:
-        ax.add_patch(FancyBboxPatch((x0, 77.2), w0, 9.2, boxstyle="square,pad=0",
-                                    facecolor=fc, edgecolor=ec, lw=0.85))
-        ax.text(x0 + w0 / 2, 83.2, title, ha="center", va="center", fontsize=6.8, fontweight="bold", color=NAVY)
-        ax.text(x0 + w0 / 2, 79.6, sub, ha="center", va="center", fontsize=5.7, color=MUTED)
-    arrow(32.0, 81.8, 37.8, 81.8, NAVY)
-    arrow(66.4, 81.8, 72.2, 81.8, NAVY)
+    # Header bar
+    ax.text(2.8, 96.2, "Agentic Workflow（train_validation_test）滚动评测流程",
+            ha="left", va="center", fontsize=8.1, fontweight="bold", color=INK)
+    ax.text(97.2, 96.2, "commit 065315cc",
+            ha="right", va="center", fontsize=5.8, color=INK_SUB,
+            bbox=dict(boxstyle="round,pad=0.22", fc=TOP_BG, ec=BORDER_WARM, lw=0.7))
 
-    bar_x, bar_y, bar_w, bar_h = 5.0, 69.2, 90.0, 5.2
+    # Top timeline container (60 / 20 / 20)
+    rbox(2.8, 82.0, 94.4, 11.4, fc=TOP_BG, ec=BORDER_WARM, lw=0.85, r=1.6)
+    bar_x, bar_y, bar_w, bar_h = 4.6, 86.4, 90.8, 4.9
     for off, frac, fc, lbl in [
-        (0.0, 0.60, NAVY, "训练集  60%（9,481 点 / 91 个滚动窗调参）"),
-        (0.60, 0.20, BLUE, "验证 20%（32 窗）"),
-        (0.80, 0.20, GREEN, "测试 20%（32 窗）"),
+        (0.0, 0.60, SLATE_EC, "训练集 60%（9,481 点）"),
+        (0.60, 0.20, CARAMEL_EC, "验证集 20%（3,160 点）"),
+        (0.80, 0.20, SAGE_EC, "测试集 20%（3,161 点）"),
     ]:
-        ax.add_patch(FancyBboxPatch((bar_x + bar_w * off, bar_y), bar_w * frac, bar_h,
-                                    boxstyle="square,pad=0", facecolor=fc, edgecolor="white", lw=0.9))
+        ax.add_patch(FancyBboxPatch(
+            (bar_x + bar_w * off + 0.15, bar_y), bar_w * frac - 0.30, bar_h,
+            boxstyle="round,pad=0,rounding_size=0.8",
+            facecolor=fc, edgecolor="white", linewidth=0.7, zorder=2,
+        ))
         ax.text(bar_x + bar_w * (off + frac / 2), bar_y + bar_h / 2, lbl,
-                ha="center", va="center", fontsize=5.9, fontweight="bold", color="white")
-    ax.text(5.0, 67.2, "验证集选定最优模型后，测试期参数严格冻结", ha="left", va="center", fontsize=5.3, color=MUTED)
-    ax.text(95.0, 67.2, "误差基准：训练集峰值 5.126", ha="right", va="center", fontsize=5.3, color=MUTED)
-    arrow(50.0, 65.3, 50.0, 61.3, NAVY, 1.0)
+                ha="center", va="center", fontsize=5.65, fontweight="bold", color="white", zorder=3)
+    ax.text(4.8, 83.9, "可用信息：仅过去 7 天纯历史功率（672 步 → 次日 96 步），无未来天气预报",
+            ha="left", va="center", fontsize=5.35, color=INK_SUB)
+    ax.text(95.2, 83.9, "每 15 min 采样 · 零插值",
+            ha="right", va="center", fontsize=5.35, color=INK_SUB)
 
-    # Layer B
-    sec_box(2.5, 29.0, 95.0, 32.0, "B  两类复现模型（输入完全相同，无未来天气信息）", NAVY)
-    cw, ch, cy = 42.6, 25.0, 31.2
-    xs = [5.0, 52.4]
+    # Arrow Timeline -> Module A
+    arrow(50.0, 81.8, 50.0, 77.6, SLATE_EC, 1.05)
 
-    # Card 1: Persistence
-    ax.add_patch(FancyBboxPatch((xs[0], cy), cw, ch, boxstyle="square,pad=0",
-                                facecolor="white", edgecolor="#94A3B8", lw=0.85))
-    ax.plot([xs[0], xs[0] + cw], [cy + ch, cy + ch], color=GREEN, lw=2.2)
-    ax.text(xs[0] + cw / 2, cy + ch - 3.6, "昨日重放基准", ha="center", va="center", fontsize=8.0, fontweight="bold", color=GREEN)
-    ax.text(xs[0] + cw / 2, cy + ch - 6.8, "SeasonalNaive", ha="center", va="center", fontsize=6.0, color=MUTED)
-    tx = np.linspace(0, 1, 30)
-    bell = np.sin(np.pi * tx) ** 1.6
-    ax.plot(xs[0] + 6.5 + tx * 11.0, cy + 9.8 + bell * 6.2, color="#64748B", lw=1.3)
-    ax.plot(xs[0] + 25.1 + tx * 11.0, cy + 9.8 + bell * 6.2, color=GREEN, lw=1.4, ls="--")
-    arrow(xs[0] + 18.6, cy + 12.6, xs[0] + 24.0, cy + 12.6, GREEN, 1.0)
-    ax.text(xs[0] + cw / 2, cy + 6.6, "昨日同刻曲线 → 今日预测", ha="center", va="center", fontsize=5.8, color=MUTED)
-    ax.text(xs[0] + cw / 2, cy + 3.0, "零参数周期持续性假设（验证第 2）", ha="center", va="center", fontsize=5.9, color=SLATE)
+    # Module A: Train tuning (y=50.5..75.5)
+    rbox(2.8, 50.5, 94.4, 25.0, fc=SLATE_BG, ec=SLATE_EC, lw=1.05, r=2.0)
+    pill(5.0, 73.1, 23.0, 4.4, "A. 训练集内调参", ec=SLATE_EC, fc="white", fs=6.4)
+    ax.text(95.0, 73.0, "仅读训练段 · 验证/测试不再调参",
+            ha="right", va="center", fontsize=5.15, fontweight="bold", color=SLATE_EC,
+            bbox=dict(boxstyle="round,pad=0.22", fc=SLATE_CHIP, ec="none"))
 
-    # Card 2: Ridge
-    ax.add_patch(FancyBboxPatch((xs[1], cy), cw, ch, boxstyle="square,pad=0",
-                                facecolor="white", edgecolor=BLUE, lw=1.05))
-    ax.plot([xs[1], xs[1] + cw], [cy + ch, cy + ch], color=BLUE, lw=2.2)
-    ax.text(xs[1] + cw / 2, cy + ch - 3.6, "正则化线性回归", ha="center", va="center", fontsize=8.0, fontweight="bold", color=BLUE)
-    ax.text(xs[1] + cw / 2, cy + ch - 6.8, "AutoRidge（验证与测试均第一）", ha="center", va="center", fontsize=6.0, color=BLUE)
-    for iy in [cy + 14.3, cy + 11.9, cy + 9.5]:
-        ax.add_patch(plt.Circle((xs[1] + 10.6, iy), 0.95, facecolor="white", edgecolor=NAVY, lw=0.9))
-        ax.plot([xs[1] + 11.6, xs[1] + 21.8], [iy, cy + 11.9], color="#475569", lw=0.85)
-    ax.add_patch(plt.Circle((xs[1] + 23.6, cy + 11.9), 1.90, facecolor=BLUE_PALE, edgecolor=BLUE, lw=1.0))
-    ax.text(xs[1] + 23.6, cy + 11.9, "Σ", ha="center", va="center", fontsize=7.8, color=BLUE, fontweight="bold")
-    arrow(xs[1] + 25.8, cy + 11.9, xs[1] + 32.5, cy + 11.9, BLUE, 1.05)
-    ax.text(xs[1] + 33.4, cy + 13.4, "ŷ", ha="center", va="center", fontsize=7.0, color=NAVY, fontweight="bold")
-    ax.text(xs[1] + cw / 2, cy + 6.6, "滞后特征加权 + " + r"$L_2$" + " 正则（无截距）", ha="center", va="center", fontsize=5.8, color=MUTED)
-    ax.text(xs[1] + cw / 2, cy + 3.0, "滞后 96 步 · 惩罚系数 4.562（降 MAE 6.0%）", ha="center", va="center", fontsize=5.9, color=SLATE)
+    # Left mini-card: SeasonalNaive
+    rbox(4.8, 52.8, 34.0, 17.8, fc="white", ec="#BCC9DA", lw=0.85, r=1.4, zorder=2)
+    ax.text(21.8, 67.6, "SeasonalNaive（固定模式）", ha="center", va="center",
+            fontsize=6.2, fontweight="bold", color=INK, zorder=3)
+    tx = np.linspace(0, 1, 28)
+    bell = np.sin(np.pi * tx) ** 1.5
+    ax.plot(8.2 + tx * 9.5, 59.0 + bell * 5.2, color="#7A869A", lw=1.15, zorder=3)
+    arrow(18.6, 61.4, 23.2, 61.4, SAGE_EC, 0.9)
+    ax.plot(24.1 + tx * 9.5, 59.0 + bell * 5.2, color=SAGE_EC, lw=1.2, ls="--", zorder=3)
+    ax.text(21.8, 55.6, "零超参 · 直接复制昨日同刻曲线", ha="center", va="center",
+            fontsize=5.35, color=INK_SUB, zorder=3)
 
-    arrow(50.0, 28.8, 50.0, 24.8, NAVY, 1.0)
+    # Right mini-card: AutoRidge
+    rbox(41.2, 52.8, 54.0, 17.8, fc="white", ec=SLATE_EC, lw=0.95, r=1.4, zorder=2)
+    ax.text(68.2, 67.6, "AutoRidge（自动超参搜索）", ha="center", va="center",
+            fontsize=6.2, fontweight="bold", color=SLATE_EC, zorder=3)
+    # 3 compact flow chips inside AutoRidge card
+    chips_a = [
+        (43.0, 15.8, "91 个内层滚动窗", "h=96, step=96"),
+        (60.6, 15.6, "3 次超参搜索", "优化目标: MAE"),
+        (78.0, 15.4, "锁定最优参数", "lag=96, α=4.562"),
+    ]
+    for ci, (cx, cw, ct, cs) in enumerate(chips_a):
+        cfill = SLATE_CHIP if ci == 2 else "#F9FBFD"
+        cec = SLATE_EC if ci == 2 else "#B4C3D6"
+        rbox(cx, 57.6, cw, 7.6, fc=cfill, ec=cec, lw=0.75, r=1.0, zorder=3)
+        ax.text(cx + cw / 2, 62.9, ct, ha="center", va="center", fontsize=5.2, fontweight="bold", color=INK, zorder=4)
+        ax.text(cx + cw / 2, 59.7, cs, ha="center", va="center", fontsize=4.85, color=SLATE_EC if ci == 2 else INK_SUB, zorder=4)
+        if ci < 2:
+            arrow(cx + cw + 0.25, 61.4, cx + cw + 1.55, 61.4, SLATE_EC, 0.8, zorder=5)
+    ax.text(68.2, 54.8, "由 train_validation_test() 确定性执行，无人工干预", ha="center", va="center",
+            fontsize=4.95, color=INK_SUB, zorder=3)
 
-    # Layer C
-    sec_box(2.5, 4.0, 95.0, 20.5, "C  防泄漏滚动评测与指标统计", NAVY)
-    for idx, (bx0, stitle, sdesc, fc, ec) in enumerate([
-        (5.0, "1. 训练调参", "91 窗内层验证\n自动搜索超参数", "#F1F5F9", "#64748B"),
-        (28.5, "2. 验证选型", "32 窗按 MAE 排序\n岭回归排第 1", BLUE_PALE, BLUE),
-        (52.0, "3. 冻结前移", "参数锁定不再重训\n逐日向前滚动", GREEN_PALE, GREEN),
-        (75.5, "4. 统一计分", "MAE 与 RMSE\n评估测试 32 窗", "#FEF6E7", AMBER),
-    ]):
-        ax.add_patch(FancyBboxPatch((bx0, 6.7), 19.5, 12.5, boxstyle="square,pad=0",
-                                    facecolor=fc, edgecolor=ec, lw=0.85))
-        ax.text(bx0 + 9.75, 16.0, stitle, ha="center", va="center", fontsize=6.6, fontweight="bold", color=NAVY)
-        ax.text(bx0 + 9.75, 10.6, sdesc, ha="center", va="center", fontsize=5.6, color=SLATE, linespacing=1.35)
-        if idx < 3:
-            arrow(bx0 + 19.9, 13.0, bx0 + 23.1, 13.0, "#475569", 0.85)
+    # Arrow A -> B
+    arrow(50.0, 50.3, 50.0, 46.2, CARAMEL_EC, 1.05)
 
-    save_exact(fig, "fig_u_q1_workflow.png")
+    # Module B: Validation selection (y=25.0..44.2)
+    rbox(2.8, 25.0, 94.4, 19.2, fc=CARAMEL_BG, ec=CARAMEL_EC, lw=1.05, r=2.0)
+    pill(5.0, 42.0, 26.5, 4.4, "B. 验证集误差选型", ec=CARAMEL_EC, fc="white", fs=6.4)
+    ax.text(95.0, 41.8, "冻结超参 · 按 MAE 排序",
+            ha="right", va="center", fontsize=5.15, fontweight="bold", color=CARAMEL_EC,
+            bbox=dict(boxstyle="round,pad=0.22", fc=CARAMEL_CHIP, ec="none"))
+
+    # Left description box
+    rbox(4.8, 27.2, 34.0, 12.6, fc="white", ec="#DEC4AA", lw=0.85, r=1.4, zorder=2)
+    ax.text(21.8, 35.8, "32 个验证滚动窗", ha="center", va="center", fontsize=6.1, fontweight="bold", color=INK, zorder=3)
+    ax.text(21.8, 31.2, "逐日向前滑动更新历史输入\n不重新搜索超参", ha="center", va="center",
+            fontsize=5.2, color=INK_SUB, linespacing=1.45, zorder=3)
+
+    arrow(39.2, 33.5, 41.0, 33.5, CARAMEL_EC, 0.9, zorder=5)
+
+    # Right leaderboard mini-box
+    rbox(41.2, 27.2, 54.0, 12.6, fc="white", ec=CARAMEL_EC, lw=0.9, r=1.4, zorder=2)
+    # Row 1: winner
+    rbox(42.6, 33.9, 51.2, 4.6, fc=SAGE_CHIP, ec=SAGE_EC, lw=0.8, r=0.8, zorder=3)
+    ax.text(44.0, 36.2, "① AutoRidge", ha="left", va="center", fontsize=5.55, fontweight="bold", color=SAGE_EC, zorder=4)
+    ax.text(80.5, 36.2, "验证 MAE 0.4993", ha="right", va="center", fontsize=5.4, fontweight="bold", color=INK, zorder=4)
+    ax.text(87.6, 36.2, "冠军", ha="center", va="center", fontsize=5.0, fontweight="bold", color="white", zorder=5,
+            bbox=dict(boxstyle="round,pad=0.22", fc=SAGE_EC, ec="none"))
+    # Row 2: runner-up
+    rbox(42.6, 28.4, 51.2, 4.5, fc="#FAF8F5", ec="#DDD3C7", lw=0.7, r=0.8, zorder=3)
+    ax.text(44.0, 30.65, "② SeasonalNaive", ha="left", va="center", fontsize=5.45, color=INK_SUB, zorder=4)
+    ax.text(80.5, 30.65, "验证 MAE 0.5082", ha="right", va="center", fontsize=5.3, color=INK_SUB, zorder=4)
+    ax.text(87.6, 30.65, "基准", ha="center", va="center", fontsize=4.95, color=INK_SUB, zorder=5,
+            bbox=dict(boxstyle="round,pad=0.20", fc="#ECE5DC", ec="none"))
+
+    # Arrow B -> C
+    arrow(50.0, 24.8, 50.0, 20.9, SAGE_EC, 1.05)
+
+    # Module C: Frozen test evaluation (y=2.2..18.9)
+    rbox(2.8, 2.2, 94.4, 16.7, fc=SAGE_BG, ec=SAGE_EC, lw=1.05, r=2.0)
+    pill(5.0, 16.7, 26.5, 4.4, "C. 测试集冻结评估", ec=SAGE_EC, fc="white", fs=6.4)
+    ax.text(95.0, 16.6, "权重彻底锁定",
+            ha="right", va="center", fontsize=5.15, fontweight="bold", color=SAGE_EC,
+            bbox=dict(boxstyle="round,pad=0.22", fc=SAGE_CHIP, ec="none"))
+
+    steps_c = [
+        (4.8, 20.2, "训练+验证重拟合", "仅拟合一次权重"),
+        (27.8, 20.2, "冻结模型权重", "测试期不再更新参数"),
+        (50.8, 21.0, "滚动测试 32 窗", "仅更新可见历史曲线"),
+        (74.6, 20.6, "输出指标与图表", "MAE 0.3504 / 降 6%"),
+    ]
+    for si, (sx, sw, st, ss) in enumerate(steps_c):
+        sfc = SAGE_CHIP if si == 3 else "white"
+        sec = SAGE_EC if si in (1, 3) else "#B4CABB"
+        rbox(sx, 6.2, sw, 8.6, fc=sfc, ec=sec, lw=0.8, r=1.1, zorder=2)
+        ax.text(sx + sw / 2, 12.0, st, ha="center", va="center", fontsize=5.45, fontweight="bold",
+                color=SAGE_EC if si == 3 else INK, zorder=3)
+        ax.text(sx + sw / 2, 8.5, ss, ha="center", va="center", fontsize=4.85, color=INK_SUB, zorder=3)
+        if si < 3:
+            nxt_x = steps_c[si + 1][0]
+            arrow(sx + sw + 0.3, 10.5, nxt_x - 0.3, 10.5, SAGE_EC, 0.85, zorder=5)
+
+    # Bottom clarification strip inside Module C
+    ax.text(50.0, 3.9, "Agent / LLM 分工边界：负责编排调用与生成总结报告，数值计算与模型排名完全由确定性代码决定",
+            ha="center", va="center", fontsize=5.0, color=SAGE_EC, fontweight="bold", zorder=3)
+
+    fig.savefig(OUT / "fig_u_q1_workflow.png", dpi=300, facecolor=CREAM_BG, bbox_inches=None, pad_inches=0)
+    plt.close(fig)
 
 
 # 2. fig_u_q3_eda.png (7.37 x 4.26 in)
