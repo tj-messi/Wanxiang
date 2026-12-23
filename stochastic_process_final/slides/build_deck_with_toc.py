@@ -147,6 +147,41 @@ class DeckBuilderWithTOC(DeckBuilder):
                 valign=MSO_ANCHOR.MIDDLE,
             )
 
+    def render_P3_table_mech_fig(self, slide, spec: dict[str, Any], pnum: int) -> None:
+        if not spec.get("left_fig_path"):
+            super().render_P3_table_mech_fig(slide, spec, pnum)
+            return
+
+        self.add_chrome(slide, spec.get("section", ""), spec.get("title", ""), pnum)
+        # Top-left compact table card
+        self.add_card(slide, 0.38, 0.92, 6.62, 3.20, title=spec.get("table_title", "任务与数据设置"))
+        tbl = spec.get("table", {})
+        if tbl.get("headers"):
+            self.add_booktabs_table(
+                slide, 0.54, 1.34, 6.30, 2.64,
+                tbl["headers"], tbl.get("rows", []),
+                col_widths=tbl.get("col_widths"),
+                row_highlights=tbl.get("row_highlights"),
+                cell_colors=tbl.get("cell_colors"),
+                font_pt=tbl.get("font_pt", 9.6),
+            )
+
+        # Bottom-left real-data visualization card
+        lf_title = spec.get("left_fig_title", "")
+        self.add_card(slide, 0.38, 4.26, 6.62, 2.76, title=lf_title)
+        if lf_title:
+            self.add_image_fit(slide, spec.get("left_fig_path"), 0.50, 4.66, 6.38, 2.24)
+        else:
+            self.add_image_fit(slide, spec.get("left_fig_path"), 0.46, 4.35, 6.46, 2.58)
+
+        # Right column unchanged
+        self.add_card(slide, 7.18, 0.92, 5.773, 4.42, title=spec.get("fig_title", "机理示意图"))
+        self.add_image_fit(slide, spec.get("fig_path"), 7.34, 1.34, 5.45, 3.86)
+
+        extra = spec.get("note_card", {})
+        self.add_card(slide, 7.18, 5.50, 5.773, 1.52, title=extra.get("title", "补充说明"))
+        self.add_textbox(slide, 7.36, 5.92, 5.42, 0.96, extra.get("body", ""), pt=10.3, color=self.C["text_main"], line_spacing=1.28)
+
 
 def main() -> int:
     ap = argparse.ArgumentParser(description="Build academic PPTX with TOC transition slides")

@@ -103,56 +103,39 @@ def make_q1_workflow() -> None:
     arrow(50.0, 65.3, 50.0, 61.3, NAVY, 1.0)
 
     # Layer B
-    sec_box(2.5, 29.0, 95.0, 32.0, "B  三类基线预测模型（输入完全相同，无未来天气信息）", NAVY)
-    cw, ch, cy = 28.6, 25.0, 31.2
-    xs = [5.0, 35.7, 66.4]
+    sec_box(2.5, 29.0, 95.0, 32.0, "B  两类复现模型（输入完全相同，无未来天气信息）", NAVY)
+    cw, ch, cy = 42.6, 25.0, 31.2
+    xs = [5.0, 52.4]
 
     # Card 1: Persistence
     ax.add_patch(FancyBboxPatch((xs[0], cy), cw, ch, boxstyle="square,pad=0",
                                 facecolor="white", edgecolor="#94A3B8", lw=0.85))
     ax.plot([xs[0], xs[0] + cw], [cy + ch, cy + ch], color=GREEN, lw=2.2)
-    ax.text(xs[0] + cw / 2, cy + ch - 3.6, "昨日重放基准", ha="center", va="center", fontsize=7.6, fontweight="bold", color=GREEN)
-    ax.text(xs[0] + cw / 2, cy + ch - 6.8, "SeasonalNaive", ha="center", va="center", fontsize=5.7, color=MUTED)
+    ax.text(xs[0] + cw / 2, cy + ch - 3.6, "昨日重放基准", ha="center", va="center", fontsize=8.0, fontweight="bold", color=GREEN)
+    ax.text(xs[0] + cw / 2, cy + ch - 6.8, "SeasonalNaive", ha="center", va="center", fontsize=6.0, color=MUTED)
     tx = np.linspace(0, 1, 30)
     bell = np.sin(np.pi * tx) ** 1.6
-    ax.plot(xs[0] + 2.8 + tx * 8.2, cy + 9.8 + bell * 6.2, color="#64748B", lw=1.2)
-    ax.plot(xs[0] + 17.6 + tx * 8.2, cy + 9.8 + bell * 6.2, color=GREEN, lw=1.3, ls="--")
-    arrow(xs[0] + 11.7, cy + 12.6, xs[0] + 16.9, cy + 12.6, GREEN)
-    ax.text(xs[0] + cw / 2, cy + 6.6, "昨日同刻曲线 → 今日预测", ha="center", va="center", fontsize=5.4, color=MUTED)
-    ax.text(xs[0] + cw / 2, cy + 3.0, "零参数周期持续性假设", ha="center", va="center", fontsize=5.6, color=SLATE)
+    ax.plot(xs[0] + 6.5 + tx * 11.0, cy + 9.8 + bell * 6.2, color="#64748B", lw=1.3)
+    ax.plot(xs[0] + 25.1 + tx * 11.0, cy + 9.8 + bell * 6.2, color=GREEN, lw=1.4, ls="--")
+    arrow(xs[0] + 18.6, cy + 12.6, xs[0] + 24.0, cy + 12.6, GREEN, 1.0)
+    ax.text(xs[0] + cw / 2, cy + 6.6, "昨日同刻曲线 → 今日预测", ha="center", va="center", fontsize=5.8, color=MUTED)
+    ax.text(xs[0] + cw / 2, cy + 3.0, "零参数周期持续性假设（验证第 2）", ha="center", va="center", fontsize=5.9, color=SLATE)
 
     # Card 2: Ridge
     ax.add_patch(FancyBboxPatch((xs[1], cy), cw, ch, boxstyle="square,pad=0",
                                 facecolor="white", edgecolor=BLUE, lw=1.05))
     ax.plot([xs[1], xs[1] + cw], [cy + ch, cy + ch], color=BLUE, lw=2.2)
-    ax.text(xs[1] + cw / 2, cy + ch - 3.6, "正则化线性回归", ha="center", va="center", fontsize=7.6, fontweight="bold", color=BLUE)
-    ax.text(xs[1] + cw / 2, cy + ch - 6.8, "AutoRidge（双料第一）", ha="center", va="center", fontsize=5.7, color=BLUE)
-    for iy in [cy + 15.8, cy + 12.8, cy + 9.8]:
-        ax.add_patch(plt.Circle((xs[1] + 5.8, iy), 1.0, facecolor="white", edgecolor=NAVY, lw=0.9))
-        ax.plot([xs[1] + 6.85, xs[1] + 15.1], [iy, cy + 12.8], color="#475569", lw=0.8)
-    ax.add_patch(plt.Circle((xs[1] + 16.8, cy + 12.8), 1.85, facecolor=BLUE_PALE, edgecolor=BLUE, lw=1.0))
-    ax.text(xs[1] + 16.8, cy + 12.8, "Σ", ha="center", va="center", fontsize=7.5, color=BLUE, fontweight="bold")
-    arrow(xs[1] + 18.9, cy + 12.8, xs[1] + 24.4, cy + 12.8, BLUE, 1.0)
-    ax.text(xs[1] + 25.0, cy + 14.3, "ŷ", ha="center", va="center", fontsize=6.6, color=NAVY, fontweight="bold")
-    ax.text(xs[1] + cw / 2, cy + 6.6, "滞后特征加权 + " + r"$L_2$" + " 正则", ha="center", va="center", fontsize=5.3, color=MUTED)
-    ax.text(xs[1] + cw / 2, cy + 3.0, "滞后 96 步 · 惩罚系数 4.56", ha="center", va="center", fontsize=5.6, color=SLATE)
-
-    # Card 3: GBDT
-    ax.add_patch(FancyBboxPatch((xs[2], cy), cw, ch, boxstyle="square,pad=0",
-                                facecolor="white", edgecolor="#94A3B8", lw=0.85))
-    ax.plot([xs[2], xs[2] + cw], [cy + ch, cy + ch], color=RED, lw=2.2)
-    ax.text(xs[2] + cw / 2, cy + ch - 3.6, "梯度提升决策树", ha="center", va="center", fontsize=7.6, fontweight="bold", color=RED)
-    ax.text(xs[2] + cw / 2, cy + ch - 6.8, "AutoLGBM（树模型对照）", ha="center", va="center", fontsize=5.7, color=MUTED)
-    for k, tx0 in enumerate([xs[2] + 5.2, xs[2] + 14.3, xs[2] + 23.4]):
-        ax.plot([tx0, tx0 - 2.3], [cy + 15.0, cy + 10.4], color="#475569", lw=0.9)
-        ax.plot([tx0, tx0 + 2.3], [cy + 15.0, cy + 10.4], color="#475569", lw=0.9)
-        ax.add_patch(plt.Circle((tx0, cy + 15.0), 1.0, facecolor=RED_PALE, edgecolor=RED, lw=0.85))
-        ax.add_patch(plt.Circle((tx0 - 2.3, cy + 10.4), 0.85, facecolor="white", edgecolor="#475569", lw=0.8))
-        ax.add_patch(plt.Circle((tx0 + 2.3, cy + 10.4), 0.85, facecolor="white", edgecolor="#475569", lw=0.8))
-        if k < 2:
-            ax.text(tx0 + 4.55, cy + 12.7, "+", ha="center", va="center", fontsize=8.0, color=RED, fontweight="bold")
-    ax.text(xs[2] + cw / 2, cy + 6.6, "80 棵双叶树逐轮拟合残差", ha="center", va="center", fontsize=5.3, color=MUTED)
-    ax.text(xs[2] + cw / 2, cy + 3.0, "默认未限制输出 ≥ 0", ha="center", va="center", fontsize=5.6, color=RED)
+    ax.text(xs[1] + cw / 2, cy + ch - 3.6, "正则化线性回归", ha="center", va="center", fontsize=8.0, fontweight="bold", color=BLUE)
+    ax.text(xs[1] + cw / 2, cy + ch - 6.8, "AutoRidge（验证与测试均第一）", ha="center", va="center", fontsize=6.0, color=BLUE)
+    for iy in [cy + 14.3, cy + 11.9, cy + 9.5]:
+        ax.add_patch(plt.Circle((xs[1] + 10.6, iy), 0.95, facecolor="white", edgecolor=NAVY, lw=0.9))
+        ax.plot([xs[1] + 11.6, xs[1] + 21.8], [iy, cy + 11.9], color="#475569", lw=0.85)
+    ax.add_patch(plt.Circle((xs[1] + 23.6, cy + 11.9), 1.90, facecolor=BLUE_PALE, edgecolor=BLUE, lw=1.0))
+    ax.text(xs[1] + 23.6, cy + 11.9, "Σ", ha="center", va="center", fontsize=7.8, color=BLUE, fontweight="bold")
+    arrow(xs[1] + 25.8, cy + 11.9, xs[1] + 32.5, cy + 11.9, BLUE, 1.05)
+    ax.text(xs[1] + 33.4, cy + 13.4, "ŷ", ha="center", va="center", fontsize=7.0, color=NAVY, fontweight="bold")
+    ax.text(xs[1] + cw / 2, cy + 6.6, "滞后特征加权 + " + r"$L_2$" + " 正则（无截距）", ha="center", va="center", fontsize=5.8, color=MUTED)
+    ax.text(xs[1] + cw / 2, cy + 3.0, "滞后 96 步 · 惩罚系数 4.562（降 MAE 6.0%）", ha="center", va="center", fontsize=5.9, color=SLATE)
 
     arrow(50.0, 28.8, 50.0, 24.8, NAVY, 1.0)
 
