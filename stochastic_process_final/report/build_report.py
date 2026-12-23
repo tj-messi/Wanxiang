@@ -119,7 +119,7 @@ def cover():
     para("基于随机过程视角的光伏功率预测",24,navy,True,after=10,align=center)
     para("工作流复现、场景误差与自主建模检验",16,navy,after=54,align=center)
     para(team["members"],15,navy,True,after=15,align=center)
-    para("GitHub 个人账号："+team["github"],12,ink,after=6,align=center)
+    para("小组 GitHub 账号："+team["github"],12,ink,after=6,align=center)
     para(team["fork"],12,navy,after=8,align=center)
     para(pd.Timestamp(team["date"]).strftime("%Y年%m月%d日"),13,muted,before=28,align=center)
     page("目录与小组信息")
@@ -131,8 +131,8 @@ def cover():
         ["第五章　总结与参考文献",11]],[13,3],11)
     head("小组信息")
     table(["项目","内容"],[
-        ["GitHub 个人账号",team["github"]],["Fork 仓库地址",team["fork"]],
-        ["姓名与学号",team["members"]],["具体分工",team["contribution"]],
+        ["小组 GitHub 账号",team["github"]],["Fork 仓库地址",team["fork"]],
+        ["小组成员与学号",team["members"]],["具体分工",team["contribution"]],
         ["汇报日期",team["date"]]],[4.5,12])
     head("摘要")
     para("同一场站昨天的功率曲线能为今天提供多少信息？在 PVOD 的 32 个测试窗中，AutoRidge 的平均绝对误差比重复昨日曲线低 6.0%。按预报辐照变化分组后，小变化组的平均绝对误差反而由昨日曲线领先，但全天 RMSE 仍由 AutoRidge 领先。")

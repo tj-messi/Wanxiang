@@ -21,14 +21,20 @@
 ---
 
 汇报日期：2026-12-23  
-GitHub 个人账号：[tj-messi](https://github.com/tj-messi)  
-Fork 仓库：[tj-messi/Wanxiang](https://github.com/tj-messi/Wanxiang)  
-成员：朱俊泽（学号：2351114）  
-分工：路线 B 工作流复现、PVOD 多方法场景对比与误差分析、第三题自主研究与算法实现、实验报告撰写与汇报制作。
+小组 GitHub 账号：[tj-messi](https://github.com/tj-messi)  
+Fork 仓库：[tj-messi/Wanxiang](https://github.com/tj-messi/Wanxiang)
+
+### 小组成员与分工
+
+| 姓名 | 学号 | 分工 |
+|---|---|---|
+| 朱俊泽 | 2351114 | 路线 B 工作流复现、PVOD 多方法对比与误差分析、第三题自主建模与算法实现、实验报告与汇报主笔 |
+| 项文涛 | 2251928 | 部分实验结果与展示可视化 |
+| 程嘉豪 | 2553573 | 部分代码复核、实验结果与文档 Review |
 
 [实验报告 PDF](report/随机过程期末作业报告.pdf) · [可编辑 DOCX](report/随机过程期末作业报告.docx) · [课堂汇报 PPTX](slides/随机过程期末汇报.pptx) · [第三题定稿代码](Wanxiang_PV_Student/solution.py)
 
-汇报共 15 页，前 14 页演讲者备注严格配时 420 秒，第 15 页为红队答辩速查备用。
+课堂汇报 PPT 共 **17 页通用术语版**（含 1 页总目录与 4 页章节高亮导引，面向人工智能与随机过程通用视角），配套 [口语化讲稿](slides/speech_8min_oral.md) 与 [零基础解释讲稿](slides/speech_8min_glossary_guide.md)。
 
 ## 目录结构
 
@@ -39,7 +45,7 @@ Fork 仓库：[tj-messi/Wanxiang](https://github.com/tj-messi/Wanxiang)
 | `q3_agy/` | 纯 Antigravity 第三题完整证据链：`eda_stochastic.py` / `eda_summary.json`、`exp_agy.py` / `summary_agy.json` / `decision_agy.json` 与 9 份 CSV、`solution_agy.py`、`verify_stage2_agy.py`、`stage2_*.json`、`hmm_matrix_agy.json`、`make_figures_agy.py`、`audit_delivery_agy.py`（发布包与仓库排除 `stage2_sandbox/`）。 |
 | `figures/` | `fig1` / `fig2`（Q1/Q2 保留未改）与 `fig3` / `fig4`（纯 `q3_agy/` JSON 驱动，300 DPI PNG + 矢量 PDF）。 |
 | `figures/ppt_diagrams/` | P03 `fig_ppt_task_io_agy_final`、P04 `fig_ppt_q12_pipeline_codex`、P09 `fig_ppt_q3_pipeline_agy_final`（PNG + PDF）。 |
-| `report/`、`slides/` | 11 页同济模板报告（含原生 OMML 公式）与 15 页 WPS 演示文稿构建脚本及逐页预览。 |
+| `report/`、`slides/` | 11 页同济模板报告（含原生 OMML 公式）与 17 页通用术语版 WPS 演示文稿（含目录导引构建脚本、6 张通用科研配图及配套口语/解释讲稿）。 |
 
 ## 只验定稿（无需重跑实验）
 
@@ -72,11 +78,12 @@ python q3_agy\verify_stage2_agy.py --step 2b-default
 python q3_agy\verify_stage2_agy.py --step 2b-single
 python q3_agy\verify_stage2_agy.py --step 2c
 
-# Step 4: 纯 JSON/CSV 重建 Q3 图表、11 页报告与 15 页 WPS PPTX
+# Step 4: 纯 JSON/CSV 重建 Q3 图表、11 页报告与 17 页 WPS PPTX
 python -X utf8 q3_agy\make_figures_agy.py
 python -X utf8 report\build_report.py
-python -X utf8 slides\build_slides.py
-python -X utf8 slides\render_pptx_wps.py "slides\随机过程期末汇报.pptx" --outdir "slides\preview_slides" --dpi 150 --keep-pdf --engine wps
+python -X utf8 slides\make_charts_universal.py
+python -X utf8 slides\build_deck_with_toc.py slides\deck_spec.json -o "slides\随机过程期末汇报.pptx" --theme tongji_academic
+python -X utf8 slides\render_pptx_wps.py "slides\随机过程期末汇报.pptx" --outdir "slides\preview_slides_v2" --dpi 150 --keep-pdf --engine wps
 python -X utf8 q3_agy\audit_delivery_agy.py --zip
 ```
 

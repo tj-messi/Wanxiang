@@ -1,4 +1,5 @@
-> **随机过程期末作业：次日光伏功率预测** · [作业目录与复现说明](stochastic_process_final/) · [实验报告 PDF](stochastic_process_final/report/随机过程期末作业报告.pdf) · [课堂汇报 PPTX](stochastic_process_final/slides/随机过程期末汇报.pptx)
+> **随机过程期末作业：次日光伏功率预测** · [作业目录与复现说明](stochastic_process_final/) · [实验报告 PDF](stochastic_process_final/report/随机过程期末作业报告.pdf) · [课堂汇报 PPTX](stochastic_process_final/slides/随机过程期末汇报.pptx)  
+> **小组成员与分工**：朱俊泽（2351114，复现/误差分析/第三题自主建模与报告汇报主笔）、项文涛（2251928，部分可视化）、程嘉豪（2553573，部分 Review）
 
 [中文](README.md) | [English](README.en.md)
 
