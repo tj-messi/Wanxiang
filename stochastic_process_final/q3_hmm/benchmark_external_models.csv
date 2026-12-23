@@ -1,0 +1,6 @@
+model,source,branch_or_revision,validation_nmae_pct,eligible,decision,note
+Helio-Tongji GaussianHMM3 + state-weighted analog,Helio-Tongji/Wanxiang,feat/stochastic-final merged at 6961dee,1.2936,true,selected,best unified fixed-driver score
+Tongji-SP-2026 analog kernel,Tongji-SP-2026/Wanxiang,main,1.5364,true,not selected,second best
+Ykindred kNN analog,ykindred/Wanxiang,main,1.7100,true,not selected,zero-GHI and ordering guards weaker
+Angelfishhhh 24-neighbor analog,angelfishhhh/Wanxiang,main,1.7387,true,not selected,fourth
+Current TimeXer-HMM,tj-messi/Wanxiang,e841890,1.9959,true,research baseline,previous release model

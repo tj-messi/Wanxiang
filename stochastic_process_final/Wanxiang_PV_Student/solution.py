@@ -1,682 +1,358 @@
-"""第三题预测模型：TimeXer-HMM 跨模态联合预测。
-
-研究设计借鉴：
-  - Wang et al. (2024), TimeXer (NeurIPS 2024): 全局内生令牌与外生多尺度片元跨模态交互思想。
-  - Perez et al. (2018), FiLM (AAAI 2018): 隐状态条件仿射/门控调制思想。
-  - Rabiner (1989): 隐马尔可夫模型 EM 训练与前向滤波。
-  - Koenker & Bassett (1978): L1 中位数回归。
-
-管线（零启发式 alpha 网格，纯 CPU 标准科学计算栈）：
-  1. 按场站拟合 3 参数光伏物理转换公式（带单调性检查与受限 SLSQP 回退）。
-  2. 按场站拟合天文晴空包络 G_clear(doy, slot) 消除昼夜与季节周期。
-  3. 折内/训练期内 z-score 标准化后，用 Baum-Welch (EM) 拟合 4 维 3 态共享转移高斯 HMM。
-  4. 因果 7 步前向滤波结合目标日 2 维预报似然，提取全局内生隐状态令牌
-     (w_d, k_med, k_mean - k_med, H(w_d))。
-  5. 以物理缩放先验 P_phys(clip(s_d * G_nwp), T_nwp) 为基准，构造 10 维季节不变外生多尺度片元
-     (d_ma5, d_ma13, d_ma25, d_sm, p_vol, s_noon, s_am, s_pm, skew_tok, ent_tok)，
-     经分层 FiLM 门控 (1 + sum_k w_{d,k}) 得到 40 维跨模态特征，
-     使用 Charbonnier 光滑 L1 + L2 正则（L-BFGS-B 解析梯度）在功率空间端到端联合解码。
-"""
+"""Task 3 day-ahead PV power forecaster using per-site 3-state Gaussian HMM and state-weighted analogs."""
 from __future__ import annotations
-
-import math
 
 import numpy as np
 import pandas as pd
-from scipy.optimize import least_squares, minimize
-from scipy.special import erf, logsumexp
-from sklearn.linear_model import Ridge
 
-DAY = 96
-FORECAST_COLS = ["time", "site", "capacity_mw", "nwp_ghi", "nwp_temp"]
-HISTORY_COLS = [
-    "time", "site", "capacity_mw",
-    "lmd_ghi", "lmd_temp", "nwp_ghi", "nwp_temp", "power_mw",
-]
-L1_EPS = 2e-4
-L1_L2_REG = 1e-3
-_MONO_TEMPS = np.array([-5.0, 5.0, 15.0, 25.0, 35.0], dtype=float)
-_MONO_GS = np.array([0.0, 1.1], dtype=float)
-_MONO_CON = np.array([[1.0, T - 25.0, 2.0 * g] for T in _MONO_TEMPS for g in _MONO_GS], dtype=float)
-_LOG_2PI = math.log(2.0 * math.pi)
-_SQRT2 = math.sqrt(2.0)
-_SLOT_GRID = np.linspace(-1.0, 1.0, DAY)[None, :]
-_BASIS_NOON = np.exp(-((_SLOT_GRID - 0.0) / 0.25) ** 2)
-_BASIS_AM = np.exp(-((_SLOT_GRID + 0.30) / 0.22) ** 2)
-_BASIS_PM = np.exp(-((_SLOT_GRID - 0.30) / 0.22) ** 2)
+SLOTS = np.arange(96)
+BANDWIDTH = np.array([0.08, 0.025, 4.0])
 
 
-# ---------------------------------------------------------------------------
-# 三参数物理转换公式与单调性校验
-# ---------------------------------------------------------------------------
-def _phys_design_3p(ghi: np.ndarray, temp: np.ndarray) -> np.ndarray:
-    g = np.asarray(ghi, float) / 1000.0
-    t = np.asarray(temp, float) - 25.0
-    return np.column_stack([g, g * t, g * g])
+class GaussianHMM3:
+    """3-state Gaussian HMM fitted by pure-NumPy scaled forward-backward Baum-Welch EM."""
 
+    def __init__(self, n_states: int = 3, n_iter: int = 50, min_var: float = 1e-3):
+        self.K = int(n_states)
+        self.n_iter = int(n_iter)
+        self.min_var = float(min_var)
+        self.pi: np.ndarray | None = None
+        self.pi_stat: np.ndarray | None = None
+        self.A: np.ndarray | None = None
+        self.means_hist: np.ndarray | None = None
+        self.covs_hist: np.ndarray | None = None
 
-def _mono_violations(beta: np.ndarray) -> tuple[int, float]:
-    derivs = _MONO_CON @ beta
-    return int(np.sum(derivs < 0.0)), float(np.min(derivs))
+    def _log_gauss(self, X: np.ndarray, means: np.ndarray, covs: np.ndarray) -> np.ndarray:
+        N, D = X.shape
+        log_prob = np.empty((N, self.K), dtype=float)
+        eye = self.min_var * np.eye(D, dtype=float)
+        const = D * np.log(2.0 * np.pi)
+        for k in range(self.K):
+            diff = X - means[k]
+            cov = covs[k] + eye
+            _, logdet = np.linalg.slogdet(cov)
+            inv_cov = np.linalg.inv(cov)
+            mahal = np.sum((diff @ inv_cov) * diff, axis=1)
+            log_prob[:, k] = -0.5 * (const + logdet + mahal)
+        return log_prob
 
+    def _scaled_likelihood(self, X: np.ndarray, means: np.ndarray, covs: np.ndarray) -> np.ndarray:
+        log_b = self._log_gauss(X, means, covs)
+        log_b -= np.max(log_b, axis=1, keepdims=True)
+        return np.maximum(np.exp(log_b), 1e-300)
 
-def _fit_phys_3p_site(ghi: np.ndarray, temp: np.ndarray, power_frac: np.ndarray, alpha: float = 1e-4):
-    X = _phys_design_3p(ghi, temp)
-    y = np.asarray(power_frac, float)
-    reg = Ridge(alpha=alpha, fit_intercept=False).fit(X, y)
-    beta = reg.coef_.astype(float).copy()
-    init_viol, init_min_d = _mono_violations(beta)
-    used_fallback = False
-    if init_viol > 0:
-        used_fallback = True
-        XtX = X.T @ X + alpha * np.eye(3)
-        Xty = X.T @ y
+    def _forward_backward(
+        self, B: np.ndarray, A: np.ndarray, pi: np.ndarray, is_contig: np.ndarray
+    ) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
+        N, K = B.shape
+        alpha = np.empty((N, K), dtype=float)
+        scales = np.empty(N, dtype=float)
 
-        def obj(b):
-            return float(b @ XtX @ b - 2.0 * b @ Xty)
+        a0 = pi * B[0]
+        c0 = float(np.sum(a0))
+        if c0 <= 1e-300:
+            alpha[0] = 1.0 / K
+            scales[0] = 1.0
+        else:
+            alpha[0] = a0 / c0
+            scales[0] = c0
 
-        def jac(b):
-            return 2.0 * (XtX @ b - Xty)
+        for t in range(1, N):
+            pred = alpha[t - 1] @ A if is_contig[t] else pi
+            at = pred * B[t]
+            ct = float(np.sum(at))
+            if ct <= 1e-300:
+                alpha[t] = 1.0 / K
+                scales[t] = 1.0
+            else:
+                alpha[t] = at / ct
+                scales[t] = ct
 
-        cons = {"type": "ineq", "fun": lambda b: _MONO_CON @ b, "jac": lambda b: _MONO_CON}
-        b0 = np.array([max(beta[0], 0.5), 0.0, 0.0], float)
-        res = minimize(
-            obj, b0, jac=jac, method="SLSQP", constraints=cons,
-            options={"ftol": 1e-12, "maxiter": 500},
-        )
-        if not res.success:
-            raise RuntimeError(f"SLSQP monotonic fallback failed: {res.message}")
-        beta = res.x.astype(float)
-    final_viol, final_min_d = _mono_violations(beta)
-    if final_viol != 0:
-        raise RuntimeError(f"Monotonicity check failed: final_violations={final_viol}")
-    audit = {
-        "beta": [float(v) for v in beta],
-        "initial_violations": init_viol,
-        "initial_min_deriv": init_min_d,
-        "used_fallback": used_fallback,
-        "final_violations": final_viol,
-        "final_min_deriv": final_min_d,
-    }
-    return beta, audit
+        beta = np.ones((N, K), dtype=float)
+        for t in range(N - 2, -1, -1):
+            if is_contig[t + 1]:
+                bt = A @ (B[t + 1] * beta[t + 1])
+                beta[t] = bt / scales[t + 1]
+            else:
+                beta[t] = 1.0
 
+        gamma = alpha * beta
+        g_sum = np.sum(gamma, axis=1, keepdims=True)
+        gamma = np.where(g_sum > 1e-300, gamma / np.maximum(g_sum, 1e-300), 1.0 / K)
 
-def _apply_phys_3p_frac(beta: np.ndarray, ghi: np.ndarray, temp: np.ndarray) -> np.ndarray:
-    g = np.asarray(ghi, float) / 1000.0
-    t = np.asarray(temp, float) - 25.0
-    p = beta[0] * g + beta[1] * g * t + beta[2] * g * g
-    p = np.clip(p, 0.0, 1.0)
-    return np.where(ghi <= 0.0, 0.0, p)
-
-
-# ---------------------------------------------------------------------------
-# 天文晴空包络 G_clear
-# ---------------------------------------------------------------------------
-def _cosz(phi: float, offset: float, doy: np.ndarray, slot: np.ndarray) -> np.ndarray:
-    lat = math.radians(phi)
-    decl = np.deg2rad(23.44) * np.sin(2.0 * np.pi * (np.asarray(doy, float) - 81.0) / 365.25)
-    solar_h = np.asarray(slot, float) / 4.0 + offset
-    ha = np.deg2rad(15.0 * (solar_h - 12.0))
-    return math.sin(lat) * np.sin(decl) + math.cos(lat) * np.cos(decl) * np.cos(ha)
-
-
-def _fit_clear_sky_site(df_tr: pd.DataFrame) -> dict[str, float]:
-    times = pd.to_datetime(df_tr["time"])
-    slots = (times.dt.hour * 4 + times.dt.minute // 15).to_numpy()
-    doy = times.dt.dayofyear.to_numpy()
-    nwp = df_tr["nwp_ghi"].to_numpy(float)
-    lmd = df_tr["lmd_ghi"].to_numpy(float)
-    dates = times.dt.normalize()
-
-    tmp = pd.DataFrame({"date": dates, "doy": doy, "slot": slots, "nwp": nwp})
-    edges = tmp[tmp["nwp"] > 0.0].groupby("date", sort=True).agg(
-        doy=("doy", "first"), s0=("slot", "min"), s1=("slot", "max")
-    )
-    e_doy = edges["doy"].to_numpy()
-    e_s0 = edges["s0"].to_numpy()
-    e_s1 = edges["s1"].to_numpy()
-
-    def resid(theta):
-        phi, off = theta
-        return np.r_[_cosz(phi, off, e_doy, e_s0), _cosz(phi, off, e_doy, e_s1)]
-
-    ls = least_squares(resid, x0=[30.0, 0.0], bounds=([1.0, -4.0], [60.0, 4.0]))
-    phi, off = float(ls.x[0]), float(ls.x[1])
-    u = np.maximum(_cosz(phi, off, doy, slots), 0.0)
-    use = (nwp > 0.0) & (lmd > 0.0) & (u > 0.05)
-    u_use = u[use]
-    lmd_use = lmd[use]
-
-    def pinball(theta):
-        a, b = theta
-        if a < 400.0 or a > 1800.0 or b < 0.8 or b > 1.5:
-            return 1e30
-        r = lmd_use - a * (u_use ** b)
-        return float(np.where(r >= 0.0, 0.95 * r, -0.05 * r).sum())
-
-    res = minimize(
-        pinball,
-        x0=[950.0, 1.0],
-        bounds=[(400.0, 1800.0), (0.8, 1.5)],
-        method="Nelder-Mead",
-        options={"maxiter": 2000, "xatol": 1e-4, "fatol": 1e-3},
-    )
-    a95 = float(np.clip(res.x[0], 400.0, 1800.0))
-    b95 = float(np.clip(res.x[1], 0.8, 1.5))
-    return {"phi": phi, "offset": off, "a": a95, "b": b95}
-
-
-def _gclear_values(params: dict[str, float], times: pd.Series) -> np.ndarray:
-    ts = pd.to_datetime(times)
-    slots = (ts.dt.hour * 4 + ts.dt.minute // 15).to_numpy()
-    doy = ts.dt.dayofyear.to_numpy()
-    u = np.maximum(_cosz(params["phi"], params["offset"], doy, slots), 0.0)
-    return params["a"] * (u ** params["b"])
-
-
-def _compute_daily_d4_arrays(lmd_2d: np.ndarray, nwp_2d: np.ndarray, gc_2d: np.ndarray) -> np.ndarray:
-    denom_day = np.maximum(gc_2d.sum(axis=1), 1000.0)
-    denom_ramp = np.maximum(gc_2d.mean(axis=1), 100.0)
-    k_day_lmd = lmd_2d.sum(axis=1) / denom_day
-    k_day_nwp = nwp_2d.sum(axis=1) / denom_day
-    ramp_lmd = np.std(np.diff(lmd_2d, axis=1), axis=1) / denom_ramp
-    ramp_nwp = np.std(np.diff(nwp_2d, axis=1), axis=1) / denom_ramp
-    return np.column_stack([k_day_lmd, ramp_lmd, k_day_nwp, ramp_nwp])
-
-
-# ---------------------------------------------------------------------------
-# 标准化 D4 K=3 共享一阶高斯 HMM（向量化 Baum-Welch）
-# ---------------------------------------------------------------------------
-def _log_mvnorm_batch(X: np.ndarray, mu: np.ndarray, cov: np.ndarray) -> np.ndarray:
-    d = mu.shape[0]
-    cov_sym = 0.5 * (cov + cov.T)
-    L = np.linalg.cholesky(cov_sym)
-    logdet = 2.0 * float(np.sum(np.log(np.diag(L))))
-    sol = np.linalg.solve(L, (X - mu).T)
-    quad = np.sum(sol * sol, axis=0)
-    return -0.5 * (d * _LOG_2PI + logdet + quad)
-
-
-def _norm_cdf(x: np.ndarray) -> np.ndarray:
-    return 0.5 * (1.0 + erf(x / _SQRT2))
-
-
-def _gmm_median_vec(w: np.ndarray, m: np.ndarray, s: np.ndarray, lo: float = -0.5, hi: float = 2.0, steps: int = 70) -> np.ndarray:
-    n = w.shape[0]
-    s_safe = np.maximum(s, 1e-6)
-    lo_a = np.full(n, lo, float)
-    hi_a = np.full(n, hi, float)
-    for _ in range(steps):
-        mid = 0.5 * (lo_a + hi_a)
-        cdf = np.sum(w * _norm_cdf((mid[:, None] - m) / s_safe), axis=1)
-        go_right = cdf < 0.5
-        lo_a = np.where(go_right, mid, lo_a)
-        hi_a = np.where(go_right, hi_a, mid)
-    return 0.5 * (lo_a + hi_a)
-
-
-def _fit_shared_hmm_d4(
-    z_seqs: dict[str, np.ndarray],
-    sites: tuple[str, ...],
-    mu_z: np.ndarray,
-    sd_z: np.ndarray,
-    K: int = 3,
-    n_iter: int = 30,
-    reg: float = 1e-2,
-    smooth_a: float = 0.1,
-):
-    seq_list = [z_seqs[s] for s in sites]
-    pooled = np.vstack(seq_list)
-    dim = pooled.shape[1]
-
-    q33, q67 = np.quantile(pooled[:, 0], [1.0 / 3.0, 2.0 / 3.0])
-    labels = np.where(pooled[:, 0] <= q33, 0, np.where(pooled[:, 0] <= q67, 1, 2))
-    mu = np.zeros((K, dim), float)
-    cov_reg = np.zeros((K, dim, dim), float)
-    cov_raw = np.zeros((K, dim, dim), float)
-    eye_d = np.eye(dim, dtype=float)
-    for k in range(K):
-        idx = labels == k
-        if idx.sum() < 5:
-            idx = np.ones(len(pooled), dtype=bool)
-        mu[k] = pooled[idx].mean(axis=0)
-        c = np.cov(pooled[idx], rowvar=False)
-        cov_raw[k] = 0.5 * (c + c.T)
-        cov_reg[k] = cov_raw[k] + reg * eye_d
-
-    pi = np.full(K, 1.0 / K, float)
-    A = np.full((K, K), 0.30 / (K - 1), float)
-    np.fill_diagonal(A, 0.70)
-
-    ll_first = 0.0
-    ll_last = 0.0
-    gamma_list = []
-
-    for it in range(n_iter):
-        gamma_list = []
-        xi_sum = np.zeros((K, K), float)
-        pi_sum = np.zeros(K, float)
-        total_ll = 0.0
-        log_pi = np.log(np.maximum(pi, 1e-15))
-        log_A = np.log(np.maximum(A, 1e-15))
-
-        for X in seq_list:
-            T = X.shape[0]
-            logB = np.column_stack([_log_mvnorm_batch(X, mu[k], cov_reg[k]) for k in range(K)])
-            log_alpha = np.empty((T, K), float)
-            log_alpha[0] = log_pi + logB[0]
-            for t in range(1, T):
-                log_alpha[t] = logsumexp(log_alpha[t - 1][:, None] + log_A, axis=0) + logB[t]
-            seq_ll = float(logsumexp(log_alpha[-1]))
-            total_ll += seq_ll
-
-            log_beta = np.zeros((T, K), float)
-            for t in range(T - 2, -1, -1):
-                log_beta[t] = logsumexp(log_A + logB[t + 1][None, :] + log_beta[t + 1][None, :], axis=1)
-
-            gamma = np.exp(log_alpha + log_beta - seq_ll)
-            gamma /= gamma.sum(axis=1, keepdims=True)
-            gamma_list.append(gamma)
-            pi_sum += gamma[0]
-            if T > 1:
-                log_xi_all = (
-                    log_alpha[:-1, :, None]
-                    + log_A[None, :, :]
-                    + logB[1:, None, :]
-                    + log_beta[1:, None, :]
-                    - seq_ll
+        xi_sum = np.zeros((K, K), dtype=float)
+        if N > 1:
+            idx = np.nonzero(is_contig[1:])[0]
+            if len(idx) > 0:
+                right = B[idx + 1] * beta[idx + 1]
+                # Numerator of xi_t(i, j): alpha[t, i] * A[i, j] * B[t+1, j] * beta[t+1, j] / scales[t+1]
+                xi_batch = (
+                    alpha[idx, :, None]
+                    * A[None, :, :]
+                    * right[:, None, :]
+                    / scales[idx + 1, None, None]
                 )
-                xi_sum += np.exp(log_xi_all).sum(axis=0)
+                xi_norm = np.sum(xi_batch, axis=(1, 2), keepdims=True)
+                xi_batch = np.where(xi_norm > 1e-300, xi_batch / np.maximum(xi_norm, 1e-300), 0.0)
+                xi_sum = np.sum(xi_batch, axis=0)
 
-        if it == 0:
-            ll_first = total_ll
-        ll_last = total_ll
+        return alpha, beta, gamma, xi_sum
 
-        gammas = np.vstack(gamma_list)
-        nk = gammas.sum(axis=0) + 1e-12
-        pi = (pi_sum + smooth_a) / float(np.sum(pi_sum + smooth_a))
-        A_num = xi_sum + smooth_a
-        A = A_num / A_num.sum(axis=1, keepdims=True)
+    def fit(self, X_hist: np.ndarray, dates: pd.DatetimeIndex) -> np.ndarray:
+        """Fit HMM emission and transition parameters via deterministic quantile-initialized EM."""
+        X_hist = np.asarray(X_hist, dtype=float)
+        N, D = X_hist.shape
+        K = self.K
+
+        # Deterministic quantile initialization ordered by clearness index k_lmd (col 0)
+        q_edges = np.quantile(X_hist[:, 0], np.linspace(0.0, 1.0, K + 1))
+        means = np.zeros((K, D), dtype=float)
+        covs = np.zeros((K, D, D), dtype=float)
+        fallback_cov = np.cov(X_hist.T) + 1e-2 * np.eye(D) if N > 1 else 1e-2 * np.eye(D)
+        if fallback_cov.ndim == 0:
+            fallback_cov = np.array([[float(fallback_cov)]])
+
         for k in range(K):
-            wk = gammas[:, k]
-            mu[k] = (wk[:, None] * pooled).sum(axis=0) / nk[k]
-            diff = pooled - mu[k]
-            cr = (diff.T * wk) @ diff / nk[k]
-            cov_raw[k] = 0.5 * (cr + cr.T)
-            cov_reg[k] = cov_raw[k] + reg * eye_d
+            mask = (X_hist[:, 0] >= q_edges[k] - 1e-6) & (X_hist[:, 0] <= q_edges[k + 1] + 1e-6)
+            sub = X_hist[mask]
+            if len(sub) >= 2:
+                means[k] = sub.mean(axis=0)
+                c = np.cov(sub.T)
+                covs[k] = (np.array([[float(c)]]) if c.ndim == 0 else c) + 1e-2 * np.eye(D)
+            elif len(sub) == 1:
+                means[k] = sub[0]
+                covs[k] = fallback_cov.copy()
+            else:
+                means[k] = X_hist.mean(axis=0)
+                covs[k] = fallback_cov.copy()
 
-    # 按未标准化 mu_k[0] 升序排列：0=阴天, 1=多云, 2=晴天
-    mu_orig_0 = mu_z[0] + sd_z[0] * mu[:, 0]
-    order = np.argsort(mu_orig_0)
-    pi = pi[order]
-    A = A[np.ix_(order, order)]
-    mu = mu[order]
-    cov_reg = cov_reg[order]
-    cov_raw = cov_raw[order]
-    gamma_by_site = {s: g[:, order] for s, g in zip(sites, gamma_list)}
+        pi = np.full(K, 1.0 / K, dtype=float)
+        A = np.full((K, K), 0.15 / max(K - 1, 1), dtype=float)
+        np.fill_diagonal(A, 0.85)
 
-    chol_4d, logdet_4d = [], []
-    chol_2d, logdet_2d = [], []
-    cond_gain, cond_std_orig = [], []
-    for k in range(K):
-        L4 = np.linalg.cholesky(0.5 * (cov_reg[k] + cov_reg[k].T))
-        chol_4d.append(L4)
-        logdet_4d.append(2.0 * float(np.sum(np.log(np.diag(L4)))))
+        is_contig = np.zeros(N, dtype=bool)
+        if N > 1:
+            is_contig[1:] = (dates[1:] - dates[:-1]).days == 1
 
-        s_ff = 0.5 * (cov_reg[k, 2:4, 2:4] + cov_reg[k, 2:4, 2:4].T)
-        L2 = np.linalg.cholesky(s_ff)
-        chol_2d.append(L2)
-        logdet_2d.append(2.0 * float(np.sum(np.log(np.diag(L2)))))
+        eye_d = self.min_var * np.eye(D, dtype=float)
+        for _ in range(self.n_iter):
+            B = self._scaled_likelihood(X_hist, means, covs)
+            _, _, gamma, xi_sum = self._forward_backward(B, A, pi, is_contig)
 
-        s_yf = cov_reg[k, 0:1, 2:4]
-        s_yy = float(cov_reg[k, 0, 0])
-        gain = np.linalg.solve(s_ff, s_yf.T).ravel()
-        v_z = max(float(s_yy - np.dot(s_yf.ravel(), gain)), 1e-9)
-        cond_gain.append(gain)
-        cond_std_orig.append(float(sd_z[0]) * math.sqrt(v_z))
+            pi = gamma.mean(axis=0) + 1e-2
+            pi /= pi.sum()
+            A = xi_sum + 0.05
+            A /= A.sum(axis=1, keepdims=True)
 
-    gammas_all = np.vstack([gamma_by_site[s] for s in sites])
-    overall_share = gammas_all.mean(axis=0)
-    raw_min_eigs = [float(np.linalg.eigvalsh(cov_raw[k])[0]) for k in range(K)]
-    raw_conds = []
-    for k in range(K):
-        vals = np.linalg.eigvalsh(cov_raw[k])
-        raw_conds.append(float(vals[-1] / vals[0]) if vals[0] > 0 else float("inf"))
+            for k in range(K):
+                w = gamma[:, k] + 1e-6
+                w_sum = float(np.sum(w))
+                means[k] = (w[:, None] * X_hist).sum(axis=0) / w_sum
+                diff = X_hist - means[k]
+                covs[k] = (diff.T * w) @ diff / w_sum + eye_d
 
-    hmm = {
-        "K": K,
-        "pi": pi,
-        "A": A,
-        "log_pi": np.log(np.maximum(pi, 1e-15)),
-        "log_A": np.log(np.maximum(A, 1e-15)),
-        "mu": mu,
-        "cov_reg": cov_reg,
-        "mu_z": mu_z,
-        "sd_z": sd_z,
-        "chol_4d": chol_4d,
-        "logdet_4d": logdet_4d,
-        "chol_2d": chol_2d,
-        "logdet_2d": logdet_2d,
-        "cond_gain": np.vstack(cond_gain),
-        "cond_std_orig": np.array(cond_std_orig, float),
-    }
-    audit = {
-        "all_finite": bool(np.all(np.isfinite(pi)) and np.all(np.isfinite(A)) and np.all(np.isfinite(mu))),
-        "overall_share": [float(v) for v in overall_share],
-        "mu0_orig": [float(v) for v in (mu_z[0] + sd_z[0] * mu[:, 0])],
-        "trans_diag": [float(v) for v in np.diag(A)],
-        "raw_min_eig": float(min(raw_min_eigs)),
-        "raw_max_cond": float(max(raw_conds)),
-        "ll_first": float(ll_first),
-        "ll_last": float(ll_last),
-        "n_iter": int(n_iter),
-    }
-    return hmm, audit
+        # Canonical state ordering by ascending mean clearness: low, intermediate, high
+        order = np.argsort(means[:, 0])
+        self.pi = pi[order]
+        self.A = A[np.ix_(order, order)]
+        self.means_hist = means[order]
+        self.covs_hist = covs[order]
+
+        # Stationary distribution via Markov matrix power
+        stat = np.linalg.matrix_power(self.A, 200)[0]
+        stat = np.maximum(stat, 1e-6)
+        self.pi_stat = stat / stat.sum()
+
+        B_final = self._scaled_likelihood(X_hist, self.means_hist, self.covs_hist)
+        _, _, gamma, _ = self._forward_backward(B_final, self.A, self.pi_stat, is_contig)
+        return gamma
+
+    def forward_filter_sequence(self, X_hist: np.ndarray) -> np.ndarray:
+        """Pure causal forward filter P(S_t = k | o_{1:t}) over a contiguous sequence."""
+        X_hist = np.asarray(X_hist, dtype=float)
+        B = self._scaled_likelihood(X_hist, self.means_hist, self.covs_hist)
+        N, K = B.shape
+        alphas = np.empty((N, K), dtype=float)
+
+        a = self.pi_stat * B[0]
+        s = float(np.sum(a))
+        alphas[0] = a / s if s > 1e-300 else np.full(K, 1.0 / K)
+
+        for t in range(1, N):
+            a = (alphas[t - 1] @ self.A) * B[t]
+            s = float(np.sum(a))
+            alphas[t] = a / s if s > 1e-300 else np.full(K, 1.0 / K)
+        return alphas
 
 
-def _hmm_filter_batch(hmm: dict, z_hist_batch: np.ndarray, f_target_batch: np.ndarray):
-    """因果 7 步前向滤波 + 2D 预报似然 → (k_med, k_mean, w, ent)。"""
-    N, L, _ = z_hist_batch.shape
-    K = hmm["K"]
-    mu = hmm["mu"]
-    log_pi = hmm["log_pi"]
-    log_A = hmm["log_A"]
-
-    flat = z_hist_batch.reshape(N * L, 4)
-    logB = np.empty((N * L, K), float)
-    for k in range(K):
-        sol = np.linalg.solve(hmm["chol_4d"][k], (flat - mu[k]).T)
-        quad = np.sum(sol * sol, axis=0)
-        logB[:, k] = -0.5 * (4.0 * _LOG_2PI + hmm["logdet_4d"][k] + quad)
-    logB = logB.reshape(N, L, K)
-
-    log_a = log_pi[None, :] + logB[:, 0, :]
-    log_a -= logsumexp(log_a, axis=1, keepdims=True)
-    for t in range(1, L):
-        log_a = logsumexp(log_a[:, :, None] + log_A[None, :, :], axis=1) + logB[:, t, :]
-        log_a -= logsumexp(log_a, axis=1, keepdims=True)
-    log_pred = logsumexp(log_a[:, :, None] + log_A[None, :, :], axis=1)
-
-    log_lik_f = np.empty((N, K), float)
-    for k in range(K):
-        sol = np.linalg.solve(hmm["chol_2d"][k], (f_target_batch - mu[k, 2:4]).T)
-        quad = np.sum(sol * sol, axis=0)
-        log_lik_f[:, k] = -0.5 * (2.0 * _LOG_2PI + hmm["logdet_2d"][k] + quad)
-
-    log_w = log_pred + log_lik_f
-    log_w -= logsumexp(log_w, axis=1, keepdims=True)
-    w = np.exp(log_w)
-    w /= w.sum(axis=1, keepdims=True)
-
-    mu_z0 = float(hmm["mu_z"][0])
-    sd_z0 = float(hmm["sd_z"][0])
-    m_orig = np.empty((N, K), float)
-    for k in range(K):
-        m_z = mu[k, 0] + (f_target_batch - mu[k, 2:4]) @ hmm["cond_gain"][k]
-        m_orig[:, k] = mu_z0 + sd_z0 * m_z
-    s_orig = np.broadcast_to(hmm["cond_std_orig"][None, :], (N, K))
-    k_med = _gmm_median_vec(w, m_orig, s_orig)
-    k_mean = np.sum(w * m_orig, axis=1)
-    ent = -np.sum(w * np.log(np.maximum(w, 1e-15)), axis=1)
-    return k_med, k_mean, w, ent
+def _sanitize_series(values: np.ndarray, fallback: float = 0.0) -> np.ndarray:
+    arr = np.asarray(values, dtype=float)
+    if np.isfinite(arr).all():
+        return arr
+    finite = np.isfinite(arr)
+    if not np.any(finite):
+        return np.full(arr.shape, fallback, dtype=float)
+    idx = np.arange(arr.size, dtype=float)
+    flat = arr.reshape(-1)
+    mask = finite.reshape(-1)
+    return np.interp(idx, idx[mask], flat[mask]).reshape(arr.shape)
 
 
-# ---------------------------------------------------------------------------
-# 跨模态外生多尺度片元 + 分层 FiLM 门控交互层（TimeXer-HMM 核心）
-# ---------------------------------------------------------------------------
-def _ma_slots(arr2d: np.ndarray, win: int) -> np.ndarray:
-    pad = win // 2
-    p = np.pad(arr2d, ((0, 0), (pad, pad)), mode="edge")
-    cs = np.cumsum(np.pad(p, ((0, 0), (1, 0))), axis=1)
-    return (cs[:, win:] - cs[:, :-win]) / float(win)
+def _days(d, col):
+    fallback = 20.0 if 'temp' in col else 0.0
+    return _sanitize_series(d[col].to_numpy(dtype=float), fallback).reshape(-1, 96)
 
 
-def _build_cross_tokens_40(
-    k_med: np.ndarray,
-    k_mean: np.ndarray,
-    w: np.ndarray,
-    ent: np.ndarray,
-    p_nwp: np.ndarray,
-    p_clr: np.ndarray,
-    k_nwp: np.ndarray,
-) -> np.ndarray:
-    """构造 10 维季节不变外生片元 × (1 + 3 态 FiLM 门控) = 40 维跨模态特征。"""
-    sc = np.clip(k_med / np.maximum(k_nwp, 0.15), 0.35, 2.2)[:, None]
-    p_raw = sc * p_nwp
-    p_ma5 = sc * _ma_slots(p_nwp, 5)
-    p_ma13 = sc * _ma_slots(p_nwp, 13)
-    p_ma25 = sc * _ma_slots(p_nwp, 25)
-    p_sm = k_med[:, None] * p_clr
-
-    d_ma5 = p_ma5 - p_raw
-    d_ma13 = p_ma13 - p_raw
-    d_ma25 = p_ma25 - p_raw
-    d_sm = p_sm - p_raw
-    p_vol = np.abs(p_raw - p_ma13)
-
-    s_noon = _BASIS_NOON * p_clr
-    s_am = _BASIS_AM * p_clr
-    s_pm = _BASIS_PM * p_clr
-
-    skew_tok = (k_mean - k_med)[:, None] * p_clr
-    ent_tok = ent[:, None] * d_sm
-
-    base = np.stack(
-        [d_ma5, d_ma13, d_ma25, d_sm, p_vol, s_noon, s_am, s_pm, skew_tok, ent_tok],
-        axis=-1,
-    )
-    # 分层门控：共享项 + 3 个隐状态条件调制项
-    return np.concatenate([base] + [w[:, k : k + 1, None] * base for k in range(3)], axis=-1)
+def _season(d):
+    day = d.time.dt.dayofyear.to_numpy()[::96]
+    phase = 2 * np.pi * (day - 1) / 365.25
+    return np.column_stack([np.ones_like(phase), np.cos(phase), np.sin(phase)])
 
 
-def _fit_charbonnier_l1(X: np.ndarray, y_res: np.ndarray, l2: float = L1_L2_REG, eps: float = L1_EPS) -> np.ndarray:
-    """Charbonnier 光滑 L1 + L2 正则优化（L-BFGS-B 解析梯度）。"""
-    d = X.shape[1]
-    inv_n = 1.0 / float(len(y_res))
-
-    def fun_grad(theta: np.ndarray):
-        r = X @ theta - y_res
-        sq = np.sqrt(r * r + eps * eps)
-        loss = float(np.mean(sq) + 0.5 * l2 * np.dot(theta, theta))
-        grad = (X.T @ (r / sq)) * inv_n + l2 * theta
-        return loss, grad
-
-    res = minimize(fun_grad, np.zeros(d, float), jac=True, method="L-BFGS-B", options={"maxiter": 400})
-    if not np.all(np.isfinite(res.x)):
-        raise RuntimeError("Cross-modal L1 optimization produced non-finite weights")
-    return res.x.astype(float)
+def _geometry(model, d):
+    """用预报的非零区间约束平滑日长，按各站太阳正午对齐。"""
+    lit = _days(d, 'nwp_ghi') > 0
+    width = lit.sum(1)
+    length = np.clip(_season(d) @ model['length'], width - 0.8, width + 0.8)
+    phase = (SLOTS - model['center']) / np.maximum(length[:, None], 1)
+    shape = np.maximum(np.cos(np.pi * phase), 0)**1.2
+    return length, shape * lit
 
 
-def _group_complete_days(df: pd.DataFrame):
-    d = df.sort_values("time", kind="mergesort").reset_index(drop=True)
-    ts = pd.to_datetime(d["time"])
-    dates = ts.dt.normalize()
-    counts = dates.value_counts()
-    full_dates = sorted(counts[counts == DAY].index)
-    if len(full_dates) * DAY != len(d):
-        d = d[dates.isin(full_dates)].reset_index(drop=True)
-        ts = pd.to_datetime(d["time"])
-    n_days = len(full_dates)
-    lmd = d["lmd_ghi"].to_numpy(float).reshape(n_days, DAY)
-    nwp = d["nwp_ghi"].to_numpy(float).reshape(n_days, DAY)
-    temp = d["nwp_temp"].to_numpy(float).reshape(n_days, DAY)
-    cap = float(d["capacity_mw"].iloc[0])
-    pf = (d["power_mw"].to_numpy(float) / cap).reshape(n_days, DAY)
-    return full_dates, lmd, nwp, temp, pf, ts
+def _sky(model, d):
+    w, shape = _geometry(model, d)
+    peak = np.clip(model['peak'][0] + model['peak'][1] * (w - 48), 300, 1300)
+    return shape * peak[:, None]
 
 
-# ---------------------------------------------------------------------------
-# 课程统一接口：fit(train) 与 predict(model, history, forecast)
-# ---------------------------------------------------------------------------
+def _obs(l, c):
+    """历史实测的相对辐照量与去除日周期后的对数波动。"""
+    k = l.sum(1) / np.maximum(c.sum(1), 1)
+    r = np.std(l - k[:, None] * c, axis=1) / np.maximum(c.max(1), 1)
+    return np.column_stack([k, np.log(0.015 + r) * 0.25])
+
+
+def _signals(m, d, c):
+    """只使用预测开始前可获得的预报。"""
+    g = _days(d, 'nwp_ghi')
+    t = _days(d, 'nwp_temp')
+    k = g.sum(1) / np.maximum(c.sum(1), 1)
+    texture = np.diff(t, n=2, axis=1).std(1)
+    anomaly = t.mean(1) - _season(d) @ m['temp']
+    return np.column_stack([k, texture, anomaly])
+
+
+def _pv(g, t):
+    u = g / 1000
+    return np.stack([u, u * (t - 25) / 25, u * u], axis=-1)
+
+
+def _envelope(lengths, peaks):
+    """合并三站训练日，近似拟合峰值随日长变化的 97.5% 分位线。"""
+    X = np.column_stack([np.ones(len(lengths)), np.array(lengths) - 48])
+    y = np.array(peaks)
+    w = np.ones(len(y))
+    for _ in range(30):
+        peak = np.linalg.lstsq(X * w[:, None], y * w, rcond=None)[0]
+        e = y - X @ peak
+        w = np.sqrt(np.where(e > 0, 0.975, 0.025) / (np.abs(e) + 1))
+    return peak
+
+
+def _gains(u, v, states):
+    """各状态下最小化 sum gamma * |v - b*u|，b 为 v/u 的加权中位数。"""
+    i, j = np.nonzero(np.abs(u) > 1e-6)
+    ratio = v[i, j] / u[i, j]
+    order = np.argsort(ratio)
+    weight = np.abs(u[i, j])[:, None] * states[i]
+    cumulative = np.cumsum(weight[order], axis=0)
+    idx = (cumulative >= 0.5 * cumulative[-1]).argmax(axis=0)
+    return np.clip(ratio[order[idx]], 0, 1)
+
+
 def fit(train: pd.DataFrame) -> dict:
-    """严格基于传入 train DataFrame 拟合 TimeXer-HMM 跨模态联合预测模型。"""
-    tr = train[HISTORY_COLS].copy()
-    sites = tuple(sorted(tr["site"].unique().tolist()))
+    """所有预处理、跨站参考日和状态估计均严格限定在传入的训练集。"""
+    models = {}
+    lengths, peaks = [], []
+    groups = {s: d.sort_values('time') for s, d in train.groupby('site')}
+    for s, d in groups.items():
+        g, t, l = [_days(d, col) for col in ('nwp_ghi', 'nwp_temp', 'lmd_ghi')]
+        B = _season(d)
+        m = models[s] = {}
+        center = (g @ SLOTS) / np.maximum(g.sum(1), 1)
+        m['center'] = np.median(center[g.sum(1) >= np.median(g.sum(1))])
+        m['length'] = np.linalg.lstsq(B, (g > 0).sum(1), rcond=None)[0]
+        m['temp'] = np.linalg.lstsq(B, t.mean(1), rcond=None)[0]
+        w, shape = _geometry(m, d)
+        lengths.extend(w)
+        peaks.extend(l.sum(1) / np.maximum(shape.sum(1), 1))
+        X = _pv(l, _days(d, 'lmd_temp')).reshape(-1, 3)
+        y = _sanitize_series((d.power_mw / d.capacity_mw).to_numpy(dtype=float), 0.0)
+        m['beta'] = np.linalg.lstsq(X, y, rcond=None)[0]
 
-    phys_beta: dict[str, np.ndarray] = {}
-    phys_audit: dict[str, dict] = {}
-    gc_params: dict[str, dict[str, float]] = {}
-    site_data = {}
-    d4_by_site: dict[str, np.ndarray] = {}
+    peak = _envelope(lengths, peaks)
+    features, states, levels, u, v, sites = [], [], [], [], [], []
+    for s, d in groups.items():
+        m = models[s]
+        m['peak'] = peak
+        c = _sky(m, d)
+        obs = _obs(_days(d, 'lmd_ghi'), c)
+        feats = _signals(m, d, c)
+        dates = pd.DatetimeIndex(d.time.iloc[::96])
+        hmm = m['hmm'] = GaussianHMM3(n_iter=30)
+        gamma = hmm.fit(obs, dates)
+        features.extend(feats)
+        states.extend(gamma)
+        levels.extend(obs[:, 0])
+        sites.extend([s] * len(dates))
+        u.extend(_days(d, 'nwp_ghi') - feats[:, 0, None] * c)
+        v.extend(_days(d, 'lmd_ghi') - obs[:, 0, None] * c)
 
-    for s in sites:
-        df_s = tr[tr["site"] == s].sort_values("time", kind="mergesort").reset_index(drop=True)
-        cap = float(df_s["capacity_mw"].iloc[0])
-        beta, maudit = _fit_phys_3p_site(
-            df_s["lmd_ghi"].to_numpy(float),
-            df_s["lmd_temp"].to_numpy(float),
-            df_s["power_mw"].to_numpy(float) / cap,
-            alpha=1e-4,
-        )
-        phys_beta[s] = beta
-        phys_audit[s] = maudit
-
-        gcp = _fit_clear_sky_site(df_s)
-        gc_params[s] = gcp
-
-        full_dates, lmd_2d, nwp_2d, temp_2d, pf_2d, ts = _group_complete_days(df_s)
-        gc_2d = _gclear_values(gcp, ts).reshape(len(full_dates), DAY)
-        d4_by_site[s] = _compute_daily_d4_arrays(lmd_2d, nwp_2d, gc_2d)
-        site_data[s] = (full_dates, lmd_2d, nwp_2d, temp_2d, pf_2d, gc_2d)
-
-    pooled_d4 = np.vstack([d4_by_site[s] for s in sites])
-    mu_z = pooled_d4.mean(axis=0)
-    sd_z = pooled_d4.std(axis=0)
-    if np.any(sd_z <= 1e-12):
-        raise RuntimeError(f"Degenerate D4 feature std: {sd_z}")
-    z_by_site = {s: (d4_by_site[s] - mu_z) / sd_z for s in sites}
-
-    hmm, hmm_audit = _fit_shared_hmm_d4(
-        z_by_site, sites, mu_z, sd_z, K=3, n_iter=30, reg=1e-2, smooth_a=0.1
-    )
-
-    # 端到端功率空间跨模态门控残差头训练（严格因果 7 天窗口，仅用白天点位）
-    Xs, ys = [], []
-    train_entropies, train_max_w = [], []
-    for s in sites:
-        full_dates, _, nwp_2d, temp_2d, pf_2d, gc_2d = site_data[s]
-        n_days = len(full_dates)
-        if n_days <= 7:
-            continue
-        z_s = z_by_site[s]
-        d4_s = d4_by_site[s]
-        idx = np.arange(7, n_days)
-        win_idx = idx[:, None] - np.arange(7, 0, -1)[None, :]
-        k_med, k_mean, w_k, ent = _hmm_filter_batch(hmm, z_s[win_idx], z_s[idx, 2:4])
-        train_entropies.append(ent)
-        train_max_w.append(w_k.max(axis=1))
-
-        nwp_e = nwp_2d[idx]
-        temp_e = temp_2d[idx]
-        pf_e = pf_2d[idx]
-        gc_e = gc_2d[idx]
-        k_day_nwp = d4_s[idx, 2]
-        beta = phys_beta[s]
-
-        sc = np.clip(k_med / np.maximum(k_day_nwp, 0.15), 0.35, 2.2)[:, None]
-        g_raw = np.where(nwp_e <= 0.0, 0.0, np.clip(sc * nwp_e, 0.0, 1.25 * np.maximum(gc_e, 100.0)))
-        p0 = _apply_phys_3p_frac(beta, g_raw.ravel(), temp_e.ravel()).reshape(len(idx), DAY)
-        p_nwp = _apply_phys_3p_frac(beta, nwp_e.ravel(), temp_e.ravel()).reshape(len(idx), DAY)
-        p_clr = _apply_phys_3p_frac(beta, gc_e.ravel(), temp_e.ravel()).reshape(len(idx), DAY)
-
-        F = _build_cross_tokens_40(k_med, k_mean, w_k, ent, p_nwp, p_clr, k_day_nwp)
-        day_mask = nwp_e > 0.0
-        Xs.append(F[day_mask])
-        ys.append((pf_e - p0)[day_mask])
-
-    if Xs:
-        theta_cross = _fit_charbonnier_l1(np.vstack(Xs), np.concatenate(ys), l2=L1_L2_REG, eps=L1_EPS)
-        all_ent = np.concatenate(train_entropies)
-        all_mw = np.concatenate(train_max_w)
-        hmm_audit["train_causal_mean_entropy"] = float(all_ent.mean())
-        hmm_audit["train_causal_high_conf_ge_060"] = float(np.mean(all_mw >= 0.60))
-    else:
-        theta_cross = np.zeros(40, float)
-
-    return {
-        "model_name": "TimeXer_HMM_Joint_CrossModal",
-        "sites": sites,
-        "phys_beta": phys_beta,
-        "gc_params": gc_params,
-        "hmm": hmm,
-        "theta_cross": theta_cross,
-        "audit": {
-            "train_days_per_site": {s: int(len(site_data[s][0])) for s in sites},
-            "phys_audit": phys_audit,
-            "gc_params": gc_params,
-            "hmm_audit": hmm_audit,
-            "theta_l2_norm": float(np.linalg.norm(theta_cross)),
-        },
-    }
+    ids = np.argsort(levels)
+    return dict(local=models, features=np.array(features)[ids], states=np.array(states)[ids],
+                levels=np.array(levels)[ids], sites=np.array(sites)[ids],
+                gain=_gains(np.array(u), np.array(v), np.array(states)))
 
 
-def predict(model: dict, history: pd.DataFrame, forecast: pd.DataFrame) -> np.ndarray:
-    """预测目标日 96 个时刻功率（MW），不修改输入且严格恢复原始行序。"""
-    fc_raw = forecast[FORECAST_COLS].copy()
-    if len(fc_raw) != DAY:
-        raise ValueError(f"Expected forecast length {DAY}, got {len(fc_raw)}")
-    fc_raw["_orig_pos"] = np.arange(DAY, dtype=int)
-    fc_sorted = fc_raw.sort_values("time", kind="mergesort").reset_index(drop=True)
+def _context(models, history, forecast):
+    site = forecast.site.iloc[0]
+    m = models['local'][site]
+    hmm = m['hmm']
+    h = history.sort_values('time')
+    order = np.argsort(forecast.time.to_numpy())
+    d = forecast.iloc[order]
+    c = _sky(m, d)
+    obs = _obs(_days(h, 'lmd_ghi'), _sky(m, h))
+    prior = hmm.forward_filter_sequence(obs)[-1] @ hmm.A
+    x = _signals(m, d, c)[0]
+    return models, m, prior, x, c[0], d, np.argsort(order)
 
-    site = str(fc_sorted["site"].iloc[0])
-    cap = float(fc_sorted["capacity_mw"].iloc[0])
-    nwp_f = fc_sorted["nwp_ghi"].to_numpy(float)
-    temp_f = fc_sorted["nwp_temp"].to_numpy(float)
-    ts_f = pd.to_datetime(fc_sorted["time"])
 
-    gc_p = model["gc_params"][site]
-    beta = model["phys_beta"][site]
-    hmm = model["hmm"]
-    theta_cross = model["theta_cross"]
-    mu_z = hmm["mu_z"]
-    sd_z = hmm["sd_z"]
+def _forecast(ctx, *, prior_power=0.5, median=True, detail=None,
+              texture=True, pooled=True, scale=BANDWIDTH):
+    """可选参数只用于消融实验。正式预测统一使用默认值。"""
+    models, m, prior, x, c, d, inv = ctx
+    F, G, Y = models['features'], models['states'], models['levels']
+    if not pooled:
+        use = models['sites'] == d.site.iloc[0]
+        F, G, Y = F[use], G[use], Y[use]
+    diff = (F - x) / scale
+    if not texture:
+        diff[:, 1] = 0
+    dist = (diff**2).sum(axis=1)
+    ratio = prior / np.maximum(G.mean(0), 1e-9)
+    w = np.exp(-0.5 * (dist - dist.min())) * (G @ (ratio**prior_power))
+    w /= w.sum()
+    k = np.interp(0.5, np.cumsum(w) - 0.5 * w, Y) if median else w @ Y
+    gain = (w @ G) @ models['gain'] if detail is None else detail
+    g = _sanitize_series(d.nwp_ghi.to_numpy(dtype=float), 0.0)
+    temp = _sanitize_series(d.nwp_temp.to_numpy(dtype=float), 20.0)
+    cap = _sanitize_series(d.capacity_mw.to_numpy(dtype=float), 0.0)
+    irr = np.maximum(k * c + gain * (g - x[0] * c), 0)
+    y = _pv(irr, temp) @ m['beta']
+    pred = np.clip(np.nan_to_num(y, nan=0.0, posinf=1.0, neginf=0.0), 0, 1) * cap
+    return pred[inv]
 
-    gc_f = _gclear_values(gc_p, ts_f)
-    denom_day_f = max(float(gc_f.sum()), 1000.0)
-    denom_ramp_f = max(float(gc_f.mean()), 100.0)
-    k_day_nwp_f = float(nwp_f.sum() / denom_day_f)
-    ramp_nwp_f = float(np.std(np.diff(nwp_f)) / denom_ramp_f)
-    f_target_z = (np.array([k_day_nwp_f, ramp_nwp_f], float) - mu_z[2:4]) / sd_z[2:4]
 
-    h_raw = history[HISTORY_COLS].copy()
-    h_raw = h_raw[h_raw["site"].astype(str) == site]
-    h_sorted = h_raw.sort_values("time", kind="mergesort").reset_index(drop=True)
-    h_ts = pd.to_datetime(h_sorted["time"])
-    t_fc_start = ts_f.iloc[0]
-    h_sorted = h_sorted[h_ts < t_fc_start].reset_index(drop=True)
-    h_ts = pd.to_datetime(h_sorted["time"])
-
-    h_dates = h_ts.dt.normalize()
-    counts = h_dates.value_counts()
-    full_dates = sorted(counts[counts == DAY].index)
-    if len(full_dates) < 1:
-        p_frac = _apply_phys_3p_frac(beta, nwp_f, temp_f)
-        mw_sorted = np.where(nwp_f <= 0.0, 0.0, np.clip(p_frac, 0.0, 1.0) * cap)
-    else:
-        use_dates = full_dates[-7:]
-        h_use = h_sorted[h_dates.isin(use_dates)].reset_index(drop=True)
-        n_h = len(use_dates)
-        lmd_h = h_use["lmd_ghi"].to_numpy(float).reshape(n_h, DAY)
-        nwp_h = h_use["nwp_ghi"].to_numpy(float).reshape(n_h, DAY)
-        gc_h = _gclear_values(gc_p, h_use["time"]).reshape(n_h, DAY)
-        d4_h = _compute_daily_d4_arrays(lmd_h, nwp_h, gc_h)
-        z_hist = (d4_h - mu_z) / sd_z
-
-        k_med_a, k_mean_a, w_a, ent_a = _hmm_filter_batch(hmm, z_hist[None, :, :], f_target_z[None, :])
-        k_med = float(k_med_a[0])
-
-        sc = float(np.clip(k_med / max(k_day_nwp_f, 0.15), 0.35, 2.2))
-        g_raw = np.where(nwp_f <= 0.0, 0.0, np.clip(sc * nwp_f, 0.0, 1.25 * np.maximum(gc_f, 100.0)))
-        p0 = _apply_phys_3p_frac(beta, g_raw, temp_f)[None, :]
-        p_nwp = _apply_phys_3p_frac(beta, nwp_f, temp_f)[None, :]
-        p_clr = _apply_phys_3p_frac(beta, gc_f, temp_f)[None, :]
-
-        F = _build_cross_tokens_40(
-            k_med_a, k_mean_a, w_a, ent_a, p_nwp, p_clr, np.array([k_day_nwp_f], float)
-        )
-        p_hat = np.clip((p0 + F @ theta_cross)[0], 0.0, 1.0)
-        mw_sorted = np.where(nwp_f <= 0.0, 0.0, p_hat * cap)
-
-    out = np.empty(DAY, float)
-    out[fc_sorted["_orig_pos"].to_numpy(int)] = mw_sorted
-    return out
+def predict(models: dict, history: pd.DataFrame, forecast: pd.DataFrame) -> np.ndarray:
+    """返回与 forecast 同序的 96 个 MW 值。不同测试样本之间不共享信息。"""
+    return _forecast(_context(models, history, forecast))

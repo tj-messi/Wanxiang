@@ -16,9 +16,9 @@ python run.py
 | 终端输出名称 | 方法 | 验证集 nMAE |
 | --- | --- | ---: |
 | `SeasonalNaive` | 直接使用前一天同一时刻的实测功率 | 2.4727% |
-| `solution` | 原版程序按场站拟合岭回归，用辐照度预报预测功率占装机容量的比例 | 1.8383% |
+| `solution` | 三态 Gaussian HMM + state-weighted analog（当前提交版） | **1.2936%** |
 
-修改 `solution.py` 后再次运行 `python run.py`，第二行会显示当前算法的结果。以上数值仅供本地复现和对比，盲测成绩另行计算。
+修改 `solution.py` 后再次运行 `python run.py`，第二行会显示当前算法的结果。当前提交版使用 Helio-Tongji/Wanxiang 合并提交 `6961dee` 中的三态 Gaussian HMM + state-weighted analog 实现；它通过同一课程驱动的统一复测，在已检查候选中取得最低 nMAE。以上数值仅供本地复现和对比，盲测成绩另行计算。
 
 ## 二、理解数据与预测窗口
 
