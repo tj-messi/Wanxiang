@@ -113,7 +113,7 @@
       "layout": "P3_table_mech_fig",
       "section": "01 第一题",
       "title": "基线复现：任务定义、数据切分与纯历史滚动预测",
-      "table_title": "第一题任务与数据设置（PVOD station00.csv）",
+      "table_title": "任务与数据设置（station00.csv）",
       "table": {
         "headers": [
           "维度",
@@ -122,44 +122,42 @@
         "rows": [
           [
             "任务目标",
-            "复现 SeasonalNaive 与 AutoRidge 滚动预测"
+            "复现 SeasonalNaive 与 AutoRidge"
           ],
           [
             "数据来源",
-            "PVOD station00.csv（15,802 连续点，15 分钟间隔）"
+            "station00.csv（15,802 点，15 min）"
           ],
           [
             "输入 / 输出",
-            "过去 7 天纯历史功率（672 步）→ 未来 24 小时（96 步）"
+            "过去 7 天功率（672 步）→ 次日 96 步"
           ],
           [
             "时序切分",
-            "训 9,481 / 验 3,160 / 测 3,161（6:2:2，验/测各 32 窗）"
+            "训 9,481 / 验 3,160 / 测 3,161（6:2:2）"
           ],
           [
             "版本与参数",
-            "提交 065315cc · Python 3.10 · seed=42 · 训练峰值 5.126"
+            "065315cc · Py3.10 · seed=42 · 峰值 5.126"
           ]
         ],
         "col_widths": [
-          1.45,
-          4.85
+          0.92,
+          3.12
         ],
         "row_highlights": {
-          "2": "blue",
-          "4": "warn"
+          "2": "blue"
         },
         "cell_colors": {
-          "2,1": "primary",
-          "4,1": "warn"
+          "2,1": "primary"
         },
-        "font_pt": 9.4
+        "font_pt": 9.0
       },
       "fig_title": "Agentic Workflow：训练调参 → 验证选型 → 测试评估",
       "fig_path": "charts_v2/fig_u_q1_workflow.png",
       "note_card": {
-        "title": "Agentic Workflow 三阶段评测机制",
-        "body": "由确定性代码执行 train_validation_test()：① 训练 91 窗内做 3 次搜索锁定超参（AutoRidge: lag=96, α=4.562）；② 验证 32 窗按 MAE 排序选出冠军；③ 测试 32 窗重拟合一次并冻结权重逐日滚动，LLM 仅做结果总结，不干预排名。"
+        "title": "Agentic Workflow 三阶段机制",
+        "body": "确定性代码执行 train_validation_test()：① 训 91 窗 3 次搜索锁参（lag=96, α=4.562）；② 验 32 窗按 MAE 选优；③ 测 32 窗重拟合一次并冻结权重滚动，LLM 仅做总结不干预排名。"
       },
       "notes": "[38s | 0:35-1:13] 先看第一题，按要求复现 SeasonalNaive 和 AutoRidge 的 Agentic Workflow 滚动评测。数据来自 station00.csv，共 15,802 个连续点；左下角可以看到模型只用过去 7 天共 672 个历史功率点，不看未来天气预报，预测未来 96 个点。重点看右边的奶油色流程图，它就是核心函数 train_validation_test() 的三阶段机制：第一阶段在训练集 91 个滚动窗内自动做 3 次超参搜索，锁定 AutoRidge 的滞后 96 步、惩罚系数 4.562；第二阶段在验证集 32 窗上冻结超参、按 MAE 排定名次选出 AutoRidge；第三阶段在测试集 32 窗前重拟合一次，然后把权重彻底冻结、逐日滑动更新历史输入来打分。整个过程由确定性代码执行，LLM 只负责编排和总结报告，不干预排名。",
       "left_fig_title": "",

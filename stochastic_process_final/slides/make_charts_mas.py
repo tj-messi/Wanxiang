@@ -92,7 +92,18 @@ def _token_box(ax, x, y, w, h, fc="white", ec="#B8C4D4", lw=0.75, zorder=3):
 
 
 def make_q1_workflow() -> None:
-    fig = plt.figure(figsize=(5.45, 3.86), facecolor=CREAM_BG)
+    # Warm non-blue palette ONLY (contrasts strongly with blue-only left 1/3 on P04)
+    Q1_INK = "#2E2623"
+    Q1_SUB = "#6B5E57"
+    Q1_A_EC = "#8C525C"
+    Q1_A_BG = "#FAF4F5"
+    Q1_A_CHIP = "#EFE0E3"
+    Q1_NEU_EC = "#CBBBAE"
+    Q1_NEU_BG = "#FAF7F3"
+    Q1_FROST = "#916244"
+    Q1_BRONZE = "#8B6F4E"
+
+    fig = plt.figure(figsize=(7.85, 5.56), facecolor=CREAM_BG)
     ax = fig.add_axes([0.0, 0.0, 1.0, 1.0], facecolor=CREAM_BG)
     ax.set_xlim(0, 100)
     ax.set_ylim(0, 100)
@@ -100,197 +111,192 @@ def make_q1_workflow() -> None:
 
     # ── Top Title & Icon Legend Strip (y=92..99) ───────────────────────
     ax.text(2.4, 96.4, "Agentic Workflow 滚动评测管线",
-            ha="left", va="center", fontsize=8.4, fontweight="bold", color=INK)
+            ha="left", va="center", fontsize=11.4, fontweight="bold", color=Q1_INK)
 
     legend_specs = [
-        (45.5, "Agent 编排", lambda cx, cy: icon_robot(ax, cx, cy, s=1.45, color=SLATE_EC)),
-        (60.0, "确定性代码", lambda cx, cy: icon_gear(ax, cx, cy, s=1.25, color=SLATE_EC)),
-        (75.0, "参数冻结", lambda cx, cy: icon_snowflake(ax, cx, cy, s=1.20, color="#3A7CA5")),
-        (88.2, "报告输出", lambda cx, cy: icon_doc(ax, cx, cy, s=1.15, color=SAGE_EC)),
+        (45.2, "Agent 编排", lambda cx, cy: icon_robot(ax, cx, cy, s=1.42, color=Q1_A_EC, fill=Q1_A_CHIP)),
+        (59.8, "确定性代码", lambda cx, cy: icon_gear(ax, cx, cy, s=1.22, color=Q1_A_EC, fill=Q1_A_CHIP)),
+        (74.8, "参数冻结", lambda cx, cy: icon_snowflake(ax, cx, cy, s=1.18, color=Q1_FROST)),
+        (88.0, "报告输出", lambda cx, cy: icon_doc(ax, cx, cy, s=1.14, color=SAGE_EC, fill=SAGE_CHIP)),
     ]
     for lx, lbl, draw_fn in legend_specs:
-        ax.add_patch(FancyBboxPatch((lx - 2.2, 94.3), 13.4 if len(lbl) > 4 else 11.4, 4.1,
+        ax.add_patch(FancyBboxPatch((lx - 2.1, 94.3), 13.4 if len(lbl) > 4 else 11.4, 4.1,
                                     boxstyle="round,pad=0,rounding_size=1.2",
-                                    fc=TOP_BG, ec=BORDER_WARM, lw=0.65, zorder=2))
+                                    fc=TOP_BG, ec=BORDER_WARM, lw=0.85, zorder=2))
         draw_fn(lx, 96.35)
-        ax.text(lx + 1.8, 96.35, lbl, ha="left", va="center", fontsize=4.65, color=INK, fontweight="bold", zorder=3)
+        ax.text(lx + 1.8, 96.35, lbl, ha="left", va="center", fontsize=6.35, color=Q1_INK, fontweight="bold", zorder=3)
 
     # ── Top Data Timeline Card (y=80.6..91.2) ──────────────────────────
-    shadow_rbox(ax, 2.4, 80.6, 95.2, 10.6, fc=TOP_BG, ec=BORDER_WARM, lw=0.85, r=1.6)
-    # Mini teal icon label
+    shadow_rbox(ax, 2.4, 80.6, 95.2, 10.6, fc=TOP_BG, ec=BORDER_WARM, lw=1.05, r=1.6)
     bar_x, bar_y, bar_w, bar_h = 4.2, 85.0, 91.6, 4.6
     for off, frac, fc, lbl in [
-        (0.0, 0.60, SLATE_EC, "训练集 60%（9,481 点）"),
+        (0.0, 0.60, Q1_A_EC, "训练集 60%（9,481 点）"),
         (0.60, 0.20, CARAMEL_EC, "验证集 20%（3,160）"),
         (0.80, 0.20, SAGE_EC, "测试集 20%（3,161）"),
     ]:
         ax.add_patch(FancyBboxPatch(
             (bar_x + bar_w * off + 0.12, bar_y), bar_w * frac - 0.24, bar_h,
             boxstyle="round,pad=0,rounding_size=0.8",
-            facecolor=fc, edgecolor="white", linewidth=0.7, zorder=2,
+            facecolor=fc, edgecolor="white", linewidth=0.9, zorder=2,
         ))
         ax.text(bar_x + bar_w * (off + frac / 2), bar_y + bar_h / 2, lbl,
-                ha="center", va="center", fontsize=5.35, fontweight="bold", color="white", zorder=3)
+                ha="center", va="center", fontsize=7.25, fontweight="bold", color="white", zorder=3)
     ax.text(4.4, 82.6, "可用信息：过去 7 天纯历史功率（672 步 → 次日 96 步），无未来天气预报",
-            ha="left", va="center", fontsize=4.95, color=INK_SUB)
+            ha="left", va="center", fontsize=6.65, color=Q1_SUB)
     ax.text(95.6, 82.6, "station00 · 15 min · commit 065315cc",
-            ha="right", va="center", fontsize=4.8, color=INK_SUB)
+            ha="right", va="center", fontsize=6.4, color=Q1_SUB)
 
     # Down arrow from timeline to Module A
-    _arrow(ax, 33.5, 80.3, 33.5, 76.6, SLATE_EC, 1.0)
+    _arrow(ax, 33.5, 80.3, 33.5, 76.6, Q1_A_EC, 1.25)
     # Dashed arrow from timeline to Agent Orchestrator column
-    _arrow(ax, 81.8, 80.3, 81.8, 76.6, "#8D7D6A", 0.85, ls="--")
+    _arrow(ax, 81.8, 80.3, 81.8, 76.6, Q1_BRONZE, 1.1, ls="--")
 
     # ── LEFT COLUMN (x=2.4..64.0): 3-Stage Pipeline ────────────────────
 
-    # Module A: Train tuning (y=50.5..74.8) — Rollout Token Chains style
-    shadow_rbox(ax, 2.4, 50.5, 61.6, 24.3, fc=SLATE_BG, ec=SLATE_EC, lw=1.05, r=1.9)
-    pill_badge(ax, 4.4, 72.5, 22.8, 4.2, "A. 训练集内调参", ec=SLATE_EC, fc="white", fs=5.95)
-    # Legend chip: tuning active peach band
-    ax.add_patch(FancyBboxPatch((44.6, 70.6), 17.6, 2.8, boxstyle="round,pad=0,rounding_size=0.8",
-                                fc=PEACH_ACTIVE, ec="#DEC2A3", lw=0.6, zorder=2))
-    ax.text(53.4, 72.0, "超参搜索活跃区", ha="center", va="center", fontsize=4.45, color=CARAMEL_EC, fontweight="bold", zorder=3)
+    # Module A: Train tuning (y=50.5..74.8) — Warm Plum-Rose
+    shadow_rbox(ax, 2.4, 50.5, 61.6, 24.3, fc=Q1_A_BG, ec=Q1_A_EC, lw=1.3, r=1.9)
+    pill_badge(ax, 4.4, 72.5, 22.8, 4.2, "A. 训练集内调参", ec=Q1_A_EC, fc="white", fs=8.05)
+    ax.add_patch(FancyBboxPatch((44.4, 70.5), 17.8, 3.0, boxstyle="round,pad=0,rounding_size=0.85",
+                                fc=PEACH_ACTIVE, ec="#DEC2A3", lw=0.8, zorder=2))
+    ax.text(53.3, 72.0, "超参搜索活跃区", ha="center", va="center", fontsize=6.05, color=CARAMEL_EC, fontweight="bold", zorder=3)
 
     # Row M1: SeasonalNaive rollout chain
-    ax.text(4.3, 65.4, "M1", ha="left", va="center", fontsize=6.0, fontweight="bold", color=INK)
-    _token_box(ax, 8.6, 62.6, 13.0, 5.6, fc="white", ec="#B8C4D4")
-    icon_doc(ax, 10.7, 65.4, s=1.05, color="#707D8F")
-    ax.text(16.2, 65.4, "基准", ha="center", va="center", fontsize=4.8, fontweight="bold", color=INK, zorder=4)
-    _arrow(ax, 21.8, 65.4, 24.0, 65.4, "#7A869A", 0.75)
+    ax.text(4.3, 65.4, "M1", ha="left", va="center", fontsize=8.0, fontweight="bold", color=Q1_INK)
+    _token_box(ax, 8.6, 62.6, 13.0, 5.6, fc="white", ec=Q1_NEU_EC, lw=0.95)
+    icon_doc(ax, 10.7, 65.4, s=1.02, color="#8C7B6E", fill=Q1_NEU_BG)
+    ax.text(16.3, 65.4, "基准", ha="center", va="center", fontsize=6.55, fontweight="bold", color=Q1_INK, zorder=4)
+    _arrow(ax, 21.8, 65.4, 24.0, 65.4, "#8C7B6E", 1.0)
 
-    _token_box(ax, 24.2, 62.6, 14.8, 5.6, fc="white", ec="#B8C4D4")
+    _token_box(ax, 24.2, 62.6, 14.8, 5.6, fc="white", ec=Q1_NEU_EC, lw=0.95)
     tx = np.linspace(0, 1, 18)
-    ax.plot(25.5 + tx * 4.4, 64.1 + np.sin(np.pi * tx) ** 1.4 * 2.6, color=SAGE_EC, lw=0.95, zorder=4)
-    ax.text(34.2, 65.4, "抄昨日", ha="center", va="center", fontsize=4.75, color=INK, zorder=4)
-    _arrow(ax, 39.2, 65.4, 41.4, 65.4, "#7A869A", 0.75)
+    ax.plot(25.5 + tx * 4.4, 64.1 + np.sin(np.pi * tx) ** 1.4 * 2.6, color=SAGE_EC, lw=1.2, zorder=4)
+    ax.text(34.3, 65.4, "抄昨日", ha="center", va="center", fontsize=6.45, color=Q1_INK, zorder=4)
+    _arrow(ax, 39.2, 65.4, 41.4, 65.4, "#8C7B6E", 1.0)
 
-    _token_box(ax, 41.6, 62.6, 20.4, 5.6, fc="#F8F9FA", ec="#C7CFD9")
-    icon_lock(ax, 44.0, 65.4, s=1.0, color="#6B7785", fill="#EDF0F3")
-    ax.text(53.4, 65.4, "零超参 (fixed)", ha="center", va="center", fontsize=4.75, color=INK_SUB, fontweight="bold", zorder=4)
+    _token_box(ax, 41.6, 62.6, 20.4, 5.6, fc=Q1_NEU_BG, ec="#D4C6B8", lw=0.95)
+    icon_lock(ax, 44.0, 65.4, s=0.98, color="#8C7B6E", fill="#EFEAE4")
+    ax.text(53.4, 65.4, "零超参 (fixed)", ha="center", va="center", fontsize=6.4, color=Q1_SUB, fontweight="bold", zorder=4)
 
-    # Row M2: AutoRidge rollout chain (peach highlight band like Skill active!)
+    # Row M2: AutoRidge rollout chain (peach highlight band)
     ax.add_patch(FancyBboxPatch((8.0, 54.0), 54.6, 7.2, boxstyle="round,pad=0,rounding_size=1.2",
                                 fc=PEACH_ACTIVE, ec="none", alpha=0.88, zorder=1.8))
-    ax.text(4.3, 57.6, "M2", ha="left", va="center", fontsize=6.0, fontweight="bold", color=SLATE_EC)
+    ax.text(4.3, 57.6, "M2", ha="left", va="center", fontsize=8.0, fontweight="bold", color=Q1_A_EC)
 
-    _token_box(ax, 8.6, 54.8, 15.8, 5.6, fc="white", ec=SLATE_EC, lw=0.8)
-    icon_gear(ax, 10.9, 57.6, s=1.05, color=SLATE_EC)
-    ax.text(17.7, 57.6, "91窗内层CV", ha="center", va="center", fontsize=4.55, fontweight="bold", color=INK, zorder=4)
-    _arrow(ax, 24.6, 57.6, 26.8, 57.6, SLATE_EC, 0.8)
+    _token_box(ax, 8.6, 54.8, 15.8, 5.6, fc="white", ec=Q1_A_EC, lw=1.0)
+    icon_gear(ax, 10.9, 57.6, s=1.02, color=Q1_A_EC, fill=Q1_A_CHIP)
+    ax.text(17.8, 57.6, "91窗内层CV", ha="center", va="center", fontsize=6.15, fontweight="bold", color=Q1_INK, zorder=4)
+    _arrow(ax, 24.6, 57.6, 26.8, 57.6, Q1_A_EC, 1.05)
 
-    _token_box(ax, 27.0, 54.8, 14.4, 5.6, fc="white", ec=CARAMEL_EC, lw=0.8)
-    icon_magnifier(ax, 29.2, 57.6, s=1.0, color=CARAMEL_EC)
-    ax.text(35.6, 57.6, "3次搜索", ha="center", va="center", fontsize=4.65, fontweight="bold", color=CARAMEL_EC, zorder=4)
-    _arrow(ax, 41.6, 57.6, 43.8, 57.6, SLATE_EC, 0.8)
+    _token_box(ax, 27.0, 54.8, 14.4, 5.6, fc="white", ec=CARAMEL_EC, lw=1.0)
+    icon_magnifier(ax, 29.2, 57.6, s=0.98, color=CARAMEL_EC)
+    ax.text(35.6, 57.6, "3次搜索", ha="center", va="center", fontsize=6.3, fontweight="bold", color=CARAMEL_EC, zorder=4)
+    _arrow(ax, 41.6, 57.6, 43.8, 57.6, Q1_A_EC, 1.05)
 
-    _token_box(ax, 44.0, 54.8, 18.0, 5.6, fc=SLATE_CHIP, ec=SLATE_EC, lw=0.85)
-    icon_lock(ax, 46.0, 57.6, s=0.95, color=SLATE_EC, fill="white")
-    ax.text(54.2, 57.6, "lag=96, α=4.56", ha="center", va="center", fontsize=4.5, fontweight="bold", color=SLATE_EC, zorder=4)
+    _token_box(ax, 44.0, 54.8, 18.0, 5.6, fc=Q1_A_CHIP, ec=Q1_A_EC, lw=1.05)
+    icon_lock(ax, 46.0, 57.6, s=0.92, color=Q1_A_EC, fill="white")
+    ax.text(54.3, 57.6, "lag=96, α=4.56", ha="center", va="center", fontsize=6.1, fontweight="bold", color=Q1_A_EC, zorder=4)
 
     ax.text(33.2, 52.1, "仅读取训练段 9,481 点（h=96, step=96），验证/测试不再调参",
-            ha="center", va="center", fontsize=4.55, color=INK_SUB, zorder=3)
+            ha="center", va="center", fontsize=6.15, color=Q1_SUB, zorder=3)
 
     # Arrow A -> B
-    _arrow(ax, 33.2, 50.2, 33.2, 46.2, CARAMEL_EC, 1.05)
+    _arrow(ax, 33.2, 50.2, 33.2, 46.2, CARAMEL_EC, 1.3)
 
-    # Module B: Validation selection (y=25.8..44.2) — Balance Scale + Leaderboard
-    shadow_rbox(ax, 2.4, 25.8, 61.6, 18.4, fc=CARAMEL_BG, ec=CARAMEL_EC, lw=1.05, r=1.9)
-    pill_badge(ax, 4.4, 42.1, 25.4, 4.2, "B. 验证集误差选型", ec=CARAMEL_EC, fc="white", fs=5.95)
-    ax.text(62.2, 41.8, "冻结超参 · MAE 排序", ha="right", va="center", fontsize=4.6, fontweight="bold", color=CARAMEL_EC)
+    # Module B: Validation selection (y=25.8..44.2) — Warm Caramel
+    shadow_rbox(ax, 2.4, 25.8, 61.6, 18.4, fc=CARAMEL_BG, ec=CARAMEL_EC, lw=1.3, r=1.9)
+    pill_badge(ax, 4.4, 42.1, 25.4, 4.2, "B. 验证集误差选型", ec=CARAMEL_EC, fc="white", fs=8.05)
+    ax.text(62.2, 41.8, "冻结超参 · MAE 排序", ha="right", va="center", fontsize=6.25, fontweight="bold", color=CARAMEL_EC)
 
     # Left scale comparison card
-    _token_box(ax, 4.4, 27.8, 20.6, 12.2, fc="white", ec="#DEC4AA", lw=0.8)
-    icon_scale(ax, 14.7, 36.2, s=2.1, color=CARAMEL_EC)
-    ax.text(14.7, 31.6, "32 滚动窗对比", ha="center", va="center", fontsize=5.05, fontweight="bold", color=INK, zorder=4)
-    ax.text(14.7, 29.3, "仅更新历史输入", ha="center", va="center", fontsize=4.4, color=INK_SUB, zorder=4)
+    _token_box(ax, 4.4, 27.8, 20.6, 12.2, fc="white", ec="#DEC4AA", lw=1.0)
+    icon_scale(ax, 14.7, 36.2, s=2.05, color=CARAMEL_EC)
+    ax.text(14.7, 31.6, "32 滚动窗对比", ha="center", va="center", fontsize=6.85, fontweight="bold", color=Q1_INK, zorder=4)
+    ax.text(14.7, 29.3, "仅更新历史输入", ha="center", va="center", fontsize=5.95, color=Q1_SUB, zorder=4)
 
-    _arrow(ax, 25.3, 33.9, 27.4, 33.9, CARAMEL_EC, 0.85)
+    _arrow(ax, 25.3, 33.9, 27.4, 33.9, CARAMEL_EC, 1.1)
 
     # Right leaderboard card
-    _token_box(ax, 27.6, 27.8, 34.4, 12.2, fc="white", ec=CARAMEL_EC, lw=0.85)
-    # Row 1: winner
-    _token_box(ax, 28.8, 34.2, 32.0, 4.7, fc=SAGE_CHIP, ec=SAGE_EC, lw=0.8, zorder=4)
-    icon_check(ax, 30.8, 36.55, s=0.92, color=SAGE_EC, fill="white", zorder=5)
-    ax.text(32.8, 36.55, "AutoRidge", ha="left", va="center", fontsize=5.05, fontweight="bold", color=SAGE_EC, zorder=5)
-    ax.text(53.0, 36.55, "MAE 0.4993", ha="right", va="center", fontsize=4.9, fontweight="bold", color=INK, zorder=5)
-    icon_trophy(ax, 56.0, 36.55, s=1.05, color=CARAMEL_EC, zorder=5)
-    ax.text(59.0, 36.55, "#1", ha="center", va="center", fontsize=4.65, fontweight="bold", color=CARAMEL_EC, zorder=5)
+    _token_box(ax, 27.6, 27.8, 34.4, 12.2, fc="white", ec=CARAMEL_EC, lw=1.05)
+    _token_box(ax, 28.8, 34.2, 32.0, 4.7, fc=SAGE_CHIP, ec=SAGE_EC, lw=1.0, zorder=4)
+    icon_check(ax, 30.8, 36.55, s=0.90, color=SAGE_EC, fill="white", zorder=5)
+    ax.text(32.8, 36.55, "AutoRidge", ha="left", va="center", fontsize=6.85, fontweight="bold", color=SAGE_EC, zorder=5)
+    ax.text(53.0, 36.55, "MAE 0.4993", ha="right", va="center", fontsize=6.6, fontweight="bold", color=Q1_INK, zorder=5)
+    icon_trophy(ax, 56.0, 36.55, s=1.02, color=CARAMEL_EC, zorder=5)
+    ax.text(59.0, 36.55, "#1", ha="center", va="center", fontsize=6.3, fontweight="bold", color=CARAMEL_EC, zorder=5)
 
-    # Row 2: runner-up
-    _token_box(ax, 28.8, 28.8, 32.0, 4.6, fc="#FAF8F5", ec="#DDD3C7", lw=0.7, zorder=4)
-    ax.text(32.8, 31.1, "SeasonalNaive", ha="left", va="center", fontsize=4.9, color=INK_SUB, zorder=5)
-    ax.text(53.0, 31.1, "MAE 0.5082", ha="right", va="center", fontsize=4.75, color=INK_SUB, zorder=5)
-    ax.text(58.0, 31.1, "#2", ha="center", va="center", fontsize=4.6, color=INK_SUB, zorder=5)
+    _token_box(ax, 28.8, 28.8, 32.0, 4.6, fc="#FAF8F5", ec="#DDD3C7", lw=0.9, zorder=4)
+    ax.text(32.8, 31.1, "SeasonalNaive", ha="left", va="center", fontsize=6.6, color=Q1_SUB, zorder=5)
+    ax.text(53.0, 31.1, "MAE 0.5082", ha="right", va="center", fontsize=6.4, color=Q1_SUB, zorder=5)
+    ax.text(58.0, 31.1, "#2", ha="center", va="center", fontsize=6.2, color=Q1_SUB, zorder=5)
 
     # Arrow B -> C
-    _arrow(ax, 33.2, 25.5, 33.2, 21.5, SAGE_EC, 1.05)
+    _arrow(ax, 33.2, 25.5, 33.2, 21.5, SAGE_EC, 1.3)
 
-    # Module C: Frozen Test Evaluation (y=3.2..19.5)
-    shadow_rbox(ax, 2.4, 3.2, 61.6, 16.3, fc=SAGE_BG, ec=SAGE_EC, lw=1.05, r=1.9)
-    pill_badge(ax, 4.4, 17.4, 25.4, 4.2, "C. 测试集冻结评估", ec=SAGE_EC, fc="white", fs=5.95)
-    icon_snowflake(ax, 60.8, 17.3, s=1.15, color="#3A7CA5")
+    # Module C: Frozen Test Evaluation (y=3.2..19.5) — Warm Sage
+    shadow_rbox(ax, 2.4, 3.2, 61.6, 16.3, fc=SAGE_BG, ec=SAGE_EC, lw=1.3, r=1.9)
+    pill_badge(ax, 4.4, 17.4, 25.4, 4.2, "C. 测试集冻结评估", ec=SAGE_EC, fc="white", fs=8.05)
+    icon_snowflake(ax, 60.8, 17.3, s=1.14, color=Q1_FROST)
 
     c_steps = [
-        (4.4, 17.6, "重拟合一次", "训+验历史", lambda cx, cy: icon_gear(ax, cx, cy, s=1.25, color=SLATE_EC)),
-        (24.4, 17.6, "权重彻底冻结", "不再更新参数", lambda cx, cy: icon_snowflake(ax, cx, cy, s=1.20, color="#3A7CA5")),
-        (44.4, 17.6, "滚动测试 32 窗", "0.3504 (−6%)", lambda cx, cy: icon_check(ax, cx, cy, s=1.15, color=SAGE_EC)),
+        (4.4, 17.6, "重拟合一次", "训+验历史", lambda cx, cy: icon_gear(ax, cx, cy, s=1.22, color=Q1_A_EC, fill=Q1_A_CHIP)),
+        (24.4, 17.6, "权重彻底冻结", "不再更新参数", lambda cx, cy: icon_snowflake(ax, cx, cy, s=1.18, color=Q1_FROST)),
+        (44.4, 17.6, "滚动测试 32 窗", "0.3504 (−6%)", lambda cx, cy: icon_check(ax, cx, cy, s=1.12, color=SAGE_EC)),
     ]
     for si, (sx, sw, st, ss, dfn) in enumerate(c_steps):
         sfc = SAGE_CHIP if si == 2 else "white"
         sec = SAGE_EC if si == 2 else "#B4CABB"
-        _token_box(ax, sx, 5.2, sw, 10.6, fc=sfc, ec=sec, lw=0.8)
+        _token_box(ax, sx, 5.2, sw, 10.6, fc=sfc, ec=sec, lw=1.0)
         dfn(sx + sw / 2, 13.0)
-        ax.text(sx + sw / 2, 9.2, st, ha="center", va="center", fontsize=5.0, fontweight="bold",
-                color=SAGE_EC if si == 2 else INK, zorder=4)
-        ax.text(sx + sw / 2, 6.7, ss, ha="center", va="center", fontsize=4.5, color=INK_SUB, zorder=4)
+        ax.text(sx + sw / 2, 9.2, st, ha="center", va="center", fontsize=6.75, fontweight="bold",
+                color=SAGE_EC if si == 2 else Q1_INK, zorder=4)
+        ax.text(sx + sw / 2, 6.7, ss, ha="center", va="center", fontsize=6.05, color=Q1_SUB, zorder=4)
         if si < 2:
-            _arrow(ax, sx + sw + 0.3, 10.5, c_steps[si + 1][0] - 0.3, 10.5, SAGE_EC, 0.85)
+            _arrow(ax, sx + sw + 0.3, 10.5, c_steps[si + 1][0] - 0.3, 10.5, SAGE_EC, 1.1)
 
     # ── RIGHT VERTICAL COLUMN (x=66.4..97.6): Agent Pool & Report ────
-    shadow_rbox(ax, 66.4, 3.2, 31.2, 71.6, fc=SAND_BG, ec="#C9B9A5", lw=1.0, r=2.0)
-    pill_badge(ax, 68.4, 72.5, 27.2, 4.2, "D. Agent 调度与资产库", ec="#8B6F4E", fc="white", fs=5.75)
+    shadow_rbox(ax, 66.4, 3.2, 31.2, 71.6, fc=SAND_BG, ec="#C9B9A5", lw=1.25, r=2.0)
+    pill_badge(ax, 68.4, 72.5, 27.2, 4.2, "D. Agent 调度与资产库", ec=Q1_BRONZE, fc="white", fs=7.75)
 
     # Top Agent Orchestrator box
-    _token_box(ax, 68.6, 56.4, 26.8, 13.8, fc="white", ec=SLATE_EC, lw=0.85)
-    icon_robot(ax, 73.6, 65.4, s=2.2, color=SLATE_EC)
-    ax.text(85.8, 66.6, "Agent 调度器", ha="center", va="center", fontsize=5.55, fontweight="bold", color=INK, zorder=4)
-    ax.text(85.8, 63.4, "LLM 仅编排调用", ha="center", va="center", fontsize=4.5, color=INK_SUB, zorder=4)
+    _token_box(ax, 68.6, 56.4, 26.8, 13.8, fc="white", ec=Q1_A_EC, lw=1.05)
+    icon_robot(ax, 73.6, 65.4, s=2.15, color=Q1_A_EC, fill=Q1_A_CHIP)
+    ax.text(85.8, 66.6, "Agent 调度器", ha="center", va="center", fontsize=7.5, fontweight="bold", color=Q1_INK, zorder=4)
+    ax.text(85.8, 63.4, "LLM 仅编排调用", ha="center", va="center", fontsize=6.1, color=Q1_SUB, zorder=4)
     ax.add_patch(FancyBboxPatch((70.2, 57.6), 23.6, 3.4, boxstyle="round,pad=0,rounding_size=0.9",
-                                fc=CORAL_BG, ec=CORAL, lw=0.65, zorder=4))
-    ax.text(82.0, 59.3, "不干预数值计算与模型排名", ha="center", va="center", fontsize=4.55, fontweight="bold", color=CORAL, zorder=5)
+                                fc=CORAL_BG, ec=CORAL, lw=0.85, zorder=4))
+    ax.text(82.0, 59.3, "不干预数值计算与模型排名", ha="center", va="center", fontsize=6.15, fontweight="bold", color=CORAL, zorder=5)
 
-    # Dashed orchestration connectors to A, B, C (clearly visible shafts)
-    ax.plot([66.4, 65.2, 65.2], [62.6, 62.6, 62.6], color=SLATE_EC, lw=0.9, ls="--", zorder=5)
-    _arrow(ax, 66.5, 62.6, 63.8, 62.6, SLATE_EC, 0.9, ls="--")
-    _arrow(ax, 66.5, 35.0, 63.8, 35.0, CARAMEL_EC, 0.9, ls="--")
-    _arrow(ax, 66.5, 11.4, 63.8, 11.4, SAGE_EC, 0.9, ls="--")
+    # Dashed orchestration connectors to A, B, C
+    _arrow(ax, 66.5, 62.6, 63.8, 62.6, Q1_A_EC, 1.15, ls="--")
+    _arrow(ax, 66.5, 35.0, 63.8, 35.0, CARAMEL_EC, 1.15, ls="--")
+    _arrow(ax, 66.5, 11.4, 63.8, 11.4, SAGE_EC, 1.15, ls="--")
 
-    # Middle Asset Pool (3 stacked document cards mimicking Skill Pool!)
+    # Middle Asset Pool (3 stacked document cards)
     ax.text(82.0, 53.6, "模型资产池（Artifact Pool）", ha="center", va="center",
-            fontsize=5.15, fontweight="bold", color="#7A6248")
+            fontsize=6.95, fontweight="bold", color="#7A6248")
     pool_cards = [
-        (46.2, "CFG", "lag=96, α=4.562", SLATE_EC, SLATE_CHIP),
+        (46.2, "CFG", "lag=96, α=4.562", Q1_A_EC, Q1_A_CHIP),
         (39.4, "VAL", "#1 MAE 0.4993", CARAMEL_EC, CARAMEL_CHIP),
         (32.6, "WGT", "Frozen · 32 窗", SAGE_EC, SAGE_CHIP),
     ]
     for py, tag, desc, ec, fc in pool_cards:
-        _token_box(ax, 68.6, py, 26.8, 5.6, fc="white", ec=ec, lw=0.75)
-        icon_doc(ax, 71.2, py + 2.8, s=1.15, color=ec, fill=fc)
-        ax.text(74.0, py + 2.8, tag, ha="left", va="center", fontsize=4.75, fontweight="bold", color=ec, zorder=4)
-        ax.text(93.8, py + 2.8, desc, ha="right", va="center", fontsize=4.5, color=INK, zorder=4)
+        _token_box(ax, 68.6, py, 26.8, 5.6, fc="white", ec=ec, lw=0.95)
+        icon_doc(ax, 71.2, py + 2.8, s=1.12, color=ec, fill=fc)
+        ax.text(74.0, py + 2.8, tag, ha="left", va="center", fontsize=6.4, fontweight="bold", color=ec, zorder=4)
+        ax.text(93.8, py + 2.8, desc, ha="right", va="center", fontsize=6.05, color=Q1_INK, zorder=4)
 
-    # Bottom Real Data Mini-Thumbnail (May 14 actual vs Ridge vs Naive!)
+    # Bottom Real Data Mini-Thumbnail (May 14 actual vs Ridge vs Naive — warm non-blue curves!)
     ax.text(82.0, 29.8, "自动输出：实测曲线对比图", ha="center", va="center",
-            fontsize=5.0, fontweight="bold", color=SAGE_EC)
-    _token_box(ax, 68.6, 5.4, 26.8, 22.8, fc="white", ec="#B4CABB", lw=0.8)
+            fontsize=6.75, fontweight="bold", color=SAGE_EC)
+    _token_box(ax, 68.6, 5.4, 26.8, 22.8, fc="white", ec="#B4CABB", lw=1.0)
 
     sw_csv = ROOT / "q1_q2_pvod" / "tables" / "q1" / "single_window.csv"
     sw = pd.read_csv(sw_csv)
-    mini = fig.add_axes([0.702, 0.118, 0.236, 0.145], facecolor="#FAFCFB")
+    mini = fig.add_axes([0.702, 0.118, 0.236, 0.145], facecolor="#FCFBF9")
     xx = np.arange(len(sw))
-    mini.plot(xx, sw["y"], color="#132B47", lw=1.0, label="实测")
-    mini.plot(xx, sw["SeasonalNaive"], color="#6E7F96", lw=0.75, ls="--", label="Naive")
-    mini.plot(xx, sw["AutoRidge"], color="#C84B31", lw=0.9, label="Ridge")
+    mini.plot(xx, sw["y"], color="#3B2D26", lw=1.35, label="实测")
+    mini.plot(xx, sw["SeasonalNaive"], color="#9A8B7E", lw=1.0, ls="--", label="Naive")
+    mini.plot(xx, sw["AutoRidge"], color="#C25134", lw=1.2, label="Ridge")
     mini.set_xticks([])
     mini.set_yticks([])
     mini.set_xlim(12, 72)
@@ -298,14 +304,14 @@ def make_q1_workflow() -> None:
     for sp in ("top", "right"):
         mini.spines[sp].set_visible(False)
     for sp in ("left", "bottom"):
-        mini.spines[sp].set_color("#CBD5E1")
-        mini.spines[sp].set_linewidth(0.55)
-    mini.legend(loc="upper right", fontsize=3.8, frameon=False, handlelength=1.0, labelspacing=0.15)
+        mini.spines[sp].set_color("#D6C9B8")
+        mini.spines[sp].set_linewidth(0.75)
+    mini.legend(loc="upper right", fontsize=5.3, frameon=False, handlelength=1.1, labelspacing=0.18)
 
     # Mini footer badge under thumbnail
-    icon_doc(ax, 72.2, 8.2, s=1.0, color=SAGE_EC, fill=SAGE_CHIP)
+    icon_doc(ax, 72.2, 8.2, s=0.98, color=SAGE_EC, fill=SAGE_CHIP)
     ax.text(83.8, 8.2, "May 14 · Ridge MAE 0.339", ha="center", va="center",
-            fontsize=4.4, fontweight="bold", color=SAGE_EC, zorder=4)
+            fontweight="bold", fontsize=5.9, color=SAGE_EC, zorder=4)
 
     fig.savefig(OUT / "fig_u_q1_workflow.png", dpi=300, facecolor=CREAM_BG, bbox_inches=None, pad_inches=0)
     plt.close(fig)

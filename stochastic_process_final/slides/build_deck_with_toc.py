@@ -153,34 +153,39 @@ class DeckBuilderWithTOC(DeckBuilder):
             return
 
         self.add_chrome(slide, spec.get("section", ""), spec.get("title", ""), pnum)
-        # Top-left compact table card
-        self.add_card(slide, 0.38, 0.92, 6.62, 3.20, title=spec.get("table_title", "任务与数据设置"))
+        # Left 1/3 column: compact table + real-data chart + Agentic Workflow summary (blue-only)
+        self.add_card(slide, 0.38, 0.92, 4.24, 2.48, title=spec.get("table_title", "任务与数据设置"))
         tbl = spec.get("table", {})
         if tbl.get("headers"):
             self.add_booktabs_table(
-                slide, 0.54, 1.34, 6.30, 2.64,
+                slide, 0.48, 1.36, 4.04, 1.94,
                 tbl["headers"], tbl.get("rows", []),
                 col_widths=tbl.get("col_widths"),
                 row_highlights=tbl.get("row_highlights"),
                 cell_colors=tbl.get("cell_colors"),
-                font_pt=tbl.get("font_pt", 9.6),
+                font_pt=tbl.get("font_pt", 9.0),
             )
 
-        # Bottom-left real-data visualization card
+        # Middle-left real-data visualization card
         lf_title = spec.get("left_fig_title", "")
-        self.add_card(slide, 0.38, 4.26, 6.62, 2.76, title=lf_title)
+        self.add_card(slide, 0.38, 3.52, 4.24, 1.94, title=lf_title)
         if lf_title:
-            self.add_image_fit(slide, spec.get("left_fig_path"), 0.50, 4.66, 6.38, 2.24)
+            self.add_image_fit(slide, spec.get("left_fig_path"), 0.44, 3.88, 4.12, 1.52)
         else:
-            self.add_image_fit(slide, spec.get("left_fig_path"), 0.46, 4.35, 6.46, 2.58)
+            self.add_image_fit(slide, spec.get("left_fig_path"), 0.44, 3.58, 4.12, 1.82)
 
-        # Right column unchanged
-        self.add_card(slide, 7.18, 0.92, 5.773, 4.42, title=spec.get("fig_title", "机理示意图"))
-        self.add_image_fit(slide, spec.get("fig_path"), 7.34, 1.34, 5.45, 3.86)
-
+        # Bottom-left text explanation card
         extra = spec.get("note_card", {})
-        self.add_card(slide, 7.18, 5.50, 5.773, 1.52, title=extra.get("title", "补充说明"))
-        self.add_textbox(slide, 7.36, 5.92, 5.42, 0.96, extra.get("body", ""), pt=10.3, color=self.C["text_main"], line_spacing=1.28)
+        self.add_card(slide, 0.38, 5.58, 4.24, 1.44, title=extra.get("title", "Agentic Workflow 三阶段机制"))
+        self.add_textbox(
+            slide, 0.50, 5.96, 4.00, 0.98,
+            extra.get("body", ""),
+            pt=9.0, color=self.C["text_main"], line_spacing=1.22,
+        )
+
+        # Right 2/3 column (full height): hero non-blue warm Pipeline diagram
+        self.add_card(slide, 4.82, 0.92, 8.133, 6.10, title=spec.get("fig_title", "Agentic Workflow：训练调参 → 验证选型 → 测试评估"))
+        self.add_image_fit(slide, spec.get("fig_path"), 4.96, 1.34, 7.853, 5.56)
 
 
 def main() -> int:
