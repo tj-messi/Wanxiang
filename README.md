@@ -16,7 +16,6 @@
 
 ## 主要文件
 
-- **课程提交压缩包**：[随机过程期末作业_朱俊泽_项文涛_程嘉豪.zip](随机过程期末作业_朱俊泽_项文涛_程嘉豪.zip)（按课程要求打包实验报告、三题可运行代码、原版 `run.py`、依赖与运行说明及 17 页汇报 PPT，不含 `train.csv`）
 - **实验报告**：[随机过程期末作业报告.pdf](stochastic_process_final/report/随机过程期末作业报告.pdf) · [DOCX 源文件](stochastic_process_final/report/随机过程期末作业报告.docx)
 - **汇报 PPT（17 页）**：[随机过程期末汇报.pptx](stochastic_process_final/slides/随机过程期末汇报.pptx)
 - **汇报讲稿**：[口语化讲稿](stochastic_process_final/slides/speech_8min_oral.md) · [术语解释讲稿](stochastic_process_final/slides/speech_8min_glossary_guide.md)
@@ -56,9 +55,8 @@
 
 ```text
 Wanxiang/
-├── 随机过程期末作业_朱俊泽_项文涛_程嘉豪.zip   # 按课程要求打包的一键提交压缩包（不含 train.csv）
 ├── packages/energy-expert/                       # 明月·万象路线 B 上游基线（第一题复现环境）
-└── stochastic_process_final/                     # 期末作业完整源码与提交材料
+└── stochastic_process_final/                     # 期末作业完整源码与提交材料（按文件分别存放，不含 train.csv）
     ├── README.md                                 # 详细运行、复现命令与随机种子说明
     ├── report/                                   # 【实验报告】11 页 PDF / DOCX 与构建脚本
     ├── slides/                                   # 【汇报 PPT】17 页 PPTX、配图、构建脚本与两份讲稿
@@ -68,9 +66,10 @@ Wanxiang/
     └── figures/                                  # 报告配图（PNG / PDF）
 ```
 
+> 所有提交材料已直接按目录分类存放在仓库 `stochastic_process_final/` 中（不包含课程数据集 `train.csv`）。
+
 | 路径 | 对应课程要求 | 说明 |
 |---|---|---|
-| `随机过程期末作业_朱俊泽_项文涛_程嘉豪.zip` | 课程整包提交 | 内含下述 `stochastic_process_final/` 全部交付文件（不含课程数据 `train.csv`） |
 | `stochastic_process_final/report/` | 实验报告 | 11 页同济模板实验报告源码、DOCX 与 PDF（已统一至 `Spectral-Bayes HMM`） |
 | `stochastic_process_final/Wanxiang_PV_Student/` | 可运行代码 + 依赖说明 | 课程原版入口 `run.py`、`requirements.txt`、`README.md` 与第三题定稿 `solution.py` |
 | `stochastic_process_final/q1_q2_pvod/` | 可运行代码 | 第一、二题复现脚本、分组与误差分析结果 |
