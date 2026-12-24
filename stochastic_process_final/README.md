@@ -74,7 +74,7 @@ stochastic_process_final/
 └── figures/                   # 报告配图（图 1–图 4，PNG / PDF）
 ```
 
-> 注：仓库不包含课程数据集 `train.csv`；本地运行时请将其放入 `Wanxiang_PV_Student/` 目录。
+> 注：压缩包与仓库均不包含课程数据集 `train.csv`；本地运行时请将其放入 `Wanxiang_PV_Student/` 目录。
 
 | 目录 | 对应提交项 | 说明 |
 |---|---|---|
