@@ -63,14 +63,27 @@ uv run python examples/pvod_models_pipeline.py dataset/PVOD/station00.csv --mode
 
 ## 目录结构
 
-| 目录 | 说明 |
-|---|---|
-| `Wanxiang_PV_Student/` | 课程原版评估入口 `run.py` 与第三题定稿 `solution.py` |
-| `q1_q2_pvod/` | 第一、二题 PVOD 数据切分、复现脚本、场景分组与误差分析表 |
-| `q3_hmm/` | 第三题完整实验脚本、统计结果 JSON/CSV、健康检查与画图脚本 |
-| `figures/` | 实验报告配图（PNG / PDF） |
-| `report/` | 11 页同济模板实验报告源码、DOCX 与 PDF |
-| `slides/` | 17 页汇报 PPTX、配图、构建脚本及口语/术语解释讲稿 |
+```text
+stochastic_process_final/
+├── README.md                  # 总说明：环境、复现命令与随机种子
+├── report/                    # 【实验报告】11 页同济模板报告 DOCX / PDF 与构建脚本
+├── slides/                    # 【汇报 PPT】17 页 PPTX、配图、构建脚本及口语/术语讲稿
+├── Wanxiang_PV_Student/       # 【第三题接口】solution.py、原版 run.py、requirements.txt、README.md
+├── q1_q2_pvod/                # 【第一、二题】PVOD 切分、复现脚本、场景分组与误差分析表
+├── q3_hmm/                    # 【第三题实验】滚动验证、消融、工程校验 JSON/CSV 与画图脚本
+└── figures/                   # 报告配图（图 1–图 4，PNG / PDF）
+```
+
+> 注：压缩包与仓库均不包含课程数据集 `train.csv`；本地运行时请将其放入 `Wanxiang_PV_Student/` 目录。
+
+| 目录 | 对应提交项 | 说明 |
+|---|---|---|
+| `Wanxiang_PV_Student/` | 可运行代码 + 依赖说明 | 课程原版评估入口 `run.py`、`requirements.txt`、`README.md` 与第三题定稿 `solution.py` |
+| `q1_q2_pvod/` | 可运行代码 | 第一、二题 PVOD 数据切分、复现脚本、场景分组与误差分析表 |
+| `q3_hmm/` | 可运行代码 | 第三题完整实验脚本、统计结果 JSON/CSV、健康检查与画图脚本 |
+| `figures/` | 报告配图 | 实验报告配图（PNG / PDF） |
+| `report/` | 实验报告 | 11 页同济模板实验报告源码、DOCX 与 PDF |
+| `slides/` | 汇报 PPT | 17 页汇报 PPTX、配图、构建脚本及口语/术语解释讲稿 |
 
 ## 快速运行第三题提交版
 
