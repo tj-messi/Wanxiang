@@ -57,9 +57,9 @@ uv run python examples/pvod_models_pipeline.py dataset/PVOD/station00.csv --mode
   4. **功率空间精确高斯混合中位数解码**：5 点 Gauss-Hermite 数值积分纳入乘性功率噪声，反解光伏三参数热-光响应二次方程并向量化二分求 L1 最优中位数，夜间严格置零。
   原版 `TimeXer-HMM` 研究版归档于 `q3_hmm/solution_hmm.py`，新定稿归档于 `q3_hmm/solution_spectral_bayes_hmm.py`；`fit/predict` 接口与原版 `run.py` 均保持不变。
 - **1–11 月滚动验证与对比（严禁泄漏 12 月）**：在与 `TimeXer-HMM` 完全同口径的 7 折扩窗 175 天滚动验证（`FOLD_STARTS=[109,141,173,205,237,269,301]`）上：官方岭回归基线 `3.2488%`，原两阶段条件 HMM `2.7651%`，上一版 `TimeXer-HMM` `2.7442%`，**新定稿 `Spectral-Bayes HMM + Masked-OU Wiener` 降至 `2.3973%`**（7/7 折全胜 `TimeXer-HMM` `−0.3470 pp`，95% CI `[−0.4682, −0.2214]`；白天 `4.5570%`，B1 短窗 `2.4246%`，B2 长窗 `1.9735%`，正午低估从 `−1.48%` 收窄至 `−0.65%`）。消融表明去掉频谱 FFT 与非线性 Bayes 因子后显著恶化至 `2.5058%`（`−0.1086 pp`，6/7 折胜，CI 不跨 0）。
-- **复现实验与运行效率**：全年 365 天拟合加 36 例 2026 模拟盲测耗时 **`3.50 s`**（全部有限、无负值、无超容量、夜间严格 `0.0`），模型可 pickle 序列化，10 项边界/乱序/防泄漏/回退测试全部通过（精确项最大差 `0.000e+00`）。
-- **开发自测（原版 `run.py`）**：固定课程驱动下 12 月 12 例本地开发自测输出 `SeasonalNaive validation nMAE = 2.4727%`，**`solution validation nMAE = 1.3842%`**（较朴素基线降 `44.0%`，较上一版 `TimeXer-HMM 1.9959%` 降 `0.6117 pp` / `−30.6%`）。该分数是公开开发切分的本地验证结果，不等同于教师端盲测成绩。
-- **备注**：17 页汇报材料（`slides/随机过程期末汇报.pptx`）及配套图表已全部同步更新至 `Spectral-Bayes HMM`；`report/` 保留上一版 `TimeXer-HMM` 完整研究记录，可按需刷新。
+- **复现实验、随机种子与运行效率**：固定随机种子 `GaussianMixture(random_state=42)`、`MLP_SEEDS = (11, 29, 47)`（第一题 `seed=42`）。单线程全年 365 天拟合 + 36 例模拟盲测耗时 **`4.46 s`**（`fit 4.05 s + pred 0.42 s`，全部有限、无负值、无超装机、夜间严格 `0.0`），模型可 pickle 序列化（`163,504` 字节），防泄漏与乱序还原严格 `0.0 MW`。
+- **开发自测（原版 `run.py`）**：固定课程驱动下 12 月 12 例本地开发自测输出 `SeasonalNaive validation nMAE = 2.4727%`，**`solution validation nMAE = 1.3842%`**（单线程 BLAS 下 `1.3770%`，差异 `0.0072 pp` 源于 BLAS 浮点归约顺序；较朴素基线降 `44.0%`，较上一版 `TimeXer-HMM 1.9959%` 降 `0.6117 pp` / `−30.6%`）。该分数是公开开发切分的本地验证结果，不等同于教师端盲测成绩。
+- **同步状态**：11 页实验报告（`report/随机过程期末作业报告.pdf/.docx`）、配套图表（`figures/fig3`、`fig4`）及 17 页汇报材料（`slides/随机过程期末汇报.pptx`）已全部同步统一至 **`Spectral-Bayes HMM + Masked-OU Wiener`**。
 
 ## 目录结构
 
@@ -100,6 +100,7 @@ python q3_hmm\eda_stochastic.py
 python q3_hmm\run_experiments.py
 python -X utf8 q3_hmm\eval_q2_transfer.py
 python -X utf8 q3_hmm\eval_q3_spectral_bayes.py
+python -X utf8 q3_hmm\verify_spectral_bayes_solution.py
 python q3_hmm\verify_solution.py --step 2a
 python q3_hmm\verify_solution.py --step 2b-default
 python q3_hmm\verify_solution.py --step 2b-single
@@ -108,6 +109,7 @@ python q3_hmm\verify_solution.py --step 2c
 # 3. 重新生成图表、报告与 PPT
 python -X utf8 q3_hmm\make_figures.py
 python -X utf8 report\make_fig2_q2_v2.py
+python -X utf8 report\make_fig3_fig4_spectral_bayes.py
 python -X utf8 report\build_report.py
 python -X utf8 slides\make_chart_q1_data.py
 python -X utf8 slides\make_charts_mas.py

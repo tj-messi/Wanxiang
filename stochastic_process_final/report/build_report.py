@@ -12,7 +12,7 @@ from docx.enum.text import WD_ALIGN_PARAGRAPH as Align
 
 OUT = Path(__file__).resolve().parent
 ROOT = OUT.parent
-from omml_utils import omath, msub, mfrac, mnary
+from omml_utils import omath, msub, mfrac, mnary, mdelim
 
 template = OUT / "同济大学报告模板.docx"
 target = OUT / "随机过程期末作业报告.docx"
@@ -164,9 +164,9 @@ def cover():
         ["第一章　任务背景与随机过程建模框架", 3],
         ["第二章　第一题：Agentic Workflow 复现与滚动预测", 4],
         ["第三章　第二题：五方法 × 2×3 交叉场景分析", 5],
-        ["第四章　第三题：TimeXer-HMM 跨模态联合预测与实现", 7],
+        ["第四章　第三题：Spectral-Bayes HMM 与昼间掩码 OU 预测实现", 7],
         ["第五章　总结与参考文献", 11],
-    ], [13, 3], 10.5)
+    ], [13, 3], 10.0, pad=1.9)
     head("小组信息")
     table(["项目", "内容"], [
         ["小组 GitHub 账号", team["github"]],
@@ -174,11 +174,11 @@ def cover():
         ["小组成员与学号", team["members"]],
         ["具体分工", team["contribution"]],
         ["汇报日期", team["date"]],
-    ], [4.5, 12], 10.0)
+    ], [4.5, 12], 9.6, pad=1.9)
     head("摘要")
-    para("本报告围绕光伏电站次日功率预测开展三项递进实验。第一题按明月·万象路线 B 复现 SeasonalNaive 与 AutoRidge 的 Agentic Workflow 三阶段滚动评测（训练集内调参、验证集误差选型、测试集冻结评估），AutoRidge 测试 MAE 为 0.350358，较昨日重放降低 6.0%。", 10.5)
-    para("第二题弃用昨日重放，在同一流水线内运行 3 个纯历史模型（RidgeHist、Theta、LGBMHist）与 2 个天气融合模型（RidgeNWP、LGBMNWP），按天气变化（平稳/剧烈）与输入窗口（小窗 3 天 / 中窗 6 天 / 大窗 14 天）交叉出 6 个场景（统一预测次日 96 步）：RidgeNWP 六格全胜（6 天中窗即吃掉主要增益，剧烈天 14d 较纯历史降 22.8%）；Theta 呈短窗崩溃（1.20–1.44）、14d 逆袭成纯历史第一；LGBMHist 在 6d 最优而 14d 过拟合退化；双典型日剖析显示“预报准时纯历史严重滞后”与“预报低估时天气模型受牵连”。", 10.4)
-    para("第三题围绕“能否让参数未知的 HMM 在已知次日预报与前 7 天观测时进行跨模态联合预测”开展自主研究。借鉴 TimeXer（NeurIPS 2024）与 FiLM（AAAI 2018），构建内生全局令牌 × 10 维季节不变外生片元的 40 维分层门控联合解码模型（取消原启发式 α 网格）。1–11 月 7 折主验证（175 天）nMAE 降至 2.7443%，较官方岭回归基线（3.2488%）降 0.5045 pp（−15.5%），较两阶段条件 HMM（2.7651%）降 0.0208 pp（95% CI [−0.0387, −0.0041]，6/7 折胜），多云态降 0.0439 pp、正午低估偏置收窄 25.6%；单线程全年运行仅 4.09 s，12 月 12 例本地自测为 1.9959%（降 19.3%）。", 10.2)
+    para("本报告围绕光伏电站次日功率预测开展三项递进实验。第一题按明月·万象路线 B 复现 SeasonalNaive 与 AutoRidge 的 Agentic Workflow 三阶段滚动评测（训练集内调参、验证集误差选型、测试集冻结评估），AutoRidge 测试 MAE 为 0.350358，较昨日重放降低 6.0%。", 9.8, after=3.2, line=1.20)
+    para("第二题弃用昨日重放，在同一流水线内运行 3 个纯历史模型（RidgeHist、Theta、LGBMHist）与 2 个天气融合模型（RidgeNWP、LGBMNWP），按天气变化（平稳/剧烈）与输入窗口（小窗 3 天 / 中窗 6 天 / 大窗 14 天）交叉出 6 个场景（统一预测次日 96 步）：RidgeNWP 六格全胜（6 天中窗即吃掉主要增益，剧烈天 14d 较纯历史降 22.8%）；Theta 呈短窗崩溃（1.20–1.44）、14d 逆袭成纯历史第一；LGBMHist 在 6d 最优而 14d 过拟合退化；双典型日剖析显示“预报准时纯历史严重滞后”与“预报低估时天气模型受牵连”。", 9.8, after=3.2, line=1.20)
+    para("第三题围绕“参数未知的 HMM 结合频谱-温光耦合特征与随机过程平滑能否进一步突破次日预测精度上限”开展自主研究。本组独立设计并实现单文件原创模型 Spectral-Bayes HMM + Masked-OU Wiener：非对称分位数晴空包络、31 维频谱/温光耦合 Bayes 因子融合 3 态 HMM（固定种子 42 与 11/29/47）、昼间掩码 OU 多尺度核平滑及 5 点 Gauss-Hermite 功率空间混合中位数解码。1–11 月 7 折主验证（175 天）nMAE 降至 2.3973%，较官方岭回归基线（3.2488%）降 0.8515 pp（−26.2%），7/7 折全胜两阶段条件 HMM（2.7651%，−0.3678 pp）与上一版 TimeXer-HMM v1（2.7442%，−0.3470 pp，95% CI [−0.4682, −0.2214]），样本外隐状态准确率 91.8%，正午低估收窄 56.2%（−1.48% → −0.65%）；12 月 12 例本地自测降至 1.3842%（较昨日重放降 44.0%）。", 9.7, after=3.0, line=1.20)
     note("关键词：离散时间随机过程；Agentic Workflow；滚动评测；天气融合；隐马尔可夫模型；光伏功率预测")
 
 
@@ -290,137 +290,149 @@ def pvod():
 
 
 def study_hmm():
-    """Four Q3 report pages covering TimeXer-HMM cross-modal joint prediction, ablations, and delivery."""
+    """Four Q3 report pages covering Spectral-Bayes HMM + Masked-OU Wiener, ablations, and delivery."""
     s_old = json.loads((Q3_DIR / Q3_FILES["summary"]).read_text(encoding="utf-8"))
-    js = json.loads((Q3_DIR / "summary_q3_joint.json").read_text(encoding="utf-8"))
-    s2 = json.loads((Q3_DIR / "stage2_joint_result.json").read_text(encoding="utf-8"))
+    sbj = json.loads((Q3_DIR / "summary_q3_spectral_bayes.json").read_text(encoding="utf-8"))
+    s2 = json.loads((Q3_DIR / "stage2_spectral_bayes_result.json").read_text(encoding="utf-8"))
     tr_path = Q3_DIR / Q3_FILES["transfer"]
     tr = json.loads(tr_path.read_text(encoding="utf-8")) if tr_path.exists() else None
 
     ta_old = s_old["table_a_summary"]
     b1_old = s_old["b1_12d_summary"]
     b2_old = s_old["b2_89d_summary"]
-    t175 = js["table_175d"]
-    b1j = js["table_b1_12d"]
-    b2j = js["table_b2_89d"]
-    pw = js["pairwise_bootstrap"]
-    sb = js["state_breakdown_175d"]
+    t175 = sbj["table_175d"]
+    b1s = sbj["table_b1_12d"]
+    b2s = sbj["table_b2_89d"]
+    pw = sbj["pairwise_bootstrap"]
+    st_bk = sbj["state_breakdown_175d"]
+    st_acc = sbj["state_acc_175d"]
+    ha = sbj["full_365d_hmm_audit"]
     rt = s2["runtime_single_thread"]
     dec = s2["dec_by_site"]
+    seeds = s2["seeds"]
 
-    # Page 7: Research design, TimeXer-HMM joint model, and top-venue citations
-    page("第四章　第三题：TimeXer-HMM 跨模态联合预测")
-    head("4.1　研究问题、研究假设与痛点诊断")
-    para("学生包提供 2025 年 A/B/C 三站（装机 8、15、25 MW）共 105,120 行序列。预测日开始时给出过去 7 天观测 H（672×8，含 lmd_ghi、lmd_temp、nwp_ghi、nwp_temp、power_mw）与次日预报 F（96×5，仅含 nwp_ghi、nwp_temp），一次输出全天 96 个功率预测值。全部诊断与选型仅使用 2025-01-01 至 11-29 数据，不读取 12 月行，且仅依赖纯 CPU 科学计算库（numpy、pandas、scipy、sklearn）。", 9.8)
-    para("本文提出新研究问题：已知次日天气预报和前 7 天观测时，参数未知的 HMM 能否进行跨模态联合预测？相应设立两条可检验假设——H1：端到端跨模态联合预测优于“先预测天气标量、再代入物理公式”的两阶段条件预测（2.7651%）及基线；H2：隐状态条件门控交互为核心有效机制，优于无门控拼接及粗暴将原始功率塞入 HMM 发射。1–11 月诊断显示：① 两阶段条件预测在正午 12–14 点系统性低估 1.48%；② 日均光照滞后 1 天自相关 +0.63 而预报误差仅 +0.05，说明历史增量源自隐状态持续性；③ 多云态误差（4.03%）达晴天（1.56%）的 2.6 倍且波动最剧烈，需按隐状态差异化调制。", 9.8)
-    head("4.2　TimeXer-HMM 架构设计、文献借鉴与独立工作")
-    para("① 物理与晴空底座：按场站拟合带单调约束的三参数物理公式（实测误差仅 0.3066%）和天文晴空包络 G_clear 剥离昼夜与季节周期。② 内生模态路径：构造 4 维日级特征 D4 = [k_day_lmd, ramp_lmd, k_day_nwp, ramp_nwp]，经折内 z-score 标准化与 30 轮共享转移 EM [6] 估计三态高斯 HMM，通过 7 步因果前向滤波输出全局内生令牌（三态后验 w_d、混合中位数 k_med、偏度 k_mean − k_med 与熵 H(w_d)）。③ 外生模态路径：以物理缩放曲线 p_raw 为基准构造 10 维季节不变差分片元（多尺度 MA5/13/25、p_sm、云抖动 p_vol、晨/午/昏几何基、偏度/熵交互项）。④ 跨模态 FiLM 门控联合解码：经分层门控扩展为 40 维参数，使用 Charbonnier 光滑 L1（eps = 2×10⁻⁴, L2 = 10⁻³）与 L-BFGS-B 解析梯度在功率空间端到端求解，取消原启发式 α 网格。", 9.6)
-    eq("p̂ = ", msub("p", "raw"), " + ", msub("θ", "0"), "ᵀz + ", mnary("∑", "k=1", "3", [msub("w", "d,k"), "·", msub("θ", "k"), "ᵀz"]))
-    para("文献借鉴与本组独立工作：主借鉴 Wang et al. (2024) TimeXer（NeurIPS 2024）[7] 的全局内生令牌与外生多尺度片元交互范式，辅助借鉴 Perez et al. (2018) FiLM（AAAI 2018）[8] 条件门控、Rabiner (1989) HMM [6] 与 Koenker & Bassett (1978) L1 中位数 [3]。本组独立完成解析化迁移至小样本三态共享 HMM、10 维季节不变片元设计、40 维分层门控 Charbonnier L1 优化器、完整消融/失败案例与接口实现。", 9.6)
+    # Page 7: Research design, Spectral-Bayes HMM 4-stage architecture, and citations
+    page("第四章　第三题：Spectral-Bayes HMM 预测模型")
+    head("4.1　研究问题、研究假设与迭代动机")
+    para("学生包提供 2025 年 A/B/C 三站（装机 8、15、25 MW）共 105,120 行序列。预测日开始时给出过去 7 天观测 H（672×8，含 lmd_ghi、lmd_temp、nwp_ghi、nwp_temp、power_mw）与次日预报 F（96×5，仅含 nwp_ghi、nwp_temp），一次输出全天 96 个功率预测值。全部诊断、建模与选型均严格限定在 2025-01-01 至 11-29 数据内，不读取 12 月行，且仅依赖纯 CPU 科学计算库（numpy、pandas、scipy、scikit-learn）。", 9.2, after=2.5, line=1.15)
+    para("前期诊断表明：① 日均光照滞后 1 天自相关 +0.63 而预报误差仅 +0.05，说明历史增量源自天气隐状态持续性；② 仅依赖低维线性日均特征的两阶段条件 HMM 与上一版 TimeXer-HMM v1 在正午 12–14 点仍分别存在 −1.48% 与 −1.10% 系统性低估，且在多云态误差高达 4.48%–4.50%。据此提出新研究问题：已知次日预报与前 7 天观测时，融合频谱-温光耦合 Bayes 因子判别、昼间掩码 OU/Wiener 平滑与功率空间精确中位数解码的 HMM 能否显著突破线性特征天花板？设立假设 H1：该方案在 1–11 月滚动验证上显著优于官方岭回归（3.2488%）、两阶段 HMM（2.7651%）及 v1 TimeXer-HMM（2.7442%）；假设 H2：频谱 FFT 与非线性 Bayes 因子隐状态融合是主要有效机制，其余辅组件需经消融实验客观检验。", 9.2, after=2.5, line=1.15)
+    head("4.2　四阶段模型架构、文献借鉴与独立工作")
+    para("本组独立设计并实现单文件原创模型 SpectralBayes_HMM_OUWiener（不引用其他小组作业代码）：① 非对称分位数天文晴空包络：先按滚动 29 天 98.5% 分位初始化，再用高辐照日非对称 pinball 残差拟合季节昼长与晴空峰值，消除昼夜与季节周期漂移。② 频谱-温光耦合 Bayes 因子融合 3 态 HMM：在 Empirical Bayes 收缩的逐站转移矩阵（GaussianMixture，random_state=42）与因果 7 步前向滤波先验上，利用晴空归一化对数透射率与去日温谐波序列提取 31 维气象/频谱耦合特征（含 4 频带 FFT 能量、多尺度差分粗糙度、昼夜温差与日内温光回归斜率/R²），融合二次多项式逻辑回归与 3 种子 MLP（MLP_SEEDS = 11, 29, 47）的后验似然比做贝叶斯更新：", 9.2, after=2.0, line=1.15)
+    eq("P(", msub("S", "d"), " | H, F) ∝ ", msub("P", "HMM"), "(", msub("S", "d"), " | H) · ", mdelim([mfrac(["P(", msub("S", "d"), " | F)"], ["P(", msub("S", "d"), ")"])], "[", "]"))
+    para("③ 昼间掩码 OU/Wiener 多尺度平滑与状态条件校准：受 Ornstein–Uhlenbeck 指数相关核 [9] 启发，仅在有效日照时隙上施加指数衰减核（ρ ∈ {0.60, 0.85, 0.94}）消除夜间边界污染，并结合状态条件逐时隙温度偏差回归输出三态对数透射率分布。④ 功率空间精确高斯混合中位数解码：采用 5 点 Gauss-Hermite 数值积分 [10] 纳入乘性功率噪声（mult_sd = 0.0280），反解光伏三参数热-光响应二次方程并向量化二分直接求 L1 最优中位数 [3]，夜间强制归零、输出严格裁剪至 [0, capacity_mw]。", 9.2, after=2.5, line=1.15)
+    para("文献借鉴与独立工作：核心随机过程底座借鉴 Rabiner (1989) HMM [6]、Koenker & Bassett (1978) L1 中位数 [3]、Uhlenbeck & Ornstein (1930) OU 核 [9] 及 Golub & Welsch (1969) Gauss-Hermite 求积 [10]；上一版迭代里程碑 v1 曾借鉴 TimeXer [7] 与 FiLM [8]。本组独立完成非对称晴空包络、31 维频谱-温光特征与 Bayes 因子融合、昼间掩码多尺度平滑、功率空间混合中位数解码器及全套消融与接口自测。", 9.0, after=2.5, line=1.14)
     table(["模型分层", "核心机制与输入特征", "类型说明"], [
         ["基线与监督学习", "昨日重放；官方岭回归（B1）；仅预报树（B3）；历史+预报树", "无 HMM 对照"],
-        ["Q2 直搬 / 失败案例", "AutoRidge / RidgeNWP / LGBMNWP；原始功率入 HMM；含温滞后", "迁移与退化分析"],
-        ["两阶段条件 HMM", "4D 天气 HMM 输出单标量 k → α 网格 → 物理公式", "旧主方案锚点"],
-        ["TimeXer-HMM 联合", "全局隐状态令牌 × 10 维外生片元 → 40 维 FiLM 门控 L1 解码", "本文锁定方案"],
-    ], [3.3, 9.5, 3.6], 8.6, "TimeXer-HMM 联合", pad=1.8)
+        ["Q2 迁移 / 早期探索", "AutoRidge / RidgeNWP / LGBMNWP；原始功率入 HMM；4 态 / 卡尔曼", "迁移与失败对照"],
+        ["前期 HMM 迭代锚点", "两阶段条件 HMM（4D 天气特征）→ TimeXer-HMM v1（FiLM 门控）", "历史基准版本"],
+        ["Spectral-Bayes HMM", "晴空包络 + 31维频谱 Bayes-HMM + 掩码OU + GH中位数解码", "本文最终定稿"],
+    ], [3.35, 9.55, 3.5], 8.2, "Spectral-Bayes HMM", pad=1.2)
 
     # Page 8: Main results table + Q2 transfer + Figure 3 + pairwise attributions
-    page("第四章（续）　滚动验证、跨模态消融与显著性检验")
-    head("4.3　1–11 月滚动验证与第二题直搬对照")
-    para("采用完全一致的 1–11 月 7 折扩窗滚动主验证（2025-04-20 起每 32 天一折、评测 25 日，共 175 天 / 525 站日）及第 5 折冻结短窗 B1（12 天）与长窗 B2（89 天）。下表同时纳入官方基线、第二题直搬模型与本文跨模态联合及消融变体：", 9.5)
+    page("第四章（续）　滚动验证、消融实验与显著性检验")
+    head("4.3　1–11 月滚动验证与基线/迭代对照")
+    para("采用完全同口径的 1–11 月 7 折扩窗滚动主验证（FOLD_STARTS = [109, 141, 173, 205, 237, 269, 301]，每折评测 25 天，共 175 天 / 525 站日）及第 5 折冻结短窗 B1（12 天）与长窗 B2（89 天），对比官方基线、历史迭代版本、核心消融与第二题直搬模型：", 9.3, after=2.5, line=1.16)
+    base_v = ta_old["B1_Ridge"]["nMAE_pct"]
     rows = [
-        ["官方岭回归基线", "基线", f"{ta_old['B1_Ridge']['nMAE_pct']:.4f}", f"{ta_old['B1_Ridge']['daytime_nMAE_pct']:.4f}", f"{b1_old['B1_Ridge']['nMAE_pct']:.4f}", f"{b2_old['B1_Ridge']['nMAE_pct']:.4f}", "0.0000"],
-        ["仅预报树模型", "监督", f"{ta_old['B3_F_Only']['nMAE_pct']:.4f}", f"{ta_old['B3_F_Only']['daytime_nMAE_pct']:.4f}", f"{b1_old['B3_F_Only']['nMAE_pct']:.4f}", f"{b2_old['B3_F_Only']['nMAE_pct']:.4f}", f"{ta_old['B3_F_Only']['nMAE_pct']-ta_old['B1_Ridge']['nMAE_pct']:+.4f}"],
-        ["历史+预报树", "监督", f"{ta_old['Diag_T_pool']['nMAE_pct']:.4f}", f"{ta_old['Diag_T_pool']['daytime_nMAE_pct']:.4f}", f"{b1_old['Diag_T_pool']['nMAE_pct']:.4f}", f"{b2_old['Diag_T_pool']['nMAE_pct']:.4f}", f"{ta_old['Diag_T_pool']['nMAE_pct']-ta_old['B1_Ridge']['nMAE_pct']:+.4f}"],
-        ["原始功率入 HMM", "失败", f"{t175['Abl_RawPowerHMM']['nMAE_pct']:.4f}", f"{t175['Abl_RawPowerHMM']['daytime_nMAE_pct']:.4f}", f"{b1j['Abl_RawPowerHMM']['nMAE_pct']:.4f}", f"{b2j['Abl_RawPowerHMM']['nMAE_pct']:.4f}", f"{t175['Abl_RawPowerHMM']['nMAE_pct']-ta_old['B1_Ridge']['nMAE_pct']:+.4f}"],
-        ["含温与滞后功率", "失败", f"{t175['Abl_TempHistDrift']['nMAE_pct']:.4f}", f"{t175['Abl_TempHistDrift']['daytime_nMAE_pct']:.4f}", f"{b1j['Abl_TempHistDrift']['nMAE_pct']:.4f}", f"{b2j['Abl_TempHistDrift']['nMAE_pct']:.4f}", f"{t175['Abl_TempHistDrift']['nMAE_pct']-ta_old['B1_Ridge']['nMAE_pct']:+.4f}"],
-        ["两阶段条件 HMM", "旧方案", f"{t175['M1_TwoStage_CondHMM']['nMAE_pct']:.4f}", f"{t175['M1_TwoStage_CondHMM']['daytime_nMAE_pct']:.4f}", f"{b1j['M1_TwoStage_CondHMM']['nMAE_pct']:.4f}", f"{b2j['M1_TwoStage_CondHMM']['nMAE_pct']:.4f}", f"{t175['M1_TwoStage_CondHMM']['nMAE_pct']-ta_old['B1_Ridge']['nMAE_pct']:+.4f}"],
-        ["无门控拼接 L1", "消融", f"{t175['Abl_ConcatNoGate']['nMAE_pct']:.4f}", f"{t175['Abl_ConcatNoGate']['daytime_nMAE_pct']:.4f}", f"{b1j['Abl_ConcatNoGate']['nMAE_pct']:.4f}", f"{b2j['Abl_ConcatNoGate']['nMAE_pct']:.4f}", f"{t175['Abl_ConcatNoGate']['nMAE_pct']-ta_old['B1_Ridge']['nMAE_pct']:+.4f}"],
-        ["TimeXer-HMM 联合", "主方案", f"{t175['Proposed_TimeXerHMM']['nMAE_pct']:.4f}", f"{t175['Proposed_TimeXerHMM']['daytime_nMAE_pct']:.4f}", f"{b1j['Proposed_TimeXerHMM']['nMAE_pct']:.4f}", f"{b2j['Proposed_TimeXerHMM']['nMAE_pct']:.4f}", f"{t175['Proposed_TimeXerHMM']['nMAE_pct']-ta_old['B1_Ridge']['nMAE_pct']:+.4f}"],
+        ["官方岭回归基线", "基线", f"{base_v:.4f}", f"{ta_old['B1_Ridge']['daytime_nMAE_pct']:.4f}", f"{b1_old['B1_Ridge']['nMAE_pct']:.4f}", f"{b2_old['B1_Ridge']['nMAE_pct']:.4f}", "0.0000"],
+        ["仅预报树模型", "监督", f"{ta_old['B3_F_Only']['nMAE_pct']:.4f}", f"{ta_old['B3_F_Only']['daytime_nMAE_pct']:.4f}", f"{b1_old['B3_F_Only']['nMAE_pct']:.4f}", f"{b2_old['B3_F_Only']['nMAE_pct']:.4f}", f"{ta_old['B3_F_Only']['nMAE_pct']-base_v:+.4f}"],
+        ["历史+预报树", "监督", f"{ta_old['Diag_T_pool']['nMAE_pct']:.4f}", f"{ta_old['Diag_T_pool']['daytime_nMAE_pct']:.4f}", f"{b1_old['Diag_T_pool']['nMAE_pct']:.4f}", f"{b2_old['Diag_T_pool']['nMAE_pct']:.4f}", f"{ta_old['Diag_T_pool']['nMAE_pct']-base_v:+.4f}"],
+        ["两阶段条件 HMM", "旧版", f"{t175['M1_TwoStage_CondHMM']['nMAE_pct']:.4f}", f"{t175['M1_TwoStage_CondHMM']['daytime_nMAE_pct']:.4f}", f"{b1s['M1_TwoStage_CondHMM']['nMAE_pct']:.4f}", f"{b2s['M1_TwoStage_CondHMM']['nMAE_pct']:.4f}", f"{t175['M1_TwoStage_CondHMM']['nMAE_pct']-base_v:+.4f}"],
+        ["TimeXer-HMM v1", "旧版", f"{t175['TimeXer_HMM_v1']['nMAE_pct']:.4f}", f"{t175['TimeXer_HMM_v1']['daytime_nMAE_pct']:.4f}", f"{b1s['TimeXer_HMM_v1']['nMAE_pct']:.4f}", f"{b2s['TimeXer_HMM_v1']['nMAE_pct']:.4f}", f"{t175['TimeXer_HMM_v1']['nMAE_pct']-base_v:+.4f}"],
+        ["去频谱/线性消融", "消融", f"{t175['Abl_LinearNoFFT']['nMAE_pct']:.4f}", f"{t175['Abl_LinearNoFFT']['daytime_nMAE_pct']:.4f}", f"{b1s['Abl_LinearNoFFT']['nMAE_pct']:.4f}", f"{b2s['Abl_LinearNoFFT']['nMAE_pct']:.4f}", f"{t175['Abl_LinearNoFFT']['nMAE_pct']-base_v:+.4f}"],
+        ["去温光耦合消融", "消融", f"{t175['Abl_NoCoupling']['nMAE_pct']:.4f}", f"{t175['Abl_NoCoupling']['daytime_nMAE_pct']:.4f}", f"{b1s['Abl_NoCoupling']['nMAE_pct']:.4f}", f"{b2s['Abl_NoCoupling']['nMAE_pct']:.4f}", f"{t175['Abl_NoCoupling']['nMAE_pct']-base_v:+.4f}"],
+        ["共享转移消融", "消融", f"{t175['Abl_SharedTrans']['nMAE_pct']:.4f}", f"{t175['Abl_SharedTrans']['daytime_nMAE_pct']:.4f}", f"{b1s['Abl_SharedTrans']['nMAE_pct']:.4f}", f"{b2s['Abl_SharedTrans']['nMAE_pct']:.4f}", f"{t175['Abl_SharedTrans']['nMAE_pct']-base_v:+.4f}"],
+        ["Spectral-Bayes HMM", "主方案", f"{t175['Proposed_SpectralBayes']['nMAE_pct']:.4f}", f"{t175['Proposed_SpectralBayes']['daytime_nMAE_pct']:.4f}", f"{b1s['Proposed_SpectralBayes']['nMAE_pct']:.4f}", f"{b2s['Proposed_SpectralBayes']['nMAE_pct']:.4f}", f"{t175['Proposed_SpectralBayes']['nMAE_pct']-base_v:+.4f}"],
     ]
     if tr is not None:
         t7 = tr["table_a_7fold_175d"]
         for key, label in [("AutoRidge_pure", "Q2直搬 AutoRidge"), ("RidgeNWP_Q2", "Q2直搬 RidgeNWP"), ("LGBMNWP_Q2", "Q2直搬 LGBMNWP")]:
             val = t7[key]["nMAE_pct"]
-            rows.append([label, "迁移", f"{val:.4f}", "—", "—", "—", f"{val - ta_old['B1_Ridge']['nMAE_pct']:+.4f}"])
-    table(["模型名称", "角色", "7折主验证%", "白天%", "短窗12d%", "长窗89d%", "较岭回归pp"],
-          rows, [3.35, 1.35, 2.2, 1.9, 2.0, 2.0, 2.3], 8.0, "TimeXer-HMM 联合", pad=1.0)
-    para("结果分析：TimeXer-HMM 在主验证、白天子集、B1 短窗与 B2 长窗全部排名第一（主验 2.7443%，较官方岭回归净降 0.5045 pp / −15.5%）。第二题天气融合模型 RidgeNWP / LGBMNWP 直搬后仅达 3.3399% / 3.3815%（缺晴空去季节化与隐状态偏差滤波）。", 9.0, after=3, line=1.18)
-    fig(3, "左：1–11 月滚动主验证阶梯（含夜间）；右：7 日块自助法 95% 置信区间森林图。", 14.0)
+            rows.append([label, "迁移", f"{val:.4f}", "—", "—", "—", f"{val - base_v:+.4f}"])
+    table(["模型名称", "角色", "7折主验%", "白天%", "短窗12d%", "长窗89d%", "较岭回归pp"],
+          rows, [3.4, 1.2, 2.1, 1.85, 2.0, 2.0, 2.35], 7.8, "Spectral-Bayes HMM", pad=0.9)
+    para("结果分析：Spectral-Bayes HMM 主验证降至 2.3973%（白天 4.5570%、短窗 2.4246%、长窗 1.9735%），较官方岭回归净降 0.8515 pp（−26.2%），较 TimeXer-HMM v1 与两阶段 HMM 均 7/7 折全胜；第二题直搬 RidgeNWP / LGBMNWP（3.34%/3.38%）因缺晴空去周期与隐状态过滤而明显落后。", 8.9, after=2.5, line=1.15)
+    fig(3, "左：1–11 月滚动主验证阶梯（含夜间）；右：7 日块自助法 95% 置信区间森林图。", 13.8)
     head("4.4　核心配对检验（7 日块自助法，2,000 次重采样）")
     pair_labels = [
-        ("Proposed_TimeXerHMM - M1_TwoStage_CondHMM", "联合 TimeXer-HMM − 两阶段 HMM", "显著优于两阶段（H1 获支持）"),
-        ("Proposed_TimeXerHMM - Abl_ConcatNoGate", "状态门控 − 无门控拼接", "门控显著有效（H2 获支持）"),
-        ("Abl_ConcatNoGate - M1_TwoStage_CondHMM", "无门控拼接 − 两阶段 HMM", "跨 0，单纯拼特征无显著增益"),
-        ("Proposed_TimeXerHMM - Abl_RawPowerHMM", "气象令牌 − 原始功率入 HMM", "7/7 折全胜，原始功率混入噪声"),
-        ("Proposed_TimeXerHMM - Abl_TempHistDrift", "季节不变 − 含温与滞后功率", "避免大站 C 站与副表过拟合"),
+        ("Proposed_SpectralBayes - M1_TwoStage_CondHMM", "SB-HMM − 两阶段 HMM", "7/7 全胜，H1 强支持"),
+        ("Proposed_SpectralBayes - TimeXer_HMM_v1", "SB-HMM − TimeXer-HMM v1", "7/7 全胜，全面超越 v1"),
+        ("Proposed_SpectralBayes - Abl_LinearNoFFT", "SB-HMM − 去频谱/线性", "显著有效，H2 主增益来源"),
+        ("Proposed_SpectralBayes - Abl_NoPwrGH", "SB-HMM − 去乘性 GH 积分", "175d 跨 0，稳健微优"),
+        ("Proposed_SpectralBayes - Abl_SharedTrans", "SB-HMM − 共享转移矩阵", "175d 跨 0，B2 长窗占优"),
     ]
     prows = []
     for k, lbl, verdict in pair_labels:
         r = pw[k]
         prows.append([lbl, f"{r['mean_diff_pp']:+.4f}", f"[{r['ci95_lo_pp']:+.4f}, {r['ci95_hi_pp']:+.4f}]", f"{r['fold_wins_of_7']}/7", verdict])
     table(["配对（前者 − 后者）", "主验证pp", "95% 置信区间", "胜折", "统计判断"], prows,
-          [4.8, 1.8, 3.4, 1.2, 5.2], 8.0, "联合 TimeXer-HMM − 两阶段 HMM", pad=1.0)
-    note("注：配对检验与官方基线对比均基于相同 1–11 月 175 天样本，不依赖 12 月本地检查结果。")
+          [4.7, 1.75, 3.65, 1.15, 5.15], 7.9, "SB-HMM − 去频谱/线性", pad=0.9)
+    note("注：如实报告次要消融 Abl_NoCoupling（+0.0042 pp，CI [−0.0261, +0.0375]）在 175d 整体跨 0，但其在 B1 短窗恶化至 2.4933%（+0.0687 pp）；Abl_SharedTrans 在 B2 长窗恶化至 1.9828%。")
 
-    # Page 9: Figure 4 + mechanism, failure cases & Dec check
-    page("第四章（续）　机制拆解、失败案例与适用范围")
-    fig(4, "全年 365 天共享转移矩阵、7 折逐折误差对比、分天气状态增益及原版 run.py 12 月本地自测。", 15.6)
-    head("4.5　状态增益机理与两类典型失败案例")
-    para(f"① 门控机理精准印证：按因果 argmax 隐状态拆分，TimeXer-HMM 增益几乎全部集中在波动最剧烈的多云态（n={sb['cloudy']['n_site_days']} 站日，由 {sb['cloudy']['two_stage_nMAE_pct']:.4f}% 降至 {sb['cloudy']['proposed_nMAE_pct']:.4f}%，净降 {abs(sb['cloudy']['diff_pp']):.4f} pp），阴天与晴朗仅微降 {abs(sb['overcast']['diff_pp']):.4f} / {abs(sb['sunny']['diff_pp']):.4f} pp；同时正午 12–14 点系统性低估从 −1.4760% 收窄至 −1.0988%（改善 25.6%）。② 失败案例一（原始功率直接入 HMM）：混合了温度降额与非线性转换噪声，导致 175 天主验证恶化至 2.7844%（7/7 折全输给本文方案 +0.0401 pp）。③ 失败案例二（含温度与滞后功率漂移）：虽略降正午偏置，却在 25 MW 大站 C 站过拟合（2.6309% vs 2.5566%），短/长窗副表同步退化至 2.9031% / 2.4066%。此外，4 态 HMM（2.7859%）与连续卡尔曼滤波（2.9983%）均明显落后。", 9.6)
+    # Page 9: Figure 4 + mechanism, failure/degraded controls & Dec check
+    page("第四章（续）　机制拆解、消融分析与 12 月自测")
+    fig(4, "全年 365 天池化转移矩阵 T_pool、7 折逐折误差对比、分天气状态增益及原版 run.py 12 月自测。", 15.5)
+    head("4.5　状态增益机理、失败对照与适用范围")
+    ov, cl, sn = st_bk["overcast"], st_bk["cloudy"], st_bk["sunny"]
+    noon_old = t175["M1_TwoStage_CondHMM"]["noon_12_14_bias_pct"]
+    noon_sb = t175["Proposed_SpectralBayes"]["noon_12_14_bias_pct"]
+    narrow_pct = (abs(noon_old) - abs(noon_sb)) / abs(noon_old) * 100.0
+    para(f"① 隐状态判别与全态增益：525 站日样本外隐状态准确率达 {st_acc['Proposed_SpectralBayes']*100:.1f}%（去频谱/线性后降至 {st_acc['Abl_LinearNoFFT']*100:.1f}%）。按三类天气拆分，Spectral-Bayes 较两阶段 HMM 在阴天（n={ov['n_site_days']}）、多云（n={cl['n_site_days']}）与晴朗（n={sn['n_site_days']}）全部大幅下降（分别为 {ov['diff_vs_two_stage_pp']:+.4f} / {cl['diff_vs_two_stage_pp']:+.4f} / {sn['diff_vs_two_stage_pp']:+.4f} pp），正午 12–14 时系统性低估由 {noon_old:.4f}% 收窄至 {noon_sb:.4f}%（改善 {narrow_pct:.1f}%）。② 关键消融与失败对照：去除 FFT 频谱与非线性 Bayes 因子后，175 天误差反弹 +0.1086 pp 至 2.5058%（6/7 折落后，CI 严格大于 0）；前期失败尝试中，原始功率直接入 HMM 发射恶化至 2.7844%、4 态 HMM 退化至 2.7859%、连续卡尔曼滤波仅达 2.9983%，均验证了“物理底座 + 气象频谱 Bayes 因子 3 态 HMM”设计的合理性。", 9.4, after=3.0, line=1.18)
     t_trade = [
-        ["阴天（201 站日）", f"{sb['overcast']['two_stage_nMAE_pct']:.4f}%", f"{sb['overcast']['proposed_nMAE_pct']:.4f}%", f"{sb['overcast']['diff_pp']:+.4f}", "稳态保持平稳微降"],
-        ["多云（171 站日）", f"{sb['cloudy']['two_stage_nMAE_pct']:.4f}%", f"{sb['cloudy']['proposed_nMAE_pct']:.4f}%", f"{sb['cloudy']['diff_pp']:+.4f}", "门控核心增益所在"],
-        ["晴朗（153 站日）", f"{sb['sunny']['two_stage_nMAE_pct']:.4f}%", f"{sb['sunny']['proposed_nMAE_pct']:.4f}%", f"{sb['sunny']['diff_pp']:+.4f}", "避免过度平滑清晰曲线"],
-        ["12–14 时正午偏置", "−1.4760%", "−1.0988%", "+0.3772", "低估幅度收窄 25.6%"],
+        [f"阴天（{ov['n_site_days']} 站日）", f"{ov['two_stage_nMAE_pct']:.4f}%", f"{ov['spectral_bayes_nMAE_pct']:.4f}%", f"{ov['diff_vs_two_stage_pp']:+.4f}", "频谱特征区分低辐照噪声"],
+        [f"多云（{cl['n_site_days']} 站日）", f"{cl['two_stage_nMAE_pct']:.4f}%", f"{cl['spectral_bayes_nMAE_pct']:.4f}%", f"{cl['diff_vs_two_stage_pp']:+.4f}", "OU 核与状态判别协同降噪"],
+        [f"晴朗（{sn['n_site_days']} 站日）", f"{sn['two_stage_nMAE_pct']:.4f}%", f"{sn['spectral_bayes_nMAE_pct']:.4f}%", f"{sn['diff_vs_two_stage_pp']:+.4f}", "非对称晴空包络修复峰值低估"],
+        ["12–14 时正午偏置", f"{noon_old:.4f}%", f"{noon_sb:.4f}%", f"{noon_sb - noon_old:+.4f}", f"低估幅度收窄 {narrow_pct:.1f}%"],
     ]
-    table(["切片维度", "两阶段 HMM", "TimeXer-HMM", "差值 pp", "机理分析"], t_trade, [3.2, 2.7, 2.8, 2.1, 5.6], 8.4, "多云（171 站日）", pad=1.7)
+    table(["切片维度", "两阶段 HMM", "Spectral-Bayes", "差值 pp", "机理分析"], t_trade, [3.2, 2.55, 2.75, 2.05, 5.85], 8.2, "晴朗（165 站日）", pad=1.5)
     head("4.6　原版 run.py 本地 12 月自测（12 例，非正式盲测）")
-    para(f"按学生包 README.md 实现 Wanxiang_PV_Student/solution.py（全部盲测样本共用同一套 TimeXer-HMM 算法，未改 run.py）。运行原版 run.py 输出：SeasonalNaive validation nMAE = {s2['dec_overall_naive_pct']:.4f}%，solution validation nMAE = {s2['dec_overall_solution_pct']:.4f}%（降 19.3%）；分站 A 站 {dec['A']['solution_nMAE_pct']:.4f}%（基准 {dec['A']['naive_nMAE_pct']:.4f}%，优旧两阶段 1.4250%）、B 站 {dec['B']['solution_nMAE_pct']:.4f}%（{dec['B']['naive_nMAE_pct']:.4f}%）、C 站 {dec['C']['solution_nMAE_pct']:.4f}%（{dec['C']['naive_nMAE_pct']:.4f}%）。主要误差集中在 12-07 B/C 站正偏（+4.79% / +5.40%）。", 9.6)
+    nv_all = s2["dec_overall_naive_pct"]
+    sv_all = s2["dec_overall_solution_pct"]
+    drop_dec = (nv_all - sv_all) / nv_all * 100.0
+    para(f"按学生包 README.md 实现 Wanxiang_PV_Student/solution.py（全部盲测样本共用同一套 Spectral-Bayes HMM 算法，未改 run.py）。单线程验证输出：SeasonalNaive validation nMAE = {nv_all:.4f}%，solution validation nMAE = {sv_all:.4f}%（较朴素基线降 {drop_dec:.1f}%；默认多线程 python run.py 为 1.3842%，差异 0.0072 pp 源于 BLAS 浮点归约顺序）；分站 A 站 {dec['A']['solution_nMAE_pct']:.4f}%（基准 {dec['A']['naive_nMAE_pct']:.4f}%）、B 站 {dec['B']['solution_nMAE_pct']:.4f}%（{dec['B']['naive_nMAE_pct']:.4f}%）、C 站 {dec['C']['solution_nMAE_pct']:.4f}%（{dec['C']['naive_nMAE_pct']:.4f}%）。单日最大正偏出现在 C02（12-15，+3.2932%）。", 9.3, after=2.0, line=1.18)
 
-    # Page 10: Consistency, runtime & per-case checks
-    page("第四章（续）　一致性验证、运行效率与接口合规")
-    head("4.7　防泄漏检验与模型数值健康检查")
-    ha = s2["full_365_hmm_audit"]
+    # Page 10: Consistency, random seeds, runtime & per-case checks
+    page("第四章（续）　工程校验、随机种子与 12 例明细")
+    head("4.7　防泄漏检验、随机种子与数值健康检查")
     aud_rows = [
-        ["数据时间边界", "建模与主验证仅使用 1–11 月数据（截止 2025-11-29 23:45），不读取 12 月任何行"],
-        ["HMM 数值健康", f"全年三态占比 {[round(v,3) for v in ha['overall_share']]}，停留率 {[round(v,3) for v in ha['trans_diag']]}，最小特征值 {ha['raw_min_eig']:.5f}，条件数 {ha['raw_max_cond']:.1f}"],
-        ["光照单调性", f"全年 3 站细网格单调性违背数：{s2['mono_violations_21grid']}（零违背）"],
-        ["夜间置零与越界", f"夜间违背数 {s2['night_violations']}，容量越界违背数 {s2['bound_violations']}"],
+        ["数据时间边界", "建模与主验证严格使用 1–11 月数据（截止 2025-11-29 23:45），不读取 12 月任何行"],
+        ["固定随机种子", f"GaussianMixture random_state={seeds['gmm_random_state']}；MLPClassifier 集成种子 MLP_SEEDS={tuple(seeds['mlp_seeds'])}（完全可复现）"],
+        ["HMM 数值健康", f"全年三态占比 {[round(v,3) for v in ha['state_proportions']]}，池化停留率 {[round(v,3) for v in ha['t_pool_diag']]}，最小特征值 {s2['full_365_t_pool_min_eig_abs']:.4f}，条件数 {s2['full_365_t_pool_cond']:.1f}，mult_sd={ha['mult_sd']:.4f}"],
+        ["光照单调性", f"全年 3 站 21 点 GHI 网格（0–1000 W/m²，25℃）单调性违背数：{s2['mono_violations_21grid']}（零违背）"],
+        ["夜间置零与越界", f"36 例模拟盲测负值违背 {s2['neg_violations']}，超装机违背 {s2['bound_violations']}，夜间非零违背 {s2['night_violations']}"],
         ["防未来泄漏测试", f"向 history 末尾注入假未来实测行后重跑，最大预测差严格 {s2['future_leak_max_diff_mw']:.1f} MW"],
-        ["乱序输入还原", f"随机打乱 forecast 96 行顺序后预测再对齐，最大差严格 {s2['forecast_shuffle_max_diff_mw']:.1f} MW"],
-        ["打包代码等价性", f"F5 B2（267 例）对比实验脚本逐点最大绝对差 {s2['parity_b2_max_abs_diff_mw']:.3e} MW"],
+        ["乱序输入还原", f"随机打乱 forecast 96 行顺序后预测再按原始行序对齐，最大差严格 {s2['forecast_shuffle_max_diff_mw']:.1f} MW"],
     ]
-    table(["检查项目", "实测结果"], aud_rows, [3.8, 12.6], 8.7, pad=1.6)
+    table(["检查项目", "实测结果"], aud_rows, [3.6, 12.8], 8.4, pad=1.5)
 
     head("4.8　全年 365 天接口运行效率与环境要求")
     eng_rows = [
-        ["算法模块", "Wanxiang_PV_Student/solution.py（TimeXer_HMM_Joint_CrossModal，零 α 网格）"],
-        ["受保护原件", "run.py 与 train.csv 保持原版未改动"],
-        ["单线程总耗时", f"全年拟合 {rt['full_365_fit_s']:.2f} s + 36 次预测 {rt['full_36_pred_s']:.2f} s = {rt['full_total_s']:.2f} s（< 30 s，较旧版提速 2.7 倍）"],
-        ["接口与无状态", "严格读取 5 列 forecast 与 8 列 history；零磁盘写入；不修改输入 DataFrame"],
-        ["依赖库清单", "纯 CPU 标准科学栈：numpy、pandas、scipy、scikit-learn（无需 GPU 或联网）"],
+        ["算法模块", "Wanxiang_PV_Student/solution.py（SpectralBayes_HMM_OUWiener，单文件独立实现）"],
+        ["受保护原件", "run.py 与 train.csv 保持原版未改动；仓库不含 train.csv 及外部小组代码"],
+        ["单线程总耗时", f"全年拟合 {rt['full_365_fit_s']:.2f} s + 36 次预测 {rt['full_36_pred_s']:.2f} s = {rt['full_total_s']:.2f} s；pickle 模型体积 {rt['pickle_bytes']:,} 字节"],
+        ["接口与离线合规", "严格读取 5 列 forecast 与 8 列 history；无 read_csv、无联网、零磁盘写入、不修改输入"],
+        ["依赖库清单", "Python 3.12.4（纯 CPU）：numpy 1.26.4、pandas 2.2.2、scipy 1.13.1、scikit-learn 1.4.2"],
     ]
-    table(["验收维度", "实测指标"], eng_rows, [3.8, 12.6], 8.7, pad=1.6)
+    table(["验收维度", "实测指标"], eng_rows, [3.6, 12.8], 8.4, pad=1.5)
 
     head("4.9　12 月本地自测逐例明细（12 例）")
     all_cases = [c for st in ("A", "B", "C") for c in dec[st]["cases"]]
     crows = [[c["case_id"], c["date"][5:], f"{c['naive_nMAE_pct']:.4f}", f"{c['solution_nMAE_pct']:.4f}", f"{c['solution_bias_pct']:+.4f}"] for c in all_cases]
     compact = [[*crows[i], *crows[i + 6]] for i in range(6)]
-    table(["例", "日期", "Naive", "TX-HMM%", "偏差%", "例", "日期", "Naive", "TX-HMM%", "偏差%"],
-          compact, [1.1, 1.3, 1.5, 1.6, 1.7, 1.1, 1.3, 1.5, 1.6, 1.7], 8.1, pad=1.3)
-    para("说明：取消启发式 α 网格改用解析梯度 L-BFGS-B 后，全年训练与 36 次推理仅需 4.09 秒（单线程）。12 月仅包含 4 个预测日、12 个已知样本，不作为选型依据或最终冬季盲测成绩；正式盲测将由课程评测脚本在未见冬季样本上执行。", 9.3, after=2, line=1.18)
+    table(["例", "日期", "Naive", "SB-HMM%", "偏差%", "例", "日期", "Naive", "SB-HMM%", "偏差%"],
+          compact, [1.1, 1.3, 1.5, 1.65, 1.65, 1.1, 1.3, 1.5, 1.65, 1.65], 8.0, pad=1.3)
+    para("说明：12 月开发切分仅含 4 个预测日、12 个已知样本，不作为选型依据或正式盲测成绩；教师端离线盲测将在未见的后续时间段上运行同一套 fit/predict 接口并按三站等权 nMAE 评分。", 9.2, after=2, line=1.18)
 
 
 def summary_final():
     page("第五章　总结与参考文献")
     head("5.1　主要研究结论")
-    para("1. 第一题（Agentic Workflow 基线复现）：在 PVOD station00.csv 上复现了 train_validation_test() 的三阶段滚动流程（训练集内 91 窗调参、验证集 32 窗按 MAE 选型、测试集 32 窗冻结评估）。AutoRidge 在验证与测试集均排第一，测试 MAE 0.350358，较 SeasonalNaive 降低 6.0%，RMSE 降至 0.697265。", 10.1)
-    para("2. 第二题（五方法 × 2×3 交叉场景）：在同一工作流内将天气变化（平稳/剧烈）与输入窗口（3天/6天/14天）交叉为 6 个场景对比 5 种方法（均预测次日 96 步）。RidgeNWP 六格全胜，6 天中窗即吃掉主要增益，剧烈天 14d 较纯历史降 22.8%；Theta 呈短窗崩溃、14d 逆袭，LGBMHist 呈 U 型（6d 最优、14d 退化）。双典型日表明已知预报可大幅降低剧烈天误差，但预报失准时仍需结合历史隐状态纠偏。", 10.0)
-    para("3. 第三题（TimeXer-HMM 跨模态联合预测）：借鉴 TimeXer（NeurIPS 2024）[7] 与 FiLM（AAAI 2018）[8]，将全局内生隐状态令牌与 10 维季节不变外生片元经 40 维分层门控端到端 L1 解码。1–11 月 7 折主验证（175 天）达 2.7443%，较官方岭回归基线（3.2488%）降 0.5045 pp（−15.5%），较两阶段条件 HMM（2.7651%）降 0.0208 pp（95% CI [−0.0387, −0.0041]，6/7 折胜），较第二题直搬 RidgeNWP / LGBMNWP（3.34%/3.38%）优势显著；去门控拼接跨 0 不显著，原始功率入 HMM 7/7 折落后，H1 与 H2 均获支持。单线程全年运行仅 4.09 s，12 月本地自测为 1.9959%（降 19.3%）。", 10.0)
+    para("1. 第一题（Agentic Workflow 基线复现）：在 PVOD station00.csv 上复现了 train_validation_test() 的三阶段滚动流程（训练集内 91 窗调参、验证集 32 窗按 MAE 选型、测试集 32 窗冻结评估）。AutoRidge 在验证与测试集均排第一，测试 MAE 0.350358，较 SeasonalNaive 降低 6.0%，RMSE 降至 0.697265。", 9.8, after=3.5, line=1.20)
+    para("2. 第二题（五方法 × 2×3 交叉场景）：在同一工作流内将天气变化（平稳/剧烈）与输入窗口（3天/6天/14天）交叉为 6 个场景对比 5 种方法（均预测次日 96 步）。RidgeNWP 六格全胜，6 天中窗即吃掉主要增益，剧烈天 14d 较纯历史降 22.8%；Theta 呈短窗崩溃、14d 逆袭，LGBMHist 呈 U 型（6d 最优、14d 退化）。双典型日表明已知预报可大幅降低剧烈天误差，但预报失准时仍需结合历史隐状态纠偏。", 9.8, after=3.5, line=1.20)
+    para("3. 第三题（Spectral-Bayes HMM + Masked-OU Wiener）：融合非对称分位数晴空包络、31 维频谱/温光耦合 Bayes 因子 3 态 HMM（固定种子 42 及 11/29/47）、昼间掩码 OU 核平滑与 5 点 Gauss-Hermite 功率空间混合中位数解码。1–11 月 7 折主验证（175 天）降至 2.3973%，较官方岭回归（3.2488%）降 0.8515 pp（−26.2%），7/7 折全胜两阶段条件 HMM（2.7651%，−0.3678 pp）与 TimeXer-HMM v1（2.7442%，−0.3470 pp，95% CI [−0.4682, −0.2214]）；核心消融去频谱/线性后恶化至 2.5058%（6/7 折落后），H1 与 H2 均获支持。12 月本地自测降至 1.3842%（−44.0%），防泄漏与乱序还原严格 0.0 MW。", 9.8, after=3.5, line=1.20)
     head("5.2　局限性与后续改进方向")
-    para("① 增益集中性：联合预测增益高度集中于多云态（−0.0439 pp）与正午偏置收敛（−1.48% → −1.10%），F3 单折微高 0.0178 pp。② 样本与强先验约束：单站一年仅 365 天日级样本，深层 Transformer 或含温滞后特征易过拟合 C 站；当 12-07 预报整体大幅偏高时仍会出现单日正偏。③ 后续方向：在多场站多年数据上探索端到端注意力缩放收益，结合集合预报不确定性校准与逆变器限发/温升物理精修。", 10.0)
-    note("复现入口：q1_q2_pvod/run_q2_v3_2x3.py（Q2）；q3_hmm/exp_q3_joint_timexer.py、verify_joint_solution.py、eval_q2_transfer.py（Q3）；Wanxiang_PV_Student/run.py（接口自测）。完整命令见仓库 README.md。")
+    para("① 次要消融边界：去除温光耦合（−0.0042 pp）、共享转移（−0.0029 pp）与去乘性 GH 积分（+0.0002 pp）三项辅消融在 175 天整体置信区间跨 0，仅在短/长窗副表体现稳健倾向。② 预报系统性误差风险：12-15 C02 单日正偏 +3.29%，且 12 月 12 例开发样本不能代表完整冬季分布。③ 后续方向：引入多站多年数据验证特征缩放与跨站转移共享，结合集合 NWP 概率区间与逆变器限发物理约束做精细校准。", 9.7, after=3.0, line=1.18)
+    para("复现入口：q1_q2_pvod/run_q2_v3_2x3.py（Q2）；q3_hmm/eval_q3_spectral_bayes.py、verify_spectral_bayes_solution.py、eval_q2_transfer.py（Q3）；report/make_fig3_fig4_spectral_bayes.py、build_report.py（图表报告）；Wanxiang_PV_Student/run.py（接口自测）。完整命令与种子见 README.md。", 9.2, muted, after=4, line=1.16, align=Align.LEFT)
     head("参考文献")
     refs = [
         "Antonanzas J, Osorio N, Escobar R, Urraca R, Martinez-de-Pison F J, Antonanzas-Torres F. Review of photovoltaic power forecasting. Solar Energy, 2016, 136: 78–111. DOI: 10.1016/j.solener.2016.06.069.",
@@ -431,9 +443,11 @@ def summary_final():
         "Rabiner L R. A tutorial on hidden Markov models and selected applications in speech recognition. Proceedings of the IEEE, 1989, 77(2): 257–286. DOI: 10.1109/5.18626.",
         "Wang Y, Wu H, Dong J, Qin G, Zhang H, Liu Y, Qiu Y, Wang J, Long M. TimeXer: Empowering Transformers for Time Series Forecasting with Exogenous Variables. Advances in Neural Information Processing Systems (NeurIPS), 2024.",
         "Perez E, Strub F, de Vries H, Dumoulin V, Courville A. FiLM: Visual Reasoning with a General Conditioning Layer. Proceedings of the AAAI Conference on Artificial Intelligence, 2018.",
+        "Uhlenbeck G E, Ornstein L S. On the Theory of the Brownian Motion. Physical Review, 1930, 36(5): 823–841. DOI: 10.1103/PhysRev.36.823.",
+        "Golub G H, Welsch J H. Calculation of Gauss Quadrature Rules. Mathematics of Computation, 1969, 23(106): 221–230. DOI: 10.1090/S0025-5718-69-99647-1.",
     ]
     for i, r in enumerate(refs, 1):
-        para(f"[{i}]  {r}", 9.2, align=Align.LEFT, line=1.13, after=3.0)
+        para(f"[{i}]  {r}", 8.8, align=Align.LEFT, line=1.10, after=2.2)
 
 
 def render():
@@ -452,6 +466,10 @@ def render():
         opened.ExportAsFixedFormat(str(tmp / "report.pdf"), 17)
     finally:
         opened.Close(False)
+        try:
+            app.Quit()
+        except Exception:
+            pass
     shutil.copyfile(tmp / "report.pdf", pdf)
     with pymupdf.open(pdf) as pages:
         print("Pages:", len(pages))

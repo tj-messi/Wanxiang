@@ -1,0 +1,305 @@
+{
+  "model_name": "SpectralBayes_HMM_OUWiener",
+  "seeds": {
+    "gmm_random_state": 42,
+    "mlp_seeds": [
+      11,
+      29,
+      47
+    ]
+  },
+  "full_365_T_pool": [
+    [
+      0.7613168724279835,
+      0.1934156378600823,
+      0.04526748971193416
+    ],
+    [
+      0.1877496671105193,
+      0.6484687083888149,
+      0.16378162450066577
+    ],
+    [
+      0.04908835904628331,
+      0.17251051893408134,
+      0.7784011220196353
+    ]
+  ],
+  "full_365_T_site": {
+    "A": [
+      [
+        0.6254215786379529,
+        0.31650112936662644,
+        0.05807729199542065
+      ],
+      [
+        0.15182836525996143,
+        0.6646056083637658,
+        0.18356602637627276
+      ],
+      [
+        0.010846457721319579,
+        0.1712325739339407,
+        0.8179209683447397
+      ]
+    ],
+    "B": [
+      [
+        0.7532899998545857,
+        0.21234858729950995,
+        0.0343614128459044
+      ],
+      [
+        0.1794152646969047,
+        0.6557325559276447,
+        0.16485217937545066
+      ],
+      [
+        0.07853439674000265,
+        0.21771228011415575,
+        0.7037533231458417
+      ]
+    ],
+    "C": [
+      [
+        0.8097576838115742,
+        0.13649768448436328,
+        0.05374463170406252
+      ],
+      [
+        0.25872634166053887,
+        0.6038582056428907,
+        0.1374154526965704
+      ],
+      [
+        0.09117702186516376,
+        0.13714363273246682,
+        0.7716793454023695
+      ]
+    ]
+  },
+  "full_365_pi_emp": [
+    0.3324200913242009,
+    0.3424657534246575,
+    0.32511415525114157
+  ],
+  "full_365_mult_sd": 0.028002505268719443,
+  "full_365_t_pool_min_eig_abs": 0.4642679008021835,
+  "full_365_t_pool_cond": 2.154253973626571,
+  "mono_violations_21grid": 0,
+  "neg_violations": 0,
+  "bound_violations": 0,
+  "night_violations": 0,
+  "future_leak_max_diff_mw": 0.0,
+  "forecast_shuffle_max_diff_mw": 0.0,
+  "runtime_single_thread": {
+    "full_365_fit_s": 4.047,
+    "full_36_pred_s": 0.418,
+    "full_total_s": 4.465,
+    "pickle_bytes": 163504
+  },
+  "dec_overall_naive_pct": 2.4726878428819443,
+  "dec_overall_solution_pct": 1.377026211385535,
+  "dec_by_site": {
+    "A": {
+      "naive_nMAE_pct": 1.9538330078125,
+      "solution_nMAE_pct": 1.3765913507407532,
+      "cases": [
+        {
+          "case_id": "A01",
+          "date": "2025-12-07",
+          "naive_nMAE_pct": 4.847015625,
+          "solution_nMAE_pct": 2.3454035104103386,
+          "solution_bias_pct": -1.9375640434461334
+        },
+        {
+          "case_id": "A02",
+          "date": "2025-12-15",
+          "naive_nMAE_pct": 0.32767578124999996,
+          "solution_nMAE_pct": 0.2784482431523502,
+          "solution_bias_pct": 0.24436689977968737
+        },
+        {
+          "case_id": "A03",
+          "date": "2025-12-23",
+          "naive_nMAE_pct": 0.45204687499999985,
+          "solution_nMAE_pct": 0.8107235291550557,
+          "solution_bias_pct": 0.8107235291550557
+        },
+        {
+          "case_id": "A04",
+          "date": "2025-12-31",
+          "naive_nMAE_pct": 2.18859375,
+          "solution_nMAE_pct": 2.071790120245268,
+          "solution_bias_pct": 1.854544789598634
+        }
+      ]
+    },
+    "B": {
+      "naive_nMAE_pct": 2.0780109374999998,
+      "solution_nMAE_pct": 1.026532456732624,
+      "cases": [
+        {
+          "case_id": "B01",
+          "date": "2025-12-07",
+          "naive_nMAE_pct": 1.823575,
+          "solution_nMAE_pct": 0.8743910753296481,
+          "solution_bias_pct": 0.3114592575130363
+        },
+        {
+          "case_id": "B02",
+          "date": "2025-12-15",
+          "naive_nMAE_pct": 1.325240972222222,
+          "solution_nMAE_pct": 1.2413410429290597,
+          "solution_bias_pct": -1.0314103878447578
+        },
+        {
+          "case_id": "B03",
+          "date": "2025-12-23",
+          "naive_nMAE_pct": 4.620236111111111,
+          "solution_nMAE_pct": 1.697391955810123,
+          "solution_bias_pct": 1.6834013763595785
+        },
+        {
+          "case_id": "B04",
+          "date": "2025-12-31",
+          "naive_nMAE_pct": 0.5429916666666663,
+          "solution_nMAE_pct": 0.29300575286166514,
+          "solution_bias_pct": 0.05526754877145098
+        }
+      ]
+    },
+    "C": {
+      "naive_nMAE_pct": 3.386219583333333,
+      "solution_nMAE_pct": 1.727954826683228,
+      "cases": [
+        {
+          "case_id": "C01",
+          "date": "2025-12-07",
+          "naive_nMAE_pct": 1.9037916666666665,
+          "solution_nMAE_pct": 1.2478310766619691,
+          "solution_bias_pct": 1.0388703880726051
+        },
+        {
+          "case_id": "C02",
+          "date": "2025-12-15",
+          "naive_nMAE_pct": 1.8509054166666663,
+          "solution_nMAE_pct": 3.293163689627672,
+          "solution_bias_pct": 3.293163689627672
+        },
+        {
+          "case_id": "C03",
+          "date": "2025-12-23",
+          "naive_nMAE_pct": 7.883841666666666,
+          "solution_nMAE_pct": 1.2964860466839125,
+          "solution_bias_pct": -1.2931198387989153
+        },
+        {
+          "case_id": "C04",
+          "date": "2025-12-31",
+          "naive_nMAE_pct": 1.9063395833333334,
+          "solution_nMAE_pct": 1.0743384937593587,
+          "solution_bias_pct": 1.051832703421985
+        }
+      ]
+    }
+  },
+  "dec_cases": [
+    {
+      "case_id": "A01",
+      "site": "A",
+      "date": "2025-12-07",
+      "naive_nMAE_pct": 4.847015625,
+      "solution_nMAE_pct": 2.3454035104103386,
+      "solution_bias_pct": -1.9375640434461334
+    },
+    {
+      "case_id": "A02",
+      "site": "A",
+      "date": "2025-12-15",
+      "naive_nMAE_pct": 0.32767578124999996,
+      "solution_nMAE_pct": 0.2784482431523502,
+      "solution_bias_pct": 0.24436689977968737
+    },
+    {
+      "case_id": "A03",
+      "site": "A",
+      "date": "2025-12-23",
+      "naive_nMAE_pct": 0.45204687499999985,
+      "solution_nMAE_pct": 0.8107235291550557,
+      "solution_bias_pct": 0.8107235291550557
+    },
+    {
+      "case_id": "A04",
+      "site": "A",
+      "date": "2025-12-31",
+      "naive_nMAE_pct": 2.18859375,
+      "solution_nMAE_pct": 2.071790120245268,
+      "solution_bias_pct": 1.854544789598634
+    },
+    {
+      "case_id": "B01",
+      "site": "B",
+      "date": "2025-12-07",
+      "naive_nMAE_pct": 1.823575,
+      "solution_nMAE_pct": 0.8743910753296481,
+      "solution_bias_pct": 0.3114592575130363
+    },
+    {
+      "case_id": "B02",
+      "site": "B",
+      "date": "2025-12-15",
+      "naive_nMAE_pct": 1.325240972222222,
+      "solution_nMAE_pct": 1.2413410429290597,
+      "solution_bias_pct": -1.0314103878447578
+    },
+    {
+      "case_id": "B03",
+      "site": "B",
+      "date": "2025-12-23",
+      "naive_nMAE_pct": 4.620236111111111,
+      "solution_nMAE_pct": 1.697391955810123,
+      "solution_bias_pct": 1.6834013763595785
+    },
+    {
+      "case_id": "B04",
+      "site": "B",
+      "date": "2025-12-31",
+      "naive_nMAE_pct": 0.5429916666666663,
+      "solution_nMAE_pct": 0.29300575286166514,
+      "solution_bias_pct": 0.05526754877145098
+    },
+    {
+      "case_id": "C01",
+      "site": "C",
+      "date": "2025-12-07",
+      "naive_nMAE_pct": 1.9037916666666665,
+      "solution_nMAE_pct": 1.2478310766619691,
+      "solution_bias_pct": 1.0388703880726051
+    },
+    {
+      "case_id": "C02",
+      "site": "C",
+      "date": "2025-12-15",
+      "naive_nMAE_pct": 1.8509054166666663,
+      "solution_nMAE_pct": 3.293163689627672,
+      "solution_bias_pct": 3.293163689627672
+    },
+    {
+      "case_id": "C03",
+      "site": "C",
+      "date": "2025-12-23",
+      "naive_nMAE_pct": 7.883841666666666,
+      "solution_nMAE_pct": 1.2964860466839125,
+      "solution_bias_pct": -1.2931198387989153
+    },
+    {
+      "case_id": "C04",
+      "site": "C",
+      "date": "2025-12-31",
+      "naive_nMAE_pct": 1.9063395833333334,
+      "solution_nMAE_pct": 1.0743384937593587,
+      "solution_bias_pct": 1.051832703421985
+    }
+  ]
+}

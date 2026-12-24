@@ -48,8 +48,8 @@
      3. **昼间掩码 OU/Wiener 多尺度平滑与状态条件校准**：仅在有效日照时隙上施加指数核（`ρ ∈ {0.60, 0.85, 0.94}`）平滑，并配合状态条件逐时隙温度偏差回归；
      4. **功率空间精确高斯混合中位数解码**：5 点 Gauss-Hermite 数值积分纳入乘性噪声，反解三参数热-光响应二次方程并向量化二分求 L1 最优中位数，夜间严格置零。
    - **1–11 月滚动验证与消融（`FOLD_STARTS=[109,141,173,205,237,269,301]`，175 天 × 3 站 = 525 站日）**：整体 nMAE **`2.3973%`**（白天 `4.5570%`、B1 短窗 `2.4246%`、B2 长窗 `1.9735%`、正午 12–14 时低估由 `−1.48%` 收窄至 `−0.65%`、样本外隐状态准确率 `91.8%`），**7/7 折全胜**上一版 `TimeXer-HMM`（`2.7442%`，`−0.3470 pp`，95% CI `[−0.4682, −0.2214]`）、两阶段条件 HMM（`2.7651%`，`−0.3678 pp`）与官方岭回归基线（`3.2488%`）。核心消融 `Abl_LinearNoFFT`（去除频谱 FFT 与非线性 Bayes 因子）恶化至 `2.5058%`（`−0.1086 pp`，6/7 折胜，CI 严格 `< 0`）。
-   - **接口自测与工程校验**：未改动原版 `run.py`，在 12 月 12 例公开开发切分上输出 `SeasonalNaive = 2.4727%`、**`solution = 1.3842%`**（较朴素基线降 `44.0%`，较上一版 `TimeXer-HMM 1.9959%` 降 `0.6117 pp` / `−30.6%`；仅作开发自测参考，不等同教师端盲测）。全年 365 天拟合 + 36 例模拟盲测耗时 **`3.50 s`**，可 pickle 序列化，10 项边界/乱序/防泄漏/回退测试全部通过（负值 `0`、超容量 `0`、夜间严格 `0.0`）。
-   - **同步说明**：`slides/` 已同步更新至 17 页 `Spectral-Bayes HMM` 汇报；`report/` 暂保留上一版 `TimeXer-HMM` 完整研究文档作为归档记录。
+   - **接口自测与工程校验**：未改动原版 `run.py`，在 12 月 12 例公开开发切分上输出 `SeasonalNaive = 2.4727%`、**`solution = 1.3842%`**（较朴素基线降 `44.0%`，单线程 BLAS 下 `1.3770%`，差异 `0.0072 pp` 源于 BLAS 浮点归约顺序；较上一版 `TimeXer-HMM 1.9959%` 降 `0.6117 pp` / `−30.6%`；仅作开发自测参考，不等同教师端盲测）。固定随机种子：`GaussianMixture(random_state=42)`、`MLP_SEEDS = (11, 29, 47)`。单线程全年 365 天拟合 + 36 例模拟盲测耗时 **`4.46 s`**，可 pickle 序列化（`163,504` 字节），防泄漏与乱序还原严格 `0.0 MW`（负值 `0`、超装机 `0`、夜间非零 `0`）。
+   - **同步状态**：11 页实验报告（`report/随机过程期末作业报告.pdf/.docx`）、17 页汇报 PPTX（`slides/`）与 `solution.py` 已全部统一至 **`Spectral-Bayes HMM + Masked-OU Wiener`**。
 
 ## 目录结构
 
@@ -58,7 +58,7 @@
 | `stochastic_process_final/Wanxiang_PV_Student/` | 课程原版入口 `run.py`、依赖文件 `requirements.txt` 与第三题定稿 `solution.py`（Spectral-Bayes HMM + Masked-OU Wiener） |
 | `stochastic_process_final/q1_q2_pvod/` | 第一、二题复现脚本、分组与误差分析结果 |
 | `stochastic_process_final/q3_hmm/` | 第三题完整实验与评估脚本（含 `eval_q3_spectral_bayes.py`、`exp_q3_joint_timexer.py`）、统计结果（JSON/CSV）与验证代码 |
-| `stochastic_process_final/report/` | 11 页实验报告源码、DOCX 与 PDF |
+| `stochastic_process_final/report/` | 11 页实验报告源码（已统一至 `Spectral-Bayes HMM`）、DOCX 与 PDF |
 | `stochastic_process_final/slides/` | **17 页大字号 PPTX**、4 张 Q3 新版科研配图、构建脚本及两份讲稿 |
 | `stochastic_process_final/figures/` | 报告配图（PNG / PDF） |
 

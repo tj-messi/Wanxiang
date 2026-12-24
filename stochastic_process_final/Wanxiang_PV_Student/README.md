@@ -19,7 +19,7 @@ python run.py
 | `solution`（原版基线） | 原版程序按场站拟合岭回归，用辐照度预报预测功率占装机容量的比例 | 1.8383% |
 | `solution`（当前提交版） | `Spectral-Bayes HMM + Masked-OU Wiener`（本组独立 v2 升级：非对称分位数晴空包络 + 31 维频谱/温光耦合 Bayes 因子融合 3 态 HMM + 昼间掩码 OU 核 + 功率空间 Gauss-Hermite 混合中位数） | **1.3842%** |
 
-运行 `python run.py`，第二行会显示当前 `Spectral-Bayes HMM` 算法的结果。在与 `TimeXer-HMM` 完全同口径的 1–11 月 175 天 7 折扩窗滚动验证（`FOLD_STARTS=[109..301]`）上，新版本降至 **`2.3973%`**（较 `TimeXer-HMM 2.7442%` 净降 `0.3470 pp`、7/7 折全胜、95% CI `[−0.4682, −0.2214]`），在 12 月 12 例开发自测上降至 **`1.3842%`**（较 `TimeXer-HMM 1.9959%` 净降 `0.6117 pp` / `−30.6%`）。模型仅依赖 `numpy`、`pandas`、`scipy`、`scikit-learn`（版本见 `requirements.txt`）。以上数值仅供本地复现和对比，盲测成绩另行计算。
+运行 `python run.py`，第二行会显示当前 `Spectral-Bayes HMM` 算法的结果。在与 `TimeXer-HMM` 完全同口径的 1–11 月 175 天 7 折扩窗滚动验证（`FOLD_STARTS=[109..301]`）上，新版本降至 **`2.3973%`**（较 `TimeXer-HMM 2.7442%` 净降 `0.3470 pp`、7/7 折全胜、95% CI `[−0.4682, −0.2214]`），在 12 月 12 例开发自测上降至 **`1.3842%`**（单线程 BLAS 下 `1.3770%`；较 `TimeXer-HMM 1.9959%` 净降 `0.6117 pp` / `−30.6%`）。模型固定随机种子为 `GaussianMixture(random_state=42)`、`MLP_SEEDS = (11, 29, 47)`，仅依赖 `numpy`、`pandas`、`scipy`、`scikit-learn`（版本见 `requirements.txt`）。以上数值仅供本地复现和对比，盲测成绩另行计算。
 
 ## 二、理解数据与预测窗口
 
